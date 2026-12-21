@@ -33,15 +33,10 @@ const contactEmail = "ricardoviiicente@gmail.com";
 
 export default function PortfolioExperience() {
   const root = useRef<HTMLElement | null>(null);
-<<<<<<< HEAD
-=======
-  const portalReveal = useRef<HTMLDivElement | null>(null);
->>>>>>> 99b4ede3fb56e49d90ce6750662f3fd986ef62fe
   const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
-    const rootElement = root.current;
-    if (!rootElement) return;
+    if (!root.current) return;
 
     gsap.registerPlugin(ScrollTrigger);
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -49,12 +44,13 @@ export default function PortfolioExperience() {
     const context = gsap.context(() => {
       const heroStage = root.current?.querySelector<HTMLElement>(".hero-stage");
       const heroJourney = root.current?.querySelector<HTMLElement>(".hero-journey");
-      const portalLetter = root.current?.querySelector<HTMLElement>(".portal-e");
+      const portalWord = root.current?.querySelector<HTMLElement>(".hero-line-second .hero-word");
       const portalReveal = root.current?.querySelector<HTMLElement>(".scroll-portal");
+      const heroTitle = root.current?.querySelector<HTMLElement>(".hero-title");
 
       if (prefersReducedMotion) {
         gsap.set(".js-reveal, .reveal-up, .reveal-line", { clearProps: "all" });
-        if (portalReveal) gsap.set(portalReveal, { clipPath: "circle(0px at 50% 50%)" });
+        if (portalReveal) gsap.set(portalReveal, { autoAlpha: 0 });
         return;
       }
 
@@ -70,188 +66,135 @@ export default function PortfolioExperience() {
         .fromTo(".hero-foot", { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8 }, "-=0.5")
         .fromTo(".hero-index", { opacity: 0 }, { opacity: 1, duration: 0.6 }, "-=0.45");
 
-<<<<<<< HEAD
-      if (heroStage && heroJourney && portalLetter && portalReveal) {
-        const getPortalGeometry = () => {
-          const stageRect = heroStage.getBoundingClientRect();
-          const letterRect = portalLetter.getBoundingClientRect();
-          const x = letterRect.left + letterRect.width / 2 - stageRect.left;
-          const y = letterRect.top + letterRect.height / 2 - stageRect.top;
-          const radius = Math.max(
-            Math.hypot(x, y),
-            Math.hypot(stageRect.width - x, y),
-            Math.hypot(x, stageRect.height - y),
-            Math.hypot(stageRect.width - x, stageRect.height - y),
-          ) * 1.08;
-          const scale = Math.max(stageRect.width / portalLetter.offsetWidth, stageRect.height / portalLetter.offsetHeight) * 1.18;
-          return { x, y, radius, scale };
+      if (heroStage && heroJourney && portalWord && portalReveal && heroTitle) {
+        type PortalGeometry = {
+          collapsed: string;
+          vertical: string;
+          open: string;
+          titleOrigin: string;
         };
 
-        const initialGeometry = getPortalGeometry();
-        gsap.set(portalReveal, {
-          clipPath: `circle(0px at ${initialGeometry.x}px ${initialGeometry.y}px)`,
-        });
-        gsap.set(portalLetter, { transformOrigin: "50% 50%" });
+        const measurePortalGeometry = (): PortalGeometry | null => {
+          const textNode = Array.from(portalWord.childNodes).find(
+            (node): node is Text =>
+              node.nodeType === Node.TEXT_NODE && Boolean(node.textContent?.includes("VICENTE")),
+          );
+          if (!textNode) return null;
 
-        const portalTimeline = gsap.timeline({
-          scrollTrigger: {
-            trigger: heroJourney,
-            start: "top top",
-            end: () => `+=${Math.round(window.innerHeight * 1.72)}`,
-            scrub: 0.85,
-            pin: heroStage,
-            anticipatePin: 1,
-            invalidateOnRefresh: true,
-=======
-      const heroElement = rootElement.querySelector<HTMLElement>(".hero");
-      const titleElement = rootElement.querySelector<HTMLElement>(".hero-title");
-      const wordElement = rootElement.querySelector<HTMLElement>(".hero-line-second .hero-word");
-      const portalElement = portalReveal.current;
-      let introFinished = false;
+          const eIndex = textNode.textContent?.indexOf("E") ?? -1;
+          if (eIndex < 0) return null;
 
-      const measurePortalOrigin = () => {
-        if (!introFinished || !heroElement || !titleElement || !wordElement || !portalElement) return;
+          // Measure the real glyph with a Range. This keeps the E typographically identical to its neighbours.
+          const glyphRange = document.createRange();
+          glyphRange.setStart(textNode, eIndex);
+          glyphRange.setEnd(textNode, eIndex + 1);
+          const glyphRect = glyphRange.getBoundingClientRect();
+          const stageRect = heroStage.getBoundingClientRect();
+          const titleRect = heroTitle.getBoundingClientRect();
 
-        const textNode = Array.from(wordElement.childNodes).find(
-          (node): node is Text => node.nodeType === Node.TEXT_NODE && Boolean(node.textContent?.includes("VICENTE")),
-        );
-        if (!textNode) return;
+          if (!stageRect.width || !stageRect.height || !glyphRect.width || !glyphRect.height) return null;
 
-        const eIndex = textNode.textContent?.indexOf("E") ?? -1;
-        if (eIndex < 0) return;
+          // Start at the vertical stem, just inside the left edge of the E.
+          const stemX = glyphRect.left - stageRect.left + glyphRect.width * 0.12;
+          const stemY = glyphRect.top - stageRect.top + glyphRect.height / 2;
+          const x = Math.min(99.5, Math.max(0.5, (stemX / stageRect.width) * 100));
+          const y = Math.min(99.5, Math.max(0.5, (stemY / stageRect.height) * 100));
+          const halfStem = Math.max(0.08, (Math.max(3, glyphRect.width * 0.1) / stageRect.width) * 50);
+          const left = Math.max(0, x - halfStem);
+          const right = Math.min(100, x + halfStem);
 
-        // Measure the actual glyph with a Range so the word stays a single, untouched text run.
-        const glyphRange = document.createRange();
-        glyphRange.setStart(textNode, eIndex);
-        glyphRange.setEnd(textNode, eIndex + 1);
-        const letterRect = glyphRange.getBoundingClientRect();
+          return {
+            collapsed: `polygon(${x}% ${y}%, ${x}% ${y}%, ${x}% ${y}%, ${x}% ${y}%)`,
+            vertical: `polygon(${left}% 0%, ${right}% 0%, ${right}% 100%, ${left}% 100%)`,
+            open: "polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)",
+            titleOrigin: `${glyphRect.left - titleRect.left + glyphRect.width * 0.12}px ${glyphRect.top - titleRect.top + glyphRect.height / 2}px`,
+          };
+        };
 
-        const heroRect = heroElement.getBoundingClientRect();
-        const titleRect = titleElement.getBoundingClientRect();
-        // The reveal begins at the centre of the E's vertical stem.
-        const stemOffset = Math.max(2, letterRect.width * 0.055);
-        const originX = letterRect.left - heroRect.left + stemOffset;
-        const originY = letterRect.top - heroRect.top + letterRect.height / 2;
+        let portalGeometry = measurePortalGeometry();
+        let portalTimelineCreated = false;
 
-        gsap.set(portalElement, { left: originX, top: originY });
-        gsap.set(titleElement, {
-          transformOrigin: `${letterRect.left - titleRect.left + stemOffset}px ${letterRect.top - titleRect.top + letterRect.height / 2}px`,
-        });
-      };
+        const createPortalTimeline = () => {
+          if (portalTimelineCreated) return;
+          portalGeometry = measurePortalGeometry() ?? portalGeometry;
+          if (!portalGeometry) return;
 
-      intro.eventCallback("onComplete", () => {
-        introFinished = true;
-        measurePortalOrigin();
-        ScrollTrigger.refresh();
-      });
+          portalTimelineCreated = true;
+          gsap.set(portalReveal, { clipPath: portalGeometry.collapsed });
+          gsap.set(heroTitle, { transformOrigin: portalGeometry.titleOrigin });
 
-      if (heroElement && titleElement && portalElement) {
-        gsap.set(portalElement, { width: 2, height: 0, autoAlpha: 0 });
-        const portalTimeline = gsap.timeline({
-          defaults: { ease: "none" },
-          scrollTrigger: {
-            trigger: heroElement,
-            start: "top top",
-            end: () => `+=${Math.round(window.innerHeight * 2.1)}`,
-            pin: true,
-            pinSpacing: true,
-            scrub: 0.65,
-            anticipatePin: 1,
-            invalidateOnRefresh: true,
-            onRefreshInit: measurePortalOrigin,
->>>>>>> 99b4ede3fb56e49d90ce6750662f3fd986ef62fe
-          },
-        });
+          const getGeometry = () => {
+            portalGeometry = measurePortalGeometry() ?? portalGeometry;
+            return portalGeometry;
+          };
 
-        portalTimeline
-<<<<<<< HEAD
-          .to(".hero-background", { scale: 1.22, yPercent: 8, duration: 1, ease: "none" }, 0)
-          .to(".site-nav", { y: -18, opacity: 0, duration: 0.2, ease: "power2.in" }, 0.02)
-          .to(".hero-index", { opacity: 0, duration: 0.15 }, 0)
-          .to(
-            portalLetter,
-            {
-              scale: () => getPortalGeometry().scale,
-              duration: 0.76,
-              ease: "none",
-            },
-            0.12,
-          )
-          .to(
-            portalReveal,
-            {
-              clipPath: () => {
-                const geometry = getPortalGeometry();
-                return `circle(${geometry.radius}px at ${geometry.x}px ${geometry.y}px)`;
+          const portalTimeline = gsap.timeline({
+            scrollTrigger: {
+              trigger: heroJourney,
+              start: "top top",
+              end: () => `+=${Math.round(window.innerHeight * 1.72)}`,
+              scrub: 0.85,
+              pin: heroStage,
+              anticipatePin: 1,
+              invalidateOnRefresh: true,
+              onRefreshInit: () => {
+                const nextGeometry = measurePortalGeometry();
+                if (nextGeometry) {
+                  portalGeometry = nextGeometry;
+                  gsap.set(heroTitle, { transformOrigin: nextGeometry.titleOrigin });
+                }
               },
-              duration: 0.76,
-              ease: "none",
             },
-            0.12,
-          )
-          .fromTo(
-            ".portal-reveal-copy > *",
-            { y: 34, opacity: 0, filter: "blur(8px)" },
-            { y: 0, opacity: 1, filter: "blur(0px)", duration: 0.18, stagger: 0.045, ease: "power2.out" },
-            0.67,
-          )
-          .fromTo(".portal-progress-fill", { scaleX: 0 }, { scaleX: 1, duration: 1, ease: "none" }, 0);
+          });
+
+          portalTimeline
+            .to(".hero-background", { scale: 1.22, yPercent: 8, duration: 1, ease: "none" }, 0)
+            .to(".site-nav, .hero-overline, .hero-foot, .hero-index", {
+              y: -18,
+              autoAlpha: 0,
+              duration: 0.2,
+              ease: "power2.in",
+            }, 0)
+            .to(heroTitle, { scale: 4.6, autoAlpha: 0, duration: 0.36, ease: "none" }, 0.02)
+            // Phase 1: the E's vertical stem opens into a narrow full-height slit.
+            .fromTo(
+              portalReveal,
+              { clipPath: () => getGeometry()?.collapsed ?? "polygon(50% 50%, 50% 50%, 50% 50%, 50% 50%)" },
+              { clipPath: () => getGeometry()?.vertical ?? "polygon(49.8% 0%, 50.2% 0%, 50.2% 100%, 49.8% 100%)", duration: 0.3, ease: "power2.inOut" },
+              0.16,
+            )
+            // Phase 2: the vertical slit expands horizontally across the entire screen.
+            .to(
+              portalReveal,
+              { clipPath: () => getGeometry()?.open ?? "polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)", duration: 0.42, ease: "power3.inOut" },
+              0.46,
+            )
+            .to(".scroll-portal", { backgroundPosition: "center 55%", duration: 0.72, ease: "none" }, 0.16)
+            .fromTo(
+              ".portal-reveal-copy > *",
+              { y: 34, opacity: 0, filter: "blur(8px)" },
+              { y: 0, opacity: 1, filter: "blur(0px)", duration: 0.18, stagger: 0.045, ease: "power2.out" },
+              0.7,
+            )
+            .fromTo(".portal-progress-fill", { scaleX: 0 }, { scaleX: 1, duration: 1, ease: "none" }, 0);
+        };
+
+        intro.eventCallback("onComplete", () => {
+          portalGeometry = measurePortalGeometry() ?? portalGeometry;
+          createPortalTimeline();
+          ScrollTrigger.refresh();
+        });
+
+        document.fonts?.ready.then(() => {
+          if (intro.progress() === 1) createPortalTimeline();
+          ScrollTrigger.refresh();
+        }).catch(() => undefined);
       }
 
       gsap.from(".intro-strip > *", {
         y: 24,
         opacity: 0,
         duration: 0.8,
-=======
-          .to(titleElement, { scale: 4.65, opacity: 0, duration: 0.3 }, 0)
-          .to(".hero-overline, .hero-foot, .hero-index, .site-nav", { autoAlpha: 0, y: -18, duration: 0.16 }, 0)
-          .set(portalElement, { autoAlpha: 1 }, 0.16)
-          // Phase 1: the slit opens vertically from the E's stem.
-          .to(portalElement, { height: "140svh", duration: 0.3, ease: "power2.inOut" }, 0.16)
-          // Phase 2: the vertical slit expands horizontally across the viewport.
-          .to(portalElement, { width: "260vw", duration: 0.39, ease: "power3.inOut" }, 0.46)
-          .to(".hero-portal-image", { scale: 1.18, duration: 0.84 }, 0.16);
-      }
-
-      gsap.from(".section-heading", {
-        y: 70,
-        opacity: 0,
-        duration: 1,
-        ease: "power3.out",
-        stagger: 0.12,
-        scrollTrigger: { trigger: "#work", start: "top 74%" },
-      });
-
-      gsap.from(".project-card", {
-        y: 90,
-        opacity: 0,
-        scale: 0.92,
-        duration: 1.05,
-        stagger: 0.12,
-        ease: "power3.out",
-        scrollTrigger: { trigger: ".spiral-stage", start: "top 72%" },
-      });
-
-      gsap.to(".visual-interlude-image", {
-        scale: 1.12,
-        yPercent: 5,
-        ease: "none",
-        scrollTrigger: { trigger: ".visual-interlude", start: "top bottom", end: "bottom top", scrub: true },
-      });
-
-      gsap.from(".about-image-frame", {
-        clipPath: "inset(12% 12% 12% 12%)",
-        scale: 0.92,
-        duration: 1.2,
-        ease: "power3.inOut",
-        scrollTrigger: { trigger: ".about-section", start: "top 72%" },
-      });
-
-      gsap.from(".about-copy > *", {
-        y: 35,
-        opacity: 0,
-        duration: 0.85,
->>>>>>> 99b4ede3fb56e49d90ce6750662f3fd986ef62fe
         stagger: 0.1,
         ease: "power3.out",
         scrollTrigger: { trigger: ".intro-strip", start: "top 82%" },
@@ -369,31 +312,15 @@ export default function PortfolioExperience() {
     }, root);
 
     const refresh = () => ScrollTrigger.refresh();
-    const fontReady = document.fonts?.ready;
-    fontReady?.then(() => {
-      const letter = root.current?.querySelector<HTMLElement>(".portal-e");
-      const stage = root.current?.querySelector<HTMLElement>(".hero-stage");
-      const reveal = root.current?.querySelector<HTMLElement>(".scroll-portal");
-      if (letter && stage && reveal && !prefersReducedMotion) {
-        const stageRect = stage.getBoundingClientRect();
-        const letterRect = letter.getBoundingClientRect();
-        const x = letterRect.left + letterRect.width / 2 - stageRect.left;
-        const y = letterRect.top + letterRect.height / 2 - stageRect.top;
-        gsap.set(reveal, { clipPath: `circle(0px at ${x}px ${y}px)` });
-      }
-      refresh();
-    }).catch(() => undefined);
+    document.fonts?.ready.then(refresh).catch(() => undefined);
     window.addEventListener("resize", refresh, { passive: true });
 
-<<<<<<< HEAD
     return () => {
       window.removeEventListener("resize", refresh);
       context.revert();
     };
   }, []);
 
-=======
->>>>>>> 99b4ede3fb56e49d90ce6750662f3fd986ef62fe
   const closeMenu = () => setMenuOpen(false);
 
   return (
@@ -438,7 +365,7 @@ export default function PortfolioExperience() {
             <h1 className="hero-title" id="hero-title">
               <span className="hero-line"><span className="hero-word">RICARDO</span></span>
               <span className="hero-line hero-line-second">
-                <span className="hero-word">VIC<span className="portal-e" aria-label="E">E</span>NTE<span className="hero-period">.</span></span>
+                <span className="hero-word">VICENTE<span className="hero-period">.</span></span>
               </span>
             </h1>
             <div className="hero-foot js-reveal">
@@ -463,13 +390,6 @@ export default function PortfolioExperience() {
             <div className="portal-progress"><span className="portal-progress-fill" /></div>
           </div>
         </div>
-<<<<<<< HEAD
-=======
-        <div className="hero-index">01 — 06</div>
-        <div className="hero-portal-reveal" ref={portalReveal} aria-hidden="true">
-          <div className="hero-portal-image" style={{ backgroundImage: `url(${images.portal})` }} />
-        </div>
->>>>>>> 99b4ede3fb56e49d90ce6750662f3fd986ef62fe
       </section>
 
       <section className="intro-strip" aria-label="Introdução">
@@ -519,30 +439,8 @@ export default function PortfolioExperience() {
         </div>
       </section>
 
-<<<<<<< HEAD
       <section className="metamorph-section" aria-labelledby="metamorph-heading">
         <div className="metamorph-meta"><span>02 / IMAGEM EM TRANSFORMAÇÃO</span><span>UMA COISA TORNA-SE OUTRA</span></div>
-=======
-      <section className="visual-interlude" aria-label="An image is a place">
-        <div className="visual-interlude-image" style={{ backgroundImage: `url(${images.portal})` }} />
-        <div className="visual-interlude-shade" />
-        <div className="visual-interlude-meta">
-          <span>02 / BETWEEN FRAMES</span>
-          <span>AN IMAGE IS A PLACE.</span>
-        </div>
-        <div className="visual-interlude-copy">
-          <p>OBSERVE. FRAME. FEEL.</p>
-          <h2>Every image<br /><em>opens a world.</em></h2>
-        </div>
-        <div className="visual-interlude-caption">
-          <span>LIGHT / TIME / PERSPECTIVE</span>
-          <span>ONE FRAME AT A TIME.</span>
-        </div>
-      </section>
-
-      <section className="metamorph-section" aria-label="Image and movement">
-        <div className="metamorph-meta"><span>03 / IMAGE IN MOTION</span><span>ONE THING BECOMES ANOTHER</span></div>
->>>>>>> 99b4ede3fb56e49d90ce6750662f3fd986ef62fe
         <div className="metamorph-layout">
           <div className="metamorph-title" aria-hidden="true">
             <span>IMAGEM</span>
@@ -571,19 +469,11 @@ export default function PortfolioExperience() {
             <div className="about-image-caption"><span>FERRAMENTAS DE TRABALHO</span><span>PELÍCULA / DIGITAL</span></div>
           </div>
           <div className="about-copy">
-<<<<<<< HEAD
             <p className="about-kicker">OLÁ, SOU O RICARDO.</p>
             <h2>Curioso por natureza.<br /><em>Preciso por ofício.</em></h2>
             <p className="about-lead">Trabalho com imagem, histórias e os pequenos detalhes que lhes dão vida.</p>
             <p>Sou 1.º assistente de câmara e foquista, realizador de videoclipes e editor. A película analógica e a fotografia acompanham a minha curiosidade natural por tudo o que envolve imagem.</p>
             <p>De cidades distantes a arenas cheias, sempre me interessaram o enquadramento e o foco — em todos os sentidos. Participei em produções de videoclipes, concertos ao vivo, curtas-metragens em Super 16 mm e numa série televisiva de seis episódios.</p>
-=======
-            <p className="about-kicker">HELLO, I&apos;M RICARDO.</p>
-            <h2>Curious by nature.<br /><em>Focused by craft.</em></h2>
-            <p className="about-lead">I work with images, stories and the details that make them feel real.</p>
-            <p>First Assistant Camera and music video director. Editor by default. Analogue film enthusiast with a natural inclination towards photography.</p>
-            <p>From distant cities to crowded arenas, I have always been drawn to framing and focus — in every sense of the words. My work moves between music videos, live concerts, short films and the quiet practice of observing the world.</p>
->>>>>>> 99b4ede3fb56e49d90ce6750662f3fd986ef62fe
             <div className="about-facts">
               <div><span>BASE</span><b>PORTO E LISBOA</b></div>
               <div><span>FORMATOS</span><b>PELÍCULA · DIGITAL · MOVIMENTO</b></div>
@@ -608,19 +498,11 @@ export default function PortfolioExperience() {
       </section>
 
       <section className="contact-section" id="contact">
-<<<<<<< HEAD
         <div className="contact-topline"><span>05 / VAMOS CRIAR ALGO?</span><span>COLABORAÇÕES · PROJETOS · CONVERSAS</span></div>
         <div className="contact-main">
           <p>TENS UMA HISTÓRIA PARA CONTAR?</p>
           <h2 className="contact-title"><span>VAMOS</span><span>CRIAR</span><span><em>JUNTOS.</em></span></h2>
           <a className="contact-email" href={`mailto:${contactEmail}`}>ENVIAR UM EMAIL <span>↗</span></a>
-=======
-        <div className="contact-topline"><span>06 / LET&apos;S MAKE SOMETHING</span><span>COLLABORATIONS / ENQUIRIES</span></div>
-        <div className="contact-main">
-          <p>HAVE A STORY IN MIND?</p>
-          <h2 className="contact-title"><span>LET&apos;S</span><span>FRAME</span><span><em>IT.</em></span></h2>
-          <a className="contact-email" href="https://www.instagram.com/ricardoviiicente/" target="_blank" rel="noreferrer">START A CONVERSATION ON INSTAGRAM <span>↗</span></a>
->>>>>>> 99b4ede3fb56e49d90ce6750662f3fd986ef62fe
         </div>
         <div className="contact-bottom">
           <a href={instagramUrl} target="_blank" rel="noreferrer">INSTAGRAM ↗</a>
@@ -635,10 +517,6 @@ export default function PortfolioExperience() {
         <span>IMAGEM EM MOVIMENTO.</span>
         <span>© {new Date().getFullYear()}</span>
       </footer>
-<<<<<<< HEAD
-=======
-
->>>>>>> 99b4ede3fb56e49d90ce6750662f3fd986ef62fe
     </main>
   );
 }

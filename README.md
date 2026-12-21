@@ -1,46 +1,51 @@
-# Ricardo Vicente — Visual Portfolio
+# Ricardo Vicente — Portfólio
 
-A cinematic portfolio concept for Ricardo Vicente, built with Next.js, TypeScript, CSS and GSAP.
+Conceito de portfólio cinematográfico para Ricardo Vicente, desenvolvido com Next.js, TypeScript, CSS e GSAP.
 
-## Creative direction
+## Direção criativa
 
-An editorial visual language built around oversized typography, image-filled letterforms, cinematic pacing and a spiral-led gallery. The first iteration includes:
+Uma linguagem editorial construída em torno de tipografia de grande escala, imagem, ritmo cinematográfico e uma galeria em espiral. A experiência de entrada usa a primeira letra **E** de **VICENTE** como portal: o zoom da letra e a abertura da imagem estão sincronizados com o scroll através de GSAP ScrollTrigger.
 
-- Full-screen typographic introduction with scroll-linked camera movement.
-- Spiral-inspired selected-work gallery (desktop) with a compact grid on mobile.
-- Image portal: a giant image-filled `R` that opens into a full-screen scene.
-- Morphing still/motion composition tied to scroll progress.
-- About, disciplines and contact sections.
-- Responsive navigation and reduced-motion support.
+## Experiência incluída
 
-## Tech stack
+- Introdução tipográfica em ecrã inteiro.
+- Portal de scroll: a primeira letra E de VICENTE aumenta a partir da sua posição original enquanto uma imagem abre até preencher o ecrã.
+- A transição termina naturalmente na primeira secção do portfólio, sem clique nem modal.
+- Galeria visual em espiral no desktop e grelha adaptada a mobile.
+- Composição de metamorfose entre imagem fixa e movimento, ligada ao scroll.
+- Biografia e áreas profissionais em português de Portugal.
+- Animações de entrada, revelação, parallax, desenho da espiral e deformação orgânica.
+- Navegação responsiva e suporte para `prefers-reduced-motion`.
+
+## Tecnologia
 
 - Next.js 16.5.3 / React 19
 - TypeScript
 - GSAP 3.15.1 + ScrollTrigger
-- Custom CSS (no utility framework required)
+- CSS personalizado
 
-## Run locally
+## Executar localmente
 
 ```bash
 npm install
 npm run dev
 ```
 
-Open http://localhost:3000.
+Abrir http://localhost:3000.
 
-## Before publishing
+## Conteúdo e validação antes de publicar
 
-The photography currently loaded from Unsplash is temporary placeholder imagery for layout and motion studies. Replace every placeholder with photographs / film stills supplied or explicitly authorised by Ricardo. Confirm project names, credits, role descriptions, biography, location and preferred contact details with him before launch.
+As imagens carregadas do Unsplash são temporárias e servem apenas para testar composição e animação. Devem ser substituídas por fotografias e frames fornecidos ou expressamente autorizados pelo Ricardo.
 
-The biography and professional positioning in this concept are based on the publicly indexed About page at ricardovicente.pt/about. The existing domain and whether it is still controlled by Ricardo should be verified before using it as the final domain.
+A descrição profissional foi adaptada a partir da página pública Sobre do Ricardo: 1.º assistente de câmara, foquista (focus puller), realizador de videoclipes, editor, entusiasta de película analógica, experiência em videoclipes, concertos ao vivo, curtas-metragens em Super 16 mm e uma série televisiva de seis episódios; base entre Porto e Lisboa. Confirmar a biografia, créditos, disponibilidade e contactos diretamente com o Ricardo antes do lançamento.
 
-## Quality checklist
+A página pública consultada apresentava o email `ricardoviiicente@gmail.com` e o Instagram [@ricardoviiicente](https://www.instagram.com/ricardoviiicente/). Confirmar que os contactos continuam válidos.
 
-- [ ] Replace temporary image assets with authorised portfolio work.
-- [ ] Confirm the final biography, credits and contact details with Ricardo.
-- [ ] Add image alt text describing each actual work.
-- [ ] Add a consent-based analytics setup only if needed.
-- [ ] Run `npm run typecheck`, `npm run lint` and `npm run build`.
-- [ ] Test Safari / iOS, Android and reduced-motion preferences.
-- [ ] Configure production domain and social preview image.
+## Checklist de qualidade
+
+- [ ] Substituir todas as imagens temporárias por trabalhos autorizados.
+- [ ] Confirmar biografia, créditos, localizações e contactos com o Ricardo.
+- [ ] Adicionar texto alternativo descritivo para cada trabalho real.
+- [ ] Executar `npm run typecheck`, `npm run lint` e `npm run build`.
+- [ ] Testar Safari / iOS, Android e preferências de movimento reduzido.
+- [ ] Configurar domínio e imagem de partilha social.

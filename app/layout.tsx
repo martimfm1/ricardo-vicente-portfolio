@@ -2,24 +2,22 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Ricardo Vicente — Cinematography, Photography & Post-production",
+  title: "Ricardo Vicente — Imagem em Movimento",
   description:
-    "A visual portfolio by Ricardo Vicente. Cinematography, photography and post-production. Based between Porto and Lisbon, Portugal.",
-  applicationName: "Ricardo Vicente Portfolio",
+    "Portfólio de Ricardo Vicente: 1.º assistente de câmara, focus puller, realização de videoclipes, edição e fotografia. Entre o Porto e Lisboa.",
+  applicationName: "Ricardo Vicente — Portfólio",
   openGraph: {
-    title: "Ricardo Vicente — Image, in motion.",
-    description: "Cinematography · Photography · Post-production",
+    title: "Ricardo Vicente — Imagem em Movimento",
+    description: "Assistência de câmara · Focus pulling · Realização · Edição · Fotografia",
     type: "website",
-    locale: "en_GB",
+    locale: "pt_PT",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Ricardo Vicente — Image, in motion.",
-    description: "Cinematography · Photography · Post-production",
+    title: "Ricardo Vicente — Imagem em Movimento",
+    description: "Assistência de câmara · Focus pulling · Realização · Edição · Fotografia",
   },
-  icons: {
-    icon: "/favicon.svg",
-  },
+  icons: { icon: "/favicon.svg" },
 };
 
 export const viewport: Viewport = {
@@ -27,13 +25,9 @@ export const viewport: Viewport = {
   colorScheme: "dark",
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en">
+    <html lang="pt-PT">
       <body>{children}</body>
     </html>
   );

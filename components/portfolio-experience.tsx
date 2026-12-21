@@ -29,7 +29,6 @@ const projects = [
 
 export default function PortfolioExperience() {
   const root = useRef<HTMLElement | null>(null);
-  const portalAnchor = useRef<HTMLSpanElement | null>(null);
   const portalReveal = useRef<HTMLDivElement | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -59,16 +58,30 @@ export default function PortfolioExperience() {
 
       const heroElement = rootElement.querySelector<HTMLElement>(".hero");
       const titleElement = rootElement.querySelector<HTMLElement>(".hero-title");
+      const wordElement = rootElement.querySelector<HTMLElement>(".hero-line-second .hero-word");
       const portalElement = portalReveal.current;
       let introFinished = false;
 
       const measurePortalOrigin = () => {
-        if (!introFinished || !heroElement || !titleElement || !portalElement || !portalAnchor.current) return;
+        if (!introFinished || !heroElement || !titleElement || !wordElement || !portalElement) return;
+
+        const textNode = Array.from(wordElement.childNodes).find(
+          (node): node is Text => node.nodeType === Node.TEXT_NODE && Boolean(node.textContent?.includes("VICENTE")),
+        );
+        if (!textNode) return;
+
+        const eIndex = textNode.textContent?.indexOf("E") ?? -1;
+        if (eIndex < 0) return;
+
+        // Measure the actual glyph with a Range so the word stays a single, untouched text run.
+        const glyphRange = document.createRange();
+        glyphRange.setStart(textNode, eIndex);
+        glyphRange.setEnd(textNode, eIndex + 1);
+        const letterRect = glyphRange.getBoundingClientRect();
 
         const heroRect = heroElement.getBoundingClientRect();
         const titleRect = titleElement.getBoundingClientRect();
-        const letterRect = portalAnchor.current.getBoundingClientRect();
-        // Start at the centre of the E's vertical stem, without changing the letter's appearance.
+        // The reveal begins at the centre of the E's vertical stem.
         const stemOffset = Math.max(2, letterRect.width * 0.055);
         const originX = letterRect.left - heroRect.left + stemOffset;
         const originY = letterRect.top - heroRect.top + letterRect.height / 2;
@@ -220,7 +233,7 @@ export default function PortfolioExperience() {
           </div>
           <h1 className="hero-title" id="hero-title">
             <span className="hero-line"><span className="hero-word">RICARDO</span></span>
-            <span className="hero-line hero-line-second"><span className="hero-word">VIC<span ref={portalAnchor}>E</span>NTE<span className="hero-period">.</span></span></span>
+            <span className="hero-line hero-line-second"><span className="hero-word">VICENTE<span className="hero-period">.</span></span></span>
           </h1>
           <div className="hero-foot js-reveal">
             <p>CINEMATOGRAPHY<br />PHOTOGRAPHY<br />POST-PRODUCTION</p>

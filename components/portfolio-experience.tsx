@@ -337,7 +337,7 @@ export default function PortfolioExperience() {
             <div className="about-image-caption"><span>TOOLS OF THE TRADE</span><span>35MM / SUPER 16</span></div>
           </div>
           <div className="about-copy">
-            <p className="about-kicker">HELLO, I'M RICARDO.</p>
+            <p className="about-kicker">HELLO, I&apos;M RICARDO.</p>
             <h2>Curious by nature.<br /><em>Focused by craft.</em></h2>
             <p className="about-lead">I work with images, stories and the details that make them feel real.</p>
             <p>First Assistant Camera and music video director. Editor by default. Analogue film enthusiast with a natural inclination towards photography.</p>
@@ -363,10 +363,10 @@ export default function PortfolioExperience() {
       </section>
 
       <section className="contact-section" id="contact">
-        <div className="contact-topline"><span>06 / LET'S MAKE SOMETHING</span><span>COLLABORATIONS / ENQUIRIES</span></div>
+        <div className="contact-topline"><span>06 / LET&apos;S MAKE SOMETHING</span><span>COLLABORATIONS / ENQUIRIES</span></div>
         <div className="contact-main">
           <p>HAVE A STORY IN MIND?</p>
-          <h2 className="contact-title"><span>LET'S</span><span>FRAME</span><span><em>IT.</em></span></h2>
+          <h2 className="contact-title"><span>LET&apos;S</span><span>FRAME</span><span><em>IT.</em></span></h2>
           <a className="contact-email" href="https://www.instagram.com/ricardoviiicente/" target="_blank" rel="noreferrer">START A CONVERSATION ON INSTAGRAM <span>↗</span></a>
         </div>
         <div className="contact-bottom">

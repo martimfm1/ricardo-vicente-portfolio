@@ -6,7 +6,16 @@ Conceito de portfólio cinematográfico para Ricardo Vicente, desenvolvido com N
 
 Uma linguagem editorial construída em torno de tipografia de grande escala, imagem, ritmo cinematográfico e uma galeria em espiral. A experiência de entrada usa a primeira letra **E** de **VICENTE** como portal: o zoom da letra e a abertura da imagem estão sincronizados com o scroll através de GSAP ScrollTrigger.
 
+<<<<<<< HEAD
 ## Experiência incluída
+=======
+- Full-screen typographic introduction with scroll-linked camera movement.
+- Spiral-inspired selected-work gallery (desktop) with a compact grid on mobile.
+- Scroll-driven image portal anchored to the first `E` in VICENTE: a thin opening grows vertically from the letter's stem, then widens horizontally to reveal the next scene.
+- Morphing still/motion composition tied to scroll progress.
+- About, disciplines and contact sections.
+- Responsive navigation and reduced-motion support; the pinned portal sequence is disabled for visitors who prefer reduced motion.
+>>>>>>> 99b4ede3fb56e49d90ce6750662f3fd986ef62fe
 
 - Introdução tipográfica em ecrã inteiro.
 - Portal de scroll: a primeira letra E de VICENTE aumenta a partir da sua posição original enquanto uma imagem abre até preencher o ecrã.

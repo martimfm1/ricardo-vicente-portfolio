@@ -4,21 +4,12 @@ Conceito de portfólio cinematográfico para Ricardo Vicente, desenvolvido com N
 
 ## Direção criativa
 
-Uma linguagem editorial construída em torno de tipografia de grande escala, imagem, ritmo cinematográfico e uma galeria em espiral. A experiência de entrada usa a primeira letra **E** de **VICENTE** como portal: o zoom da letra e a abertura da imagem estão sincronizados com o scroll através de GSAP ScrollTrigger.
+Uma linguagem editorial construída em torno de tipografia de grande escala, imagem, ritmo cinematográfico e uma galeria em espiral. A experiência de entrada usa a primeira letra **E** de **VICENTE** apenas como coordenada geométrica — a letra mantém exatamente o mesmo tipo, peso, espaçamento e aparência das restantes.
 
-<<<<<<< HEAD
 ## Experiência incluída
-=======
-- Full-screen typographic introduction with scroll-linked camera movement.
-- Spiral-inspired selected-work gallery (desktop) with a compact grid on mobile.
-- Scroll-driven image portal anchored to the first `E` in VICENTE: a thin opening grows vertically from the letter's stem, then widens horizontally to reveal the next scene.
-- Morphing still/motion composition tied to scroll progress.
-- About, disciplines and contact sections.
-- Responsive navigation and reduced-motion support; the pinned portal sequence is disabled for visitors who prefer reduced motion.
->>>>>>> 99b4ede3fb56e49d90ce6750662f3fd986ef62fe
 
 - Introdução tipográfica em ecrã inteiro.
-- Portal de scroll: a primeira letra E de VICENTE aumenta a partir da sua posição original enquanto uma imagem abre até preencher o ecrã.
+- Portal sincronizado com o scroll: aproximação ao nome, abertura vertical a partir do traço esquerdo do E e expansão horizontal até revelar a imagem em ecrã inteiro.
 - A transição termina naturalmente na primeira secção do portfólio, sem clique nem modal.
 - Galeria visual em espiral no desktop e grelha adaptada a mobile.
 - Composição de metamorfose entre imagem fixa e movimento, ligada ao scroll.
@@ -36,8 +27,8 @@ Uma linguagem editorial construída em torno de tipografia de grande escala, ima
 ## Executar localmente
 
 ```bash
-npm install
-npm run dev
+pnpm install
+pnpm dev
 ```
 
 Abrir http://localhost:3000.
@@ -55,6 +46,6 @@ A página pública consultada apresentava o email `ricardoviiicente@gmail.com` e
 - [ ] Substituir todas as imagens temporárias por trabalhos autorizados.
 - [ ] Confirmar biografia, créditos, localizações e contactos com o Ricardo.
 - [ ] Adicionar texto alternativo descritivo para cada trabalho real.
-- [ ] Executar `npm run typecheck`, `npm run lint` e `npm run build`.
+- [ ] Executar `pnpm typecheck`, `pnpm lint` e `pnpm build`.
 - [ ] Testar Safari / iOS, Android e preferências de movimento reduzido.
 - [ ] Configurar domínio e imagem de partilha social.

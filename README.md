@@ -8,10 +8,10 @@ An editorial visual language built around oversized typography, image-filled let
 
 - Full-screen typographic introduction with scroll-linked camera movement.
 - Spiral-inspired selected-work gallery (desktop) with a compact grid on mobile.
-- Image portal: a giant image-filled `R` that opens into a full-screen scene.
+- Scroll-driven image portal anchored to the first `E` in VICENTE: a thin opening grows vertically from the letter's stem, then widens horizontally to reveal the next scene.
 - Morphing still/motion composition tied to scroll progress.
 - About, disciplines and contact sections.
-- Responsive navigation and reduced-motion support.
+- Responsive navigation and reduced-motion support; the pinned portal sequence is disabled for visitors who prefer reduced motion.
 
 ## Tech stack
 

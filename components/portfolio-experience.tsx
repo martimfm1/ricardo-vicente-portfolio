@@ -29,12 +29,13 @@ const projects = [
 
 export default function PortfolioExperience() {
   const root = useRef<HTMLElement | null>(null);
-  const portalOverlay = useRef<HTMLDivElement | null>(null);
+  const portalAnchor = useRef<HTMLSpanElement | null>(null);
+  const portalReveal = useRef<HTMLDivElement | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [portalOpen, setPortalOpen] = useState(false);
 
   useEffect(() => {
-    if (!root.current) return;
+    const rootElement = root.current;
+    if (!rootElement) return;
 
     gsap.registerPlugin(ScrollTrigger);
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -56,12 +57,64 @@ export default function PortfolioExperience() {
         )
         .fromTo(".hero-foot", { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8 }, "-=0.55");
 
-      gsap.to(".hero-background", {
-        scale: 1.16,
-        yPercent: 10,
-        ease: "none",
-        scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true },
+      const heroElement = rootElement.querySelector<HTMLElement>(".hero");
+      const titleElement = rootElement.querySelector<HTMLElement>(".hero-title");
+      const portalElement = portalReveal.current;
+      let introFinished = false;
+
+      const measurePortalOrigin = () => {
+        if (!introFinished || !heroElement || !titleElement || !portalElement || !portalAnchor.current) return;
+
+        const heroRect = heroElement.getBoundingClientRect();
+        const titleRect = titleElement.getBoundingClientRect();
+        const letterRect = portalAnchor.current.getBoundingClientRect();
+        // Start at the centre of the E's vertical stem, without changing the letter's appearance.
+        const stemOffset = Math.max(2, letterRect.width * 0.055);
+        const originX = letterRect.left - heroRect.left + stemOffset;
+        const originY = letterRect.top - heroRect.top + letterRect.height / 2;
+
+        gsap.set(portalElement, { left: originX, top: originY });
+        gsap.set(titleElement, {
+          transformOrigin: `${letterRect.left - titleRect.left + stemOffset}px ${letterRect.top - titleRect.top + letterRect.height / 2}px`,
+        });
+      };
+
+      intro.eventCallback("onComplete", () => {
+        introFinished = true;
+        measurePortalOrigin();
+        ScrollTrigger.refresh();
       });
+
+      window.addEventListener("resize", measurePortalOrigin);
+      ScrollTrigger.addEventListener("refreshInit", measurePortalOrigin);
+
+      if (heroElement && titleElement && portalElement) {
+        gsap.set(portalElement, { width: 2, height: 0, autoAlpha: 0 });
+        const portalTimeline = gsap.timeline({
+          defaults: { ease: "none" },
+          scrollTrigger: {
+            trigger: heroElement,
+            start: "top top",
+            end: () => `+=${Math.round(window.innerHeight * 2.1)}`,
+            pin: true,
+            pinSpacing: true,
+            scrub: 0.65,
+            anticipatePin: 1,
+            invalidateOnRefresh: true,
+          },
+        });
+
+        portalTimeline
+          .to(titleElement, { scale: 4.65, opacity: 0, duration: 0.3 }, 0)
+          .to(".hero-overline, .hero-foot, .hero-index, .site-nav", { autoAlpha: 0, y: -18, duration: 0.16 }, 0)
+          .set(portalElement, { autoAlpha: 1 }, 0.16)
+          // Phase 1: the slit opens vertically from the E's stem.
+          .to(portalElement, { height: "140svh", duration: 0.3, ease: "power2.inOut" }, 0.16)
+          // Phase 2: the vertical slit expands horizontally across the viewport.
+          .to(portalElement, { width: "260vw", duration: 0.39, ease: "power3.inOut" }, 0.46)
+          .to(".hero-portal-image", { scale: 1.12, duration: 0.69 }, 0.16)
+          .to(portalElement, { autoAlpha: 0, duration: 0.08 }, 0.92);
+      }
 
       gsap.from(".section-heading", {
         y: 70,
@@ -82,17 +135,11 @@ export default function PortfolioExperience() {
         scrollTrigger: { trigger: ".spiral-stage", start: "top 72%" },
       });
 
-      gsap.to(".portal-letter", {
-        scale: 1.18,
-        yPercent: -6,
+      gsap.to(".visual-interlude-image", {
+        scale: 1.12,
+        yPercent: 5,
         ease: "none",
-        scrollTrigger: { trigger: ".portal-section", start: "top bottom", end: "bottom top", scrub: true },
-      });
-
-      gsap.to(".portal-image-wash", {
-        scale: 1.2,
-        ease: "none",
-        scrollTrigger: { trigger: ".portal-section", start: "top bottom", end: "bottom top", scrub: true },
+        scrollTrigger: { trigger: ".visual-interlude", start: "top bottom", end: "bottom top", scrub: true },
       });
 
       gsap.from(".about-image-frame", {
@@ -130,35 +177,12 @@ export default function PortfolioExperience() {
       });
     }, root);
 
-    return () => context.revert();
-  }, []);
-
-  useEffect(() => {
-    const overlay = portalOverlay.current;
-    if (!portalOpen || !overlay) return;
-    const context = gsap.context(() => {
-      gsap.fromTo(
-        overlay,
-        { clipPath: "circle(0% at 50% 52%)", opacity: 0.8 },
-        { clipPath: "circle(150% at 50% 52%)", opacity: 1, duration: 1.15, ease: "power4.inOut" },
-      );
-      gsap.fromTo(
-        ".portal-overlay-content > *",
-        { y: 35, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.8, stagger: 0.12, delay: 0.5, ease: "power3.out" },
-      );
-    }, overlay);
-    document.body.style.overflow = "hidden";
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setPortalOpen(false);
-    };
-    document.addEventListener("keydown", handleKeyDown);
     return () => {
+      window.removeEventListener("resize", measurePortalOrigin);
+      ScrollTrigger.removeEventListener("refreshInit", measurePortalOrigin);
       context.revert();
-      document.body.style.overflow = "";
-      document.removeEventListener("keydown", handleKeyDown);
     };
-  }, [portalOpen]);
+  }, []);
 
   const closeMenu = () => setMenuOpen(false);
 
@@ -196,7 +220,7 @@ export default function PortfolioExperience() {
           </div>
           <h1 className="hero-title" id="hero-title">
             <span className="hero-line"><span className="hero-word">RICARDO</span></span>
-            <span className="hero-line hero-line-second"><span className="hero-word">VICENTE<span className="hero-period">.</span></span></span>
+            <span className="hero-line hero-line-second"><span className="hero-word">VIC<span ref={portalAnchor}>E</span>NTE<span className="hero-period">.</span></span></span>
           </h1>
           <div className="hero-foot js-reveal">
             <p>CINEMATOGRAPHY<br />PHOTOGRAPHY<br />POST-PRODUCTION</p>
@@ -208,6 +232,9 @@ export default function PortfolioExperience() {
           </div>
         </div>
         <div className="hero-index">01 — 06</div>
+        <div className="hero-portal-reveal" ref={portalReveal} aria-hidden="true">
+          <div className="hero-portal-image" style={{ backgroundImage: `url(${images.portal})` }} />
+        </div>
       </section>
 
       <section className="intro-strip" aria-label="Introduction">
@@ -257,28 +284,21 @@ export default function PortfolioExperience() {
         </div>
       </section>
 
-      <section className="portal-section" aria-labelledby="portal-heading">
-        <div className="portal-backdrop" />
-        <div className="portal-topline">
-          <span>02 / STEP INSIDE</span>
+      <section className="visual-interlude" aria-label="An image is a place">
+        <div className="visual-interlude-image" style={{ backgroundImage: `url(${images.portal})` }} />
+        <div className="visual-interlude-shade" />
+        <div className="visual-interlude-meta">
+          <span>02 / BETWEEN FRAMES</span>
           <span>AN IMAGE IS A PLACE.</span>
         </div>
-        <div className="portal-composition">
-          <div className="portal-letter-wrap" aria-hidden="true">
-            <span className="portal-letter">R</span>
-            <div className="portal-image-wash" style={{ backgroundImage: `url(${images.portal})` }} />
-          </div>
-          <div className="portal-copy">
-            <p className="portal-kicker">BEYOND THE SURFACE</p>
-            <h2 id="portal-heading">Look closer.<br /><em>Go further.</em></h2>
-            <p className="portal-description">A frame can be a window, a memory, or a world waiting to be entered. Take a closer look at the way I see things.</p>
-            <button type="button" className="portal-button" onClick={() => setPortalOpen(true)}>
-              <span>ENTER THE FRAME</span>
-              <span className="button-circle">↗</span>
-            </button>
-          </div>
+        <div className="visual-interlude-copy">
+          <p>OBSERVE. FRAME. FEEL.</p>
+          <h2>Every image<br /><em>opens a world.</em></h2>
         </div>
-        <div className="portal-caption"><span>R / 001</span><span>AN OPENING, NOT AN ENDING.</span></div>
+        <div className="visual-interlude-caption">
+          <span>LIGHT / TIME / PERSPECTIVE</span>
+          <span>ONE FRAME AT A TIME.</span>
+        </div>
       </section>
 
       <section className="metamorph-section" aria-label="Image and movement">
@@ -356,20 +376,6 @@ export default function PortfolioExperience() {
         <span>© {new Date().getFullYear()}</span>
       </footer>
 
-      {portalOpen && (
-        <div className="portal-overlay" ref={portalOverlay} role="dialog" aria-modal="true" aria-label="Enter the frame">
-          <div className="portal-overlay-image" style={{ backgroundImage: `url(${images.portal})` }} />
-          <div className="portal-overlay-shade" />
-          <button type="button" className="portal-close" onClick={() => setPortalOpen(false)}>CLOSE <span>×</span></button>
-          <div className="portal-overlay-content">
-            <span>AN IMAGE IS A PLACE.</span>
-            <h2>Stay a little<br /><em>longer.</em></h2>
-            <p>Every story begins with looking. The rest is a matter of timing, trust and light.</p>
-            <a href="#work" onClick={() => setPortalOpen(false)}>EXPLORE THE WORK ↓</a>
-          </div>
-          <span className="portal-overlay-index">RV / PORTFOLIO STUDY — 2026</span>
-        </div>
-      )}
     </main>
   );
 }

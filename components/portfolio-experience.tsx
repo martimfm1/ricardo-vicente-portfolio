@@ -98,9 +98,6 @@ export default function PortfolioExperience() {
         ScrollTrigger.refresh();
       });
 
-      window.addEventListener("resize", measurePortalOrigin);
-      ScrollTrigger.addEventListener("refreshInit", measurePortalOrigin);
-
       if (heroElement && titleElement && portalElement) {
         gsap.set(portalElement, { width: 2, height: 0, autoAlpha: 0 });
         const portalTimeline = gsap.timeline({
@@ -114,6 +111,7 @@ export default function PortfolioExperience() {
             scrub: 0.65,
             anticipatePin: 1,
             invalidateOnRefresh: true,
+            onRefreshInit: measurePortalOrigin,
           },
         });
 
@@ -125,8 +123,7 @@ export default function PortfolioExperience() {
           .to(portalElement, { height: "140svh", duration: 0.3, ease: "power2.inOut" }, 0.16)
           // Phase 2: the vertical slit expands horizontally across the viewport.
           .to(portalElement, { width: "260vw", duration: 0.39, ease: "power3.inOut" }, 0.46)
-          .to(".hero-portal-image", { scale: 1.12, duration: 0.69 }, 0.16)
-          .to(portalElement, { autoAlpha: 0, duration: 0.08 }, 0.92);
+          .to(".hero-portal-image", { scale: 1.18, duration: 0.84 }, 0.16);
       }
 
       gsap.from(".section-heading", {
@@ -190,11 +187,7 @@ export default function PortfolioExperience() {
       });
     }, root);
 
-    return () => {
-      window.removeEventListener("resize", measurePortalOrigin);
-      ScrollTrigger.removeEventListener("refreshInit", measurePortalOrigin);
-      context.revert();
-    };
+    return () => context.revert();
   }, []);
 
   const closeMenu = () => setMenuOpen(false);

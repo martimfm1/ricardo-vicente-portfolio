@@ -95,7 +95,7 @@ html.rv-is-loading, html.rv-is-loading body { overflow: hidden !important; }
   overflow: visible;
   pointer-events: none;
 }
-.portal-morph-glyph { transform-box: fill-box; transform-origin: 50% 50%; will-change: transform; }
+.portal-morph-glyph { will-change: transform; }
 .portal-morph-text { fill: transparent !important; fill-opacity: 0 !important; stroke: none; }
 
 .hero-background, .gallery-image {

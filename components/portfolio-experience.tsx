@@ -7,13 +7,6 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { portfolioMedia } from "../config/portfolio-media";
 import PortfolioPreloader from "./portfolio-preloader";
 
-function PortalWord() {
-  return (
-    <span className="hero-portal-word" aria-label="VICENTE">
-      VICENTE
-    </span>
-  );
-}
 
 export default function PortfolioExperience() {
   const root = useRef<HTMLElement | null>(null);
@@ -476,7 +469,7 @@ export default function PortfolioExperience() {
               <div className="hero-copy">
                 <h1 className="hero-title" id="hero-title">
                   <span className="hero-line">RICARDO</span>
-                  <span className="hero-line hero-line-second"><PortalWord /></span>
+                  <span className="hero-line hero-line-second"><span className="hero-line-name">VICENTE</span></span>
                 </h1>
                 <p className="hero-tagline">{portfolioMedia.profile.role}</p>
                 <div className="hero-foot">

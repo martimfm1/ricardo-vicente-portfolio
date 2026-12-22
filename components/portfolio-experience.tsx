@@ -233,7 +233,7 @@ export default function PortfolioExperience() {
     let originY = 0;
     let lastViewportWidth = window.innerWidth;
     let lastViewportHeight = window.innerHeight;
-    let cleanupListeners = () => undefined;
+    let cleanupListeners: () => void = () => {};
 
     const measure = () => {
       const width = Math.max(1, hero.clientWidth);

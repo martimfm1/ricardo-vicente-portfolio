@@ -354,7 +354,13 @@ export default function PortfolioExperience() {
     measurePortal();
 
     const context = gsap.context(() => {
-      const transition = gsap.timeline({
+      // The portal starts as photographic lettering. As the letters grow past
+    // the viewport, a white mask plate takes over so section two contains only
+    // the same full-frame photograph — never oversized, readable lettering.
+    maskFill.setAttribute("fill", "white");
+    gsap.set(maskFill, { opacity: 0 });
+
+    const transition = gsap.timeline({
       scrollTrigger: {
         trigger: hero,
         start: "top top",
@@ -373,8 +379,13 @@ export default function PortfolioExperience() {
       .to(glyph, {
         scale: () => coverScale,
         ease: "none",
-        duration: 0.94,
+        duration: 0.9,
       }, 0)
+      .to(maskFill, {
+        opacity: 1,
+        ease: "none",
+        duration: 0.12,
+      }, 0.82)
       .to(elementsToFade, { opacity: 0, ease: "none", duration: 0.12 }, 0.88)
       .to(hero, { backgroundColor: "rgba(23, 23, 22, 0)", ease: "none", duration: 0.12 }, 0.88);
 

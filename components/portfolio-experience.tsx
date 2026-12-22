@@ -320,7 +320,7 @@ export default function PortfolioExperience() {
           pin: hero,
           pinSpacing: false,
           anticipatePin: 1,
-          scrub: 0.15,
+          scrub: true,
           invalidateOnRefresh: true,
           onRefreshInit: measurePortal,
         },

@@ -74,7 +74,7 @@ export default function PortfolioExperience() {
           motionBottomCopy,
           motionBottomMeta,
         ];
-        gsap.set(revealTargets, { autoAlpha: 0, y: 26 });
+        gsap.set(revealTargets, { autoAlpha: 0, y: mobile ? 14 : 26 });
         gsap.set(motionShade, { autoAlpha: 0 });
 
         const contentReveal = gsap.timeline({
@@ -82,20 +82,20 @@ export default function PortfolioExperience() {
             trigger: motionSection,
             start: "top top",
             end: "bottom bottom",
-            scrub: 0.7,
+            scrub: mobile ? 0.28 : 0.7,
             invalidateOnRefresh: true,
           },
         });
 
         contentReveal
-          .to(motionTopline, { autoAlpha: 1, y: 0, duration: 0.1, ease: "none" }, 0.2)
-          .to(motionIntro, { autoAlpha: 1, y: 0, duration: 0.1, ease: "none" }, 0.34)
-          .to(motionHeadingLineOne, { autoAlpha: 1, y: 0, duration: 0.14, ease: "none" }, 0.46)
-          .to(motionHeadingLineTwo, { autoAlpha: 1, y: 0, duration: 0.14, ease: "none" }, 0.59)
-          .to(motionCaption, { autoAlpha: 1, y: 0, duration: 0.1, ease: "none" }, 0.73)
-          .to(motionShade, { autoAlpha: 1, duration: 0.08, ease: "none" }, 0.12)
-          .to(motionBottomCopy, { autoAlpha: 1, y: 0, duration: 0.12, ease: "none" }, 0.84)
-          .to(motionBottomMeta, { autoAlpha: 1, y: 0, duration: 0.1, ease: "none" }, 0.94)
+          .to(motionTopline, { autoAlpha: 1, y: 0, duration: 0.1, ease: "none" }, mobile ? 0.04 : 0.2)
+          .to(motionIntro, { autoAlpha: 1, y: 0, duration: 0.1, ease: "none" }, mobile ? 0.16 : 0.34)
+          .to(motionHeadingLineOne, { autoAlpha: 1, y: 0, duration: 0.14, ease: "none" }, mobile ? 0.29 : 0.46)
+          .to(motionHeadingLineTwo, { autoAlpha: 1, y: 0, duration: 0.14, ease: "none" }, mobile ? 0.42 : 0.59)
+          .to(motionCaption, { autoAlpha: 1, y: 0, duration: 0.1, ease: "none" }, mobile ? 0.56 : 0.73)
+          .to(motionShade, { autoAlpha: 1, duration: 0.08, ease: "none" }, mobile ? 0.02 : 0.12)
+          .to(motionBottomCopy, { autoAlpha: 1, y: 0, duration: 0.12, ease: "none" }, mobile ? 0.72 : 0.84)
+          .to(motionBottomMeta, { autoAlpha: 1, y: 0, duration: 0.1, ease: "none" }, mobile ? 0.84 : 0.94)
           // The same photo that powered the portal is released after section two.
           .to(portalOverlay, { autoAlpha: 0, duration: 0.035, ease: "none" }, 0.985);
       }
@@ -105,38 +105,44 @@ export default function PortfolioExperience() {
         if (!image) return;
         const distance = mobile ? 7 + (index % 2) * 3 : 13 + (index % 3) * 6;
 
-        gsap.fromTo(
-          image,
-          { yPercent: -distance, scale: 1.12 },
-          {
-            yPercent: distance,
-            scale: 1.04,
-            ease: "none",
-            scrollTrigger: {
-              trigger: card,
-              start: "top bottom",
-              end: "bottom top",
-              scrub: 0.72,
-              invalidateOnRefresh: true,
+        if (!mobile) {
+          gsap.fromTo(
+            image,
+            { yPercent: -distance, scale: 1.12 },
+            {
+              yPercent: distance,
+              scale: 1.04,
+              ease: "none",
+              scrollTrigger: {
+                trigger: card,
+                start: "top bottom",
+                end: "bottom top",
+                scrub: 0.72,
+                invalidateOnRefresh: true,
+              },
             },
-          },
-        );
+          );
+        }
 
         gsap.fromTo(
           card,
-          { y: 42, opacity: 0 },
+          { y: mobile ? 18 : 42, opacity: 0 },
           {
             y: 0,
             opacity: 1,
-            duration: 0.75,
+            duration: mobile ? 0.45 : 0.75,
             ease: "power3.out",
-            scrollTrigger: { trigger: card, start: "top 88%" },
+            scrollTrigger: {
+              trigger: card,
+              start: mobile ? "top 94%" : "top 88%",
+              once: mobile,
+            },
           },
         );
       });
 
       const ctaImage = root.current?.querySelector<HTMLElement>(".cta-image");
-      if (ctaImage) {
+      if (ctaImage && !mobile) {
         gsap.fromTo(
           ctaImage,
           { scale: 1.16, yPercent: -3 },
@@ -232,6 +238,7 @@ export default function PortfolioExperience() {
     gsap.registerPlugin(ScrollTrigger);
     const rootElement = root.current;
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const mobile = window.matchMedia("(max-width: 760px)").matches;
 
     const hero = rootElement.querySelector<HTMLElement>(".hero-stage");
     const heroWord = rootElement.querySelector<HTMLElement>(".hero-portal-word");
@@ -369,11 +376,11 @@ export default function PortfolioExperience() {
       scrollTrigger: {
         trigger: hero,
         start: "top top",
-        end: () => "+=" + Math.round(window.innerHeight * 1.08),
+        end: () => "+=" + Math.round(window.innerHeight * (mobile ? 0.84 : 1.08)),
         pin: hero,
         pinSpacing: false,
-        anticipatePin: 1,
-        scrub: 0.65,
+        anticipatePin: mobile ? 0 : 1,
+        scrub: mobile ? 0.42 : 0.65,
         invalidateOnRefresh: true,
         onRefreshInit: measurePortal,
         onRefresh: renderPortalImage,
@@ -443,6 +450,23 @@ export default function PortfolioExperience() {
     return () => context.revert();
   }, [isPreloading]);
 
+  useEffect(() => {
+    if (!menuOpen) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMenuOpen(false);
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [menuOpen]);
+
   const closeMenu = () => setMenuOpen(false);
 
   return (
@@ -452,7 +476,7 @@ export default function PortfolioExperience() {
           <div className="hero-stage">
             <header className="site-nav">
               <a className="brand-mark" href="#top" aria-label="Ricardo Vicente — início" onClick={closeMenu}>RV<span>.</span></a>
-              <nav className={menuOpen ? "nav-links is-open" : "nav-links"} aria-label="Navegação principal">
+              <nav id="mobile-menu" className={menuOpen ? "nav-links is-open" : "nav-links"} aria-label="Navegação principal">
                 <a href="#work" onClick={closeMenu}>TRABALHOS</a>
                 <a href="#motion" onClick={closeMenu}>MOVIMENTO</a>
                 <a href="#contact" onClick={closeMenu}>CONTACTO</a>
@@ -462,6 +486,7 @@ export default function PortfolioExperience() {
                 type="button"
                 aria-label={menuOpen ? "Fechar menu" : "Abrir menu"}
                 aria-expanded={menuOpen}
+                aria-controls="mobile-menu"
                 onClick={() => setMenuOpen((open) => !open)}
               >
                 <span /><span />

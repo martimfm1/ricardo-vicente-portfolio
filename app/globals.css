@@ -52,7 +52,8 @@ html.rv-is-loading, html.rv-is-loading body { overflow: hidden !important; }
 .hero-stage { height: 100svh; min-height: 640px; max-height: 1200px; position: relative; overflow: hidden; display: flex; align-items: center; isolation: isolate; background: #171716; }
 .hero-background, .hero-shade { position: absolute; inset: 0; }
 .hero-background { z-index: 0; background-position: center 46%; background-size: cover; filter: saturate(.62) contrast(1.05); transform: scale(1.025); }
-.hero-shade { z-index: 1; background: linear-gradient(90deg, rgba(6,7,7,.78), rgba(7,8,8,.35) 52%, rgba(5,6,6,.2)), linear-gradient(0deg, rgba(6,6,6,.68), transparent 44%, rgba(6,7,7,.32)); }
+.hero-portal-scene { position: absolute; z-index: 2; inset: 0; opacity: 0; clip-path: inset(48% 42% 48% 42%); background-position: center 48%; background-size: cover; filter: saturate(.88) contrast(1.04); will-change: clip-path, opacity; pointer-events: none; }
+.hero-shade { z-index: 3; background: linear-gradient(90deg, rgba(6,7,7,.78), rgba(7,8,8,.35) 52%, rgba(5,6,6,.2)), linear-gradient(0deg, rgba(6,6,6,.68), transparent 44%, rgba(6,7,7,.32)); }
 .hero-content { width: 100%; position: relative; z-index: 4; padding: 112px 10.1vw 55px; }
 .hero-overline, .hero-foot, .section-topline, .motion-topline, .motion-bottomline, .contact-topline, .cta-content > p, .cta-bottom, .site-footer, .gallery-endline { font: 9px var(--mono); letter-spacing: .14em; }
 .hero-overline { display: flex; justify-content: space-between; width: min(760px, 76vw); color: rgba(233,230,223,.72); margin-bottom: 38px; }

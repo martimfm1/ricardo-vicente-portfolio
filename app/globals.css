@@ -233,15 +233,78 @@ html.rv-is-loading, html.rv-is-loading body { overflow: hidden !important; }
   .gallery-card figcaption { font-size: 7px; padding-top: 11px; }
   .gallery-endline { margin-top: 66px; font-size: 7px; }
 
-  .contact-section { height: 175svh; min-height: 175svh; padding: 0 22px; }
-  .cta-stage { height: 100svh; min-height: 100svh; }
-  .contact-topline { top: 26px; left: 22px; right: 22px; font-size: 7px; gap: 12px; }
-  .cta-stage { min-height: 640px; }
-  .cta-content > p { top: 22%; max-width: 220px; font-size: 7px; line-height: 1.7; }
-  .tech-heading { top: 32%; font-size: clamp(3rem, 13vw, 6.5rem); }
-  .cta-bottom { left: 0; right: 0; bottom: 15%; align-items: start; flex-direction: column; gap: 24px; font-size: 7px; }
+  .contact-section {
+    height: auto;
+    min-height: 100svh;
+    padding: 26px 22px 22px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 0;
+  }
+  .contact-topline {
+    position: relative;
+    top: auto;
+    left: auto;
+    right: auto;
+    font-size: 7px;
+    gap: 12px;
+  }
+  .cta-stage {
+    position: relative;
+    top: auto;
+    height: auto;
+    min-height: 0;
+    display: block;
+  }
+  .cta-content {
+    height: auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: clamp(100px, 16svh, 150px) 0 36px;
+  }
+  .cta-content > p {
+    position: relative;
+    top: auto;
+    max-width: 260px;
+    margin: 0 0 30px;
+    font-size: 7px;
+    line-height: 1.7;
+  }
+  .tech-heading {
+    position: relative;
+    top: auto;
+    left: auto;
+    right: auto;
+    font-size: clamp(2.65rem, 12.8vw, 5.6rem);
+    line-height: .9;
+    letter-spacing: -.075em;
+  }
+  .cta-tech-line { height: 1em; }
+  .cta-bottom {
+    position: relative;
+    left: auto;
+    right: auto;
+    bottom: auto;
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 22px;
+    margin-top: clamp(42px, 8svh, 68px);
+    font-size: 7px;
+  }
   .contact-action { gap: 20px; font-size: 8px; }
-  .site-footer { left: 22px; right: 22px; bottom: 22px; min-height: 55px; font-size: 7px; gap: 12px; }
+  .site-footer {
+    position: relative;
+    left: auto;
+    right: auto;
+    bottom: auto;
+    min-height: 55px;
+    margin-top: 54px;
+    font-size: 7px;
+    gap: 12px;
+  }
   .site-footer a:first-child { font-size: 11px; }
   .menu-toggle, .nav-links a, .contact-action, .site-footer a { touch-action: manipulation; }
   .nav-links a:focus-visible, .menu-toggle:focus-visible, .contact-action:focus-visible, .site-footer a:focus-visible { outline: 1px solid var(--accent); outline-offset: 5px; }

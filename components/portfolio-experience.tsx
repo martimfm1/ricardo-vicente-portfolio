@@ -129,20 +129,24 @@ function PortalWord() {
       >
         VICENTE
       </span>
-      <span
-        className="portal-photo-layer portal-photo-refraction"
-        aria-hidden="true"
-        style={{ backgroundImage: "url(" + portfolioMedia.gallery[2].src + ")" }}
-      >
-        VICENTE
-      </span>
-      <span
-        className="portal-photo-layer portal-photo-depth"
-        aria-hidden="true"
-        style={{ backgroundImage: "url(" + portfolioMedia.portal.src + ")" }}
-      >
-        VICENTE
-      </span>
+      {active ? (
+        <>
+          <span
+            className="portal-photo-layer portal-photo-refraction"
+            aria-hidden="true"
+            style={{ backgroundImage: "url(" + portfolioMedia.gallery[2].src + ")" }}
+          >
+            VICENTE
+          </span>
+          <span
+            className="portal-photo-layer portal-photo-depth"
+            aria-hidden="true"
+            style={{ backgroundImage: "url(" + portfolioMedia.portal.src + ")" }}
+          >
+            VICENTE
+          </span>
+        </>
+      ) : null}
       <span className="portal-energy-layer" aria-hidden="true">VICENTE</span>
       <span className="portal-light-layer" aria-hidden="true">VICENTE</span>
     </button>

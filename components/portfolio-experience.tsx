@@ -44,15 +44,15 @@ export default function PortfolioExperience() {
       if (motionImage) {
         gsap.fromTo(
           motionImage,
-          { xPercent: mobile ? -1 : -2.5, yPercent: mobile ? -2 : -4, scale: 1.08 },
+          { xPercent: 0, yPercent: 0, scale: 1 },
           {
-            xPercent: mobile ? 1 : 2.5,
+            xPercent: mobile ? 1.2 : 2.5,
             yPercent: mobile ? 2 : 4,
-            scale: 1.14,
+            scale: 1.12,
             ease: "none",
             scrollTrigger: {
               trigger: ".motion-section",
-              start: "top bottom",
+              start: "top top",
               end: "bottom top",
               scrub: 1,
               invalidateOnRefresh: true,
@@ -163,23 +163,27 @@ export default function PortfolioExperience() {
     const portalPhoto = new window.Image();
     let onPointerMove: ((event: PointerEvent) => void) | null = null;
     let onPointerLeave: (() => void) | null = null;
+
     const context = gsap.context(() => {
       const hero = root.current?.querySelector<HTMLElement>(".hero-stage");
       const heroWord = root.current?.querySelector<HTMLElement>(".hero-portal-word");
-      const morphWord = root.current?.querySelector<HTMLElement>(".portal-morph-word");
+      const overlay = root.current?.querySelector<HTMLElement>(".portal-morph-overlay");
+      const svg = root.current?.querySelector<SVGSVGElement>(".portal-morph-svg");
+      const glyph = root.current?.querySelector<SVGGElement>(".portal-morph-glyph");
+      const text = root.current?.querySelector<SVGTextElement>(".portal-morph-text");
+      const portalImage = root.current?.querySelector<SVGImageElement>(".portal-morph-image");
+      const primaryPhoto = root.current?.querySelector<HTMLElement>(".portal-photo-primary");
 
-      if (!hero || !heroWord || !morphWord) return;
+      if (!hero || !heroWord || !overlay || !svg || !glyph || !text || !portalImage) return;
 
       let coverScale = 1;
       let portalPhotoReady = false;
-      let portalAnchor: { left: number; top: number; width: number; height: number } | null = null;
 
-      // The letters are the aperture. Keep the photograph mapped to the
-      // viewport while the aperture grows, instead of scaling the photo too.
-      const updatePhotoMapping = () => {
-        if (!portalPhotoReady || !portalAnchor) return;
+      // The photograph is a viewport-sized SVG image; only the SVG text mask
+      // scales. This keeps the image itself at a constant size throughout.
+      const renderPortalImage = () => {
+        if (!portalPhotoReady) return;
 
-        const scale = Math.max(Number(gsap.getProperty(morphWord, "scale")) || 1, 0.001);
         const viewportWidth = window.innerWidth;
         const viewportHeight = window.innerHeight;
         const imageScale = Math.max(
@@ -188,84 +192,87 @@ export default function PortfolioExperience() {
         );
         const imageWidth = portalPhoto.naturalWidth * imageScale;
         const imageHeight = portalPhoto.naturalHeight * imageScale;
-
-        // Match the motion section's object-position: center 48%.
         const imageLeft = (viewportWidth - imageWidth) * 0.5;
         const imageTop = (viewportHeight - imageHeight) * 0.48;
-        const localLeft =
-          portalAnchor.width * 0.5 + (imageLeft - (portalAnchor.left + portalAnchor.width * 0.5)) / scale;
-        const localTop =
-          portalAnchor.height * 0.5 + (imageTop - (portalAnchor.top + portalAnchor.height * 0.5)) / scale;
 
-        morphWord.style.backgroundSize = (imageWidth / scale) + "px " + (imageHeight / scale) + "px";
-        morphWord.style.backgroundPosition = localLeft + "px " + localTop + "px";
+        svg.setAttribute("viewBox", "0 0 " + viewportWidth + " " + viewportHeight);
+        portalImage.setAttribute("x", String(imageLeft));
+        portalImage.setAttribute("y", String(imageTop));
+        portalImage.setAttribute("width", String(imageWidth));
+        portalImage.setAttribute("height", String(imageHeight));
       };
 
-      const measureWord = () => {
-        const currentScale = Math.max(Number(gsap.getProperty(morphWord, "scale")) || 1, 0.001);
+      const measurePortal = () => {
         const rect = heroWord.getBoundingClientRect();
         const wordStyle = window.getComputedStyle(heroWord);
-        gsap.set(morphWord, {
-          left: rect.left,
-          top: rect.top,
-          fontFamily: wordStyle.fontFamily,
-          fontSize: wordStyle.fontSize,
-          fontWeight: wordStyle.fontWeight,
-          fontStyle: wordStyle.fontStyle,
-          letterSpacing: wordStyle.letterSpacing,
-          lineHeight: wordStyle.lineHeight,
-          scale: 1,
-          transformOrigin: "50% 50%",
-        });
+        const currentScale = Math.max(Number(gsap.getProperty(glyph, "scale")) || 1, 0.001);
 
-        const morphRect = morphWord.getBoundingClientRect();
-        portalAnchor = {
-          left: morphRect.left,
-          top: morphRect.top,
-          width: morphRect.width,
-          height: morphRect.height,
-        };
+        svg.setAttribute("viewBox", "0 0 " + window.innerWidth + " " + window.innerHeight);
+        text.setAttribute("font-family", wordStyle.fontFamily);
+        text.setAttribute("font-size", wordStyle.fontSize);
+        text.setAttribute("font-weight", wordStyle.fontWeight);
+        text.setAttribute("font-style", wordStyle.fontStyle);
+        text.setAttribute("letter-spacing", wordStyle.letterSpacing);
+        text.setAttribute("x", "0");
+        text.setAttribute("y", "0");
+        text.setAttribute("textLength", String(rect.width));
+        text.setAttribute("lengthAdjust", "spacingAndGlyphs");
+
+        const rawBounds = text.getBBox();
+        text.setAttribute("x", String(rect.left - rawBounds.x));
+        text.setAttribute("y", String(rect.top - rawBounds.y));
+
+        const bounds = glyph.getBBox();
+        const centerX = bounds.x + bounds.width * 0.5;
+        const centerY = bounds.y + bounds.height * 0.5;
         coverScale = Math.max(
-          (window.innerWidth * 1.12) / Math.max(morphRect.width, 1),
-          (window.innerHeight * 1.12) / Math.max(morphRect.height, 1),
+          (window.innerWidth * 1.18) / Math.max(bounds.width, 1),
+          (window.innerHeight * 1.18) / Math.max(bounds.height, 1),
         );
-        gsap.set(morphWord, { scale: currentScale });
-        updatePhotoMapping();
+
+        gsap.set(glyph, {
+          svgOrigin: centerX + " " + centerY,
+          scale: currentScale,
+          force3D: true,
+        });
+        renderPortalImage();
       };
 
       portalPhoto.onload = () => {
         portalPhotoReady = true;
-        updatePhotoMapping();
+        renderPortalImage();
         ScrollTrigger.refresh();
       };
       portalPhoto.src = portfolioMedia.portal.src;
 
-      const primaryPhoto = root.current?.querySelector<HTMLElement>(".portal-photo-primary");
       const pointerState = { x: 0, y: 0 };
       const updatePointerParallax = () => {
         if (primaryPhoto) {
           primaryPhoto.style.backgroundPosition =
             "calc(50% + " + pointerState.x.toFixed(2) + "px) calc(50% + " + pointerState.y.toFixed(2) + "px)";
         }
-        updatePhotoMapping();
+        gsap.set(portalImage, {
+          x: pointerState.x * 0.7,
+          y: pointerState.y * 0.7,
+          force3D: true,
+        });
       };
       const setPointerX = gsap.quickTo(pointerState, "x", {
-        duration: 0.75,
+        duration: 0.8,
         ease: "power3.out",
         onUpdate: updatePointerParallax,
       });
       const setPointerY = gsap.quickTo(pointerState, "y", {
-        duration: 0.75,
+        duration: 0.8,
         ease: "power3.out",
         onUpdate: updatePointerParallax,
       });
       const supportsHover = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+
       onPointerMove = (event: PointerEvent) => {
         if (!supportsHover || event.pointerType !== "mouse") return;
-        const x = (event.clientX / window.innerWidth - 0.5) * 28;
-        const y = (event.clientY / window.innerHeight - 0.5) * 20;
-        setPointerX(x);
-        setPointerY(y);
+        setPointerX((event.clientX / window.innerWidth - 0.5) * 24);
+        setPointerY((event.clientY / window.innerHeight - 0.5) * 18);
       };
       onPointerLeave = () => {
         setPointerX(0);
@@ -277,38 +284,34 @@ export default function PortfolioExperience() {
         window.addEventListener("blur", onPointerLeave);
       }
 
-      measureWord();
-      gsap.set(morphWord, { opacity: 1 });
+      measurePortal();
+      gsap.set(overlay, { opacity: 1 });
+      gsap.set(glyph, { scale: 1 });
 
-      // Only the letter-shaped aperture expands. The photo coordinates stay
-      // locked to the viewport so the next section feels like the same scene.
       const transition = gsap.timeline({
         scrollTrigger: {
           trigger: hero,
           start: "top top",
           end: () => "+=" + Math.round(hero.offsetHeight),
           pin: hero,
-          // Let the motion section travel underneath the pinned hero. This
-          // removes the artificial spacer and makes the hand-off continuous.
           pinSpacing: false,
           anticipatePin: 1,
           scrub: 1,
           invalidateOnRefresh: true,
-          onRefreshInit: measureWord,
-          onRefresh: updatePhotoMapping,
+          onRefreshInit: measurePortal,
+          onRefresh: renderPortalImage,
         },
       });
 
       transition
         .to(heroWord, { opacity: 0, ease: "none", duration: 0.025 }, 0)
-        .to(morphWord, {
+        .to(glyph, {
           scale: () => coverScale,
           ease: "none",
           duration: 0.94,
-          onUpdate: updatePhotoMapping,
         }, 0)
         .to(hero, { opacity: 0, ease: "none", duration: 0.12 }, 0.88)
-        .to(morphWord, { opacity: 0, ease: "none", duration: 0.06 }, 0.94);
+        .to(overlay, { opacity: 0, ease: "none", duration: 0.06 }, 0.94);
     }, root);
 
     const refresh = () => ScrollTrigger.refresh();
@@ -329,10 +332,26 @@ export default function PortfolioExperience() {
     <>
       <main ref={root} inert={isPreloading}>
         <div className="portal-morph-overlay" aria-hidden="true">
-          <span
-            className="portal-morph-word"
-            style={{ backgroundImage: "url(" + portfolioMedia.portal.src + ")" }}
-          >VICENTE</span>
+          <svg className="portal-morph-svg" preserveAspectRatio="none">
+            <defs>
+              <mask id="portal-morph-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%">
+                <rect x="0" y="0" width="100%" height="100%" fill="black" />
+                <g className="portal-morph-glyph">
+                  <text className="portal-morph-text" fill="white">VICENTE</text>
+                </g>
+              </mask>
+            </defs>
+            <image
+              className="portal-morph-image"
+              href={portfolioMedia.portal.src}
+              x="0"
+              y="0"
+              width="100%"
+              height="100%"
+              preserveAspectRatio="none"
+              mask="url(#portal-morph-mask)"
+            />
+          </svg>
         </div>
         <section className="hero-journey" id="top" aria-labelledby="hero-title">
           <div className="hero-stage">

@@ -22,7 +22,7 @@ export const portfolioMedia = {
     alt: "Imagem de entrada do portfólio",
   },
   portal: {
-    src: "/portal2.webp",
+    src: "/portal.webp",
     alt: "Imagem de transição do portfólio",
   },
   about: {

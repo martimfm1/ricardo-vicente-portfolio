@@ -68,7 +68,7 @@ export const portfolioMedia = {
     },
   ] satisfies PortfolioGalleryItem[],
   profile: {
-    role: "1.º ASSISTENTE DE CÂMARA · FOQUISTA",
+    role: "A PRECISÃO POR TRÁS DE CADA IMAGEM.",
     bio: "Trabalho como 1.º assistente de câmara e foquista, com experiência em videoclipes, concertos, curtas-metragens em Super 16 mm e televisão. Desenvolvo também projectos de realização, edição e fotografia.",
     location: "PORTO / LISBOA",
   },

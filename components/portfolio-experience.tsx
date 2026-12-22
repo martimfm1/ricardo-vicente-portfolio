@@ -178,11 +178,7 @@ export default function PortfolioExperience() {
     const targets: Array<{ scope: HTMLElement; layer: HTMLElement; strength: number }> = [];
     const heroScope = rootElement.querySelector<HTMLElement>(".hero-stage");
     const heroImage = rootElement.querySelector<HTMLElement>(".hero-background");
-    const motionScope = rootElement.querySelector<HTMLElement>(".motion-stage");
-    const sharedPortalImage = rootElement.querySelector<HTMLElement>(".portal-morph-overlay");
-
     if (heroScope && heroImage) targets.push({ scope: heroScope, layer: heroImage, strength: 11 });
-    if (motionScope && sharedPortalImage) targets.push({ scope: motionScope, layer: sharedPortalImage, strength: 17 });
 
     rootElement.querySelectorAll<HTMLElement>(".gallery-image-wrap").forEach((scope) => {
       const layer = scope.querySelector<HTMLElement>(".gallery-image");
@@ -355,9 +351,14 @@ export default function PortfolioExperience() {
     gsap.set(overlay, { autoAlpha: 0 });
     portalPhoto.onload = () => {
       portalPhotoReady = true;
-      renderPortalImage();
-      gsap.set(overlay, { autoAlpha: 1 });
-      ScrollTrigger.refresh();
+      const revealPortal = () => {
+        if (!rootElement.isConnected) return;
+        measurePortal();
+        renderPortalImage();
+        gsap.set(overlay, { autoAlpha: 1 });
+        ScrollTrigger.refresh();
+      };
+      document.fonts?.ready.then(revealPortal).catch(revealPortal);
     };
     portalPhoto.src = portfolioMedia.portal.src;
 
@@ -368,7 +369,7 @@ export default function PortfolioExperience() {
       scrollTrigger: {
         trigger: hero,
         start: "top top",
-        end: () => "+=" + Math.round(hero.offsetHeight),
+        end: () => "+=" + Math.round(window.innerHeight * 1.08),
         pin: hero,
         pinSpacing: false,
         anticipatePin: 1,
@@ -420,21 +421,21 @@ export default function PortfolioExperience() {
       const reveal = gsap.timeline({
         scrollTrigger: {
           trigger: section,
-          start: "top top",
+          start: "top 85%",
           end: "bottom bottom",
-          scrub: 0.8,
+          scrub: 0.35,
           invalidateOnRefresh: true,
         },
       });
 
       reveal
-        .to(topline, { autoAlpha: 1, y: 0, duration: 0.07, ease: "none" }, 0.04)
-        .to(kicker, { autoAlpha: 1, y: 0, duration: 0.08, ease: "none" }, 0.12)
-        .to(techLines[0], { autoAlpha: 1, y: 0, duration: 0.1, ease: "none" }, 0.22)
-        .to(techLines[1], { autoAlpha: 1, y: 0, duration: 0.1, ease: "none" }, 0.38)
-        .to(techLines[2], { autoAlpha: 1, y: 0, duration: 0.1, ease: "none" }, 0.54)
-        .to(bottom, { autoAlpha: 1, y: 0, duration: 0.12, ease: "none" }, 0.82)
-        .to(footer, { autoAlpha: 1, y: 0, duration: 0.08, ease: "none" }, 0.95);
+        .to(topline, { autoAlpha: 1, y: 0, duration: 0.06, ease: "none" }, 0.01)
+        .to(kicker, { autoAlpha: 1, y: 0, duration: 0.07, ease: "none" }, 0.06)
+        .to(techLines[0], { autoAlpha: 1, y: 0, duration: 0.08, ease: "none" }, 0.12)
+        .to(techLines[1], { autoAlpha: 1, y: 0, duration: 0.08, ease: "none" }, 0.22)
+        .to(techLines[2], { autoAlpha: 1, y: 0, duration: 0.08, ease: "none" }, 0.32)
+        .to(bottom, { autoAlpha: 1, y: 0, duration: 0.1, ease: "none" }, 0.62)
+        .to(footer, { autoAlpha: 1, y: 0, duration: 0.08, ease: "none" }, 0.82);
     }, rootElement);
 
     const refresh = () => ScrollTrigger.refresh();

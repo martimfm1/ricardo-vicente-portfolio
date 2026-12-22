@@ -10,13 +10,6 @@ function PortalWord() {
   return (
     <span className="hero-portal-word" aria-label="VICENTE">
       <span className="portal-word-base" aria-hidden="true">VICENTE</span>
-      <span
-        className="portal-photo-primary"
-        aria-hidden="true"
-        style={{ backgroundImage: "url(" + portfolioMedia.portal.src + ")" }}
-      >
-        VICENTE
-      </span>
     </span>
   );
 }
@@ -151,7 +144,7 @@ export default function PortfolioExperience() {
       const glyph = root.current?.querySelector<SVGGElement>(".portal-morph-glyph");
       const text = root.current?.querySelector<SVGTextElement>(".portal-morph-text");
       const portalImage = root.current?.querySelector<SVGImageElement>(".portal-morph-image");
-      const primaryPhoto = root.current?.querySelector<HTMLElement>(".portal-photo-primary");
+
 
       if (!hero || !heroWord || !overlay || !svg || !glyph || !text || !portalImage) return;
 
@@ -180,12 +173,7 @@ export default function PortfolioExperience() {
         portalImage.setAttribute("width", String(imageWidth));
         portalImage.setAttribute("height", String(imageHeight));
 
-        if (primaryPhoto) {
-          const wordRect = heroWord.getBoundingClientRect();
-          primaryPhoto.style.backgroundSize = imageWidth + "px " + imageHeight + "px";
-          primaryPhoto.style.backgroundPosition =
-            (imageLeft - wordRect.left) + "px " + (imageTop - wordRect.top) + "px";
-        }
+
       };
 
       const measurePortal = () => {
@@ -227,6 +215,7 @@ export default function PortfolioExperience() {
       portalPhoto.onload = () => {
         portalPhotoReady = true;
         renderPortalImage();
+        gsap.set(overlay, { opacity: 1 });
         ScrollTrigger.refresh();
       };
       portalPhoto.src = portfolioMedia.portal.src;
@@ -234,7 +223,7 @@ export default function PortfolioExperience() {
 
 
       measurePortal();
-      gsap.set(overlay, { opacity: 1 });
+      gsap.set(overlay, { opacity: 0 });
       gsap.set(glyph, { scale: 1 });
 
       const transition = gsap.timeline({

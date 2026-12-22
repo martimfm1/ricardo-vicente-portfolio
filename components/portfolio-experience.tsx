@@ -141,24 +141,6 @@ export default function PortfolioExperience() {
         );
       });
 
-      const ctaImage = root.current?.querySelector<HTMLElement>(".cta-image");
-      if (ctaImage && !mobile) {
-        gsap.fromTo(
-          ctaImage,
-          { scale: 1.16, yPercent: -3 },
-          {
-            scale: 1.04,
-            yPercent: 3,
-            ease: "none",
-            scrollTrigger: {
-              trigger: ".contact-section",
-              start: "top bottom",
-              end: "bottom top",
-              scrub: 0.9,
-            },
-          },
-        );
-      }
     }, root);
 
     const refresh = () => ScrollTrigger.refresh();

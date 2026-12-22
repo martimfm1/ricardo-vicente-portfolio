@@ -65,12 +65,12 @@ html.rv-is-loading, html.rv-is-loading body { overflow: hidden !important; }
 .nav-links a:hover::after { transform: scaleX(1); transform-origin: left; }
 .menu-toggle { display: none; }
 
-.hero-stage { height: 100svh; min-height: min(100svh, 640px); max-height: none; position: relative; z-index: 1; overflow: hidden; display: flex; align-items: center; isolation: isolate; background: #171716;   z-index: 20; -webkit-mask: url(#portal-hero-mask) 0 0 / 100% 100% no-repeat; mask: url(#portal-hero-mask) 0 0 / 100% 100% no-repeat; mask-mode: alpha;}
+.hero-stage { height: 100svh; min-height: min(100svh, 640px); max-height: none; position: relative; z-index: 1; overflow: hidden; display: flex; align-items: center; isolation: isolate; background: #171716; z-index: 20; -webkit-mask: url(#portal-hero-mask) 0 0 / 100% 100% no-repeat; mask: url(#portal-hero-mask) 0 0 / 100% 100% no-repeat; mask-mode: alpha;}
 .hero-background, .hero-shade { position: absolute; inset: 0; }
 .hero-background { z-index: 0; background-position: center 46%; background-size: cover; filter: saturate(.62) contrast(1.05); transform: scale(1.025); }
 .portal-mask-defs {
   position: fixed;
-  z-index: -1;
+  z-index: 0;
   inset: 0;
   display: block;
   width: 100vw;

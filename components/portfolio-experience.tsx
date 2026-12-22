@@ -162,38 +162,39 @@ export default function PortfolioExperience() {
     const context = gsap.context(() => {
       const hero = root.current?.querySelector<HTMLElement>(".hero-stage");
       const heroWord = root.current?.querySelector<HTMLElement>(".hero-portal-word");
-      const heroTitle = root.current?.querySelector<HTMLElement>(".hero-title");
       const morphWord = root.current?.querySelector<HTMLElement>(".portal-morph-word");
 
-      if (!hero || !heroWord || !heroTitle || !morphWord) return;
+      if (!hero || !heroWord || !morphWord) return;
 
       let coverScale = 1;
       const measureWord = () => {
         const rect = heroWord.getBoundingClientRect();
-        const titleStyle = window.getComputedStyle(heroTitle);
+        const wordStyle = window.getComputedStyle(heroWord);
+        const heroRect = hero.getBoundingClientRect();
         coverScale = Math.max(
-          window.innerWidth / Math.max(rect.width, 1),
-          window.innerHeight / Math.max(rect.height, 1),
-        ) * 2.25;
+          (window.innerWidth * 1.15) / Math.max(rect.width, 1),
+          (window.innerHeight * 1.15) / Math.max(rect.height, 1),
+        );
 
         gsap.set(morphWord, {
           left: rect.left,
-          top: rect.top - hero.getBoundingClientRect().top,
-          fontSize: titleStyle.fontSize,
-          fontWeight: titleStyle.fontWeight,
-          letterSpacing: titleStyle.letterSpacing,
-          lineHeight: titleStyle.lineHeight,
+          top: rect.top - heroRect.top,
+          fontFamily: wordStyle.fontFamily,
+          fontSize: wordStyle.fontSize,
+          fontWeight: wordStyle.fontWeight,
+          fontStyle: wordStyle.fontStyle,
+          letterSpacing: wordStyle.letterSpacing,
+          lineHeight: wordStyle.lineHeight,
           scale: 1,
           transformOrigin: "50% 50%",
         });
       };
 
       measureWord();
-      gsap.set(morphWord, { opacity: 0 });
+      gsap.set(morphWord, { opacity: 1 });
 
-      // The word's photographic letterforms expand to cover the viewport.
-      // Section two travels underneath, as if the whole experience emerges
-      // from inside the image held by the letters.
+      // Keep the photographic word continuous: the duplicate starts exactly
+      // over the original, then its letterforms grow with the scroll.
       const transition = gsap.timeline({
         scrollTrigger: {
           trigger: hero,
@@ -206,14 +207,13 @@ export default function PortfolioExperience() {
       });
 
       transition
-        .to(heroWord, { opacity: 0, ease: "none", duration: 0.015 }, 0)
-        .to(morphWord, { opacity: 1, ease: "none", duration: 0.025 }, 0)
+        .to(heroWord, { opacity: 0, ease: "none", duration: 0.08 }, 0.035)
         .to(morphWord, {
           scale: () => coverScale,
           ease: "none",
-          duration: 0.82,
-        }, 0.025)
-        .to(morphWord, { opacity: 0, ease: "none", duration: 0.155 }, 0.845);
+          duration: 0.92,
+        }, 0)
+        .to(morphWord, { opacity: 0, ease: "none", duration: 0.08 }, 0.92);
     }, root);
 
     const refresh = () => ScrollTrigger.refresh();

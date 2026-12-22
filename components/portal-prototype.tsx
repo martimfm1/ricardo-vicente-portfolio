@@ -6,6 +6,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { drawPortalCanvas } from "@/lib/portal/render";
 import { PORTAL_WORDMARK_PATH } from "@/lib/portal/wordmark";
+import { portfolioContent } from "@/config/portfolio-content";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -112,7 +113,7 @@ export default function PortalPrototype() {
   return (
     <main className="rv-portal" ref={rootRef}>
       <h1 className="rv-portal__sr-only">
-        Ricardo Vicente, First Assistant Camera and Focus Puller
+        ${portfolioContent.identity.name}, ${portfolioContent.identity.role}
       </h1>
 
       <section
@@ -128,14 +129,14 @@ export default function PortalPrototype() {
             aria-label="Placeholder for the opening production frame. The approved still, crop and cinematography credit have not yet been supplied."
           >
             <span className="rv-portal__frame-label rv-portal__frame-label--top">
-              01 / FIRST FRAME
+              01 / IMAGEM DE ABERTURA
             </span>
             <div className="rv-portal__frame-copy">
-              <span>HERO FRAME</span>
-              <p>Awaiting approved still, crop and production credit.</p>
+              <span>IMAGEM DE ABERTURA</span>
+              <p>A aguardar fotografia, enquadramento e crédito de produção aprovados.</p>
             </div>
             <span className="rv-portal__frame-label rv-portal__frame-label--bottom">
-              IMAGE HOLD / RIGHTS TO CONFIRM
+              IMAGEM PROVISÓRIA / DIREITOS POR CONFIRMAR
             </span>
           </div>
 
@@ -204,10 +205,10 @@ export default function PortalPrototype() {
           <div className="rv-portal__captions" aria-hidden="true">
             <span className="rv-portal__name">Ricardo</span>
             <span className="rv-portal__role">
-              First Assistant Camera / Focus Puller
+              {portfolioContent.identity.role}
             </span>
-            <span className="rv-portal__location">[BASE LOCATION]</span>
-            <span className="rv-portal__scroll">Scroll</span>
+            <span className="rv-portal__location">{portfolioContent.identity.location}</span>
+            <span className="rv-portal__scroll">Desliza</span>
           </div>
 
           <div className="rv-portal__reduced-hero">

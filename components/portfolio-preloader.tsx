@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { portfolioMedia } from "../config/portfolio-media";
 
@@ -9,19 +9,31 @@ type PortfolioPreloaderProps = {
 };
 
 const SHUTTER_COUNT = 10;
-const PHOTO_COLUMNS = 48;
-const PHOTO_ROWS = 32;
-const PHOTO_TILES = Array.from({ length: PHOTO_COLUMNS * PHOTO_ROWS }, (_, index) => ({
-  id: index,
-  image: portfolioMedia.gallery[(index * 7 + Math.floor(index / PHOTO_COLUMNS) * 3) % portfolioMedia.gallery.length].src,
-  column: index % PHOTO_COLUMNS,
-  row: Math.floor(index / PHOTO_COLUMNS),
-}));
+const createPhotoTiles = (columns: number, rows: number) =>
+  Array.from({ length: columns * rows }, (_, index) => ({
+    id: index,
+    image: portfolioMedia.gallery[(index * 7 + Math.floor(index / columns) * 3) % portfolioMedia.gallery.length].src,
+    column: index % columns,
+    row: Math.floor(index / columns),
+  }));
+
+const DESKTOP_PHOTO_TILES = createPhotoTiles(32, 20);
+const MOBILE_PHOTO_TILES = createPhotoTiles(16, 12);
 
 export default function PortfolioPreloader({ onComplete }: PortfolioPreloaderProps) {
   const rootRef = useRef<HTMLDivElement | null>(null);
   const progressRef = useRef<HTMLSpanElement | null>(null);
   const progressLabelRef = useRef<HTMLSpanElement | null>(null);
+  const [isMobile, setIsMobile] = useState(false);
+  const photoTiles = isMobile ? MOBILE_PHOTO_TILES : DESKTOP_PHOTO_TILES;
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia("(max-width: 760px)");
+    const updateViewport = () => setIsMobile(mediaQuery.matches);
+    updateViewport();
+    mediaQuery.addEventListener("change", updateViewport);
+    return () => mediaQuery.removeEventListener("change", updateViewport);
+  }, []);
 
   const handlePointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
     if (event.pointerType === "touch") return;
@@ -35,6 +47,7 @@ export default function PortfolioPreloader({ onComplete }: PortfolioPreloaderPro
     if (!root) return;
 
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const mobile = window.matchMedia("(max-width: 760px)").matches;
     const previousHtmlOverflow = document.documentElement.style.overflow;
     const previousBodyOverflow = document.body.style.overflow;
     const progress = { value: 0 };
@@ -84,7 +97,7 @@ export default function PortfolioPreloader({ onComplete }: PortfolioPreloaderPro
       completionStarted = true;
       if (fallbackTimeout !== undefined) window.clearTimeout(fallbackTimeout);
 
-      const minimumDuration = reducedMotion ? 180 : 680;
+      const minimumDuration = reducedMotion ? 180 : mobile ? 380 : 680;
       const remaining = Math.max(0, minimumDuration - (performance.now() - startedAt));
 
       minimumHoldTimeout = window.setTimeout(() => {
@@ -119,8 +132,8 @@ export default function PortfolioPreloader({ onComplete }: PortfolioPreloaderPro
 
             revealTween = gsap.to(root.querySelectorAll(".preloader-shutter"), {
               yPercent: -105,
-              duration: 0.78,
-              stagger: { each: 0.055, from: "center" },
+              duration: mobile ? 0.5 : 0.78,
+              stagger: { each: mobile ? 0.025 : 0.055, from: "center" },
               ease: "power4.inOut",
               onComplete: () => {
                 if (!cancelled) onComplete();
@@ -159,7 +172,7 @@ export default function PortfolioPreloader({ onComplete }: PortfolioPreloaderPro
     >
       <div className="preloader-photo-wall" aria-hidden="true">
         <div className="preloader-photo-grid">
-          {PHOTO_TILES.map((tile) => (
+          {photoTiles.map((tile) => (
             <span
               className="preloader-photo-tile"
               key={tile.id}

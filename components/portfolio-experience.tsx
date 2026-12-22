@@ -44,16 +44,17 @@ export default function PortfolioExperience() {
       if (motionImage) {
         gsap.fromTo(
           motionImage,
-          { xPercent: 0, scale: 1 },
+          { xPercent: mobile ? -1 : -2.5, yPercent: mobile ? -2 : -4, scale: 1.08 },
           {
-            xPercent: mobile ? 2 : 3,
-            scale: 1.08,
+            xPercent: mobile ? 1 : 2.5,
+            yPercent: mobile ? 2 : 4,
+            scale: 1.14,
             ease: "none",
             scrollTrigger: {
               trigger: ".motion-section",
-              start: "top top",
+              start: "top bottom",
               end: "bottom top",
-              scrub: 0.8,
+              scrub: 1,
               invalidateOnRefresh: true,
             },
           },
@@ -237,6 +238,43 @@ export default function PortfolioExperience() {
       };
       portalPhoto.src = portfolioMedia.portal.src;
 
+      const primaryPhoto = root.current?.querySelector<HTMLElement>(".portal-photo-primary");
+      const pointerState = { x: 0, y: 0 };
+      const updatePointerParallax = () => {
+        if (primaryPhoto) {
+          primaryPhoto.style.backgroundPosition =
+            "calc(50% + " + pointerState.x.toFixed(2) + "px) calc(50% + " + pointerState.y.toFixed(2) + "px)";
+        }
+        updatePhotoMapping();
+      };
+      const setPointerX = gsap.quickTo(pointerState, "x", {
+        duration: 0.75,
+        ease: "power3.out",
+        onUpdate: updatePointerParallax,
+      });
+      const setPointerY = gsap.quickTo(pointerState, "y", {
+        duration: 0.75,
+        ease: "power3.out",
+        onUpdate: updatePointerParallax,
+      });
+      const supportsHover = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+      const onPointerMove = (event: PointerEvent) => {
+        if (!supportsHover || event.pointerType !== "mouse") return;
+        const x = (event.clientX / window.innerWidth - 0.5) * 28;
+        const y = (event.clientY / window.innerHeight - 0.5) * 20;
+        setPointerX(x);
+        setPointerY(y);
+      };
+      const onPointerLeave = () => {
+        setPointerX(0);
+        setPointerY(0);
+      };
+
+      if (supportsHover) {
+        window.addEventListener("pointermove", onPointerMove, { passive: true });
+        window.addEventListener("blur", onPointerLeave);
+      }
+
       measureWord();
       gsap.set(morphWord, { opacity: 1 });
 
@@ -252,7 +290,7 @@ export default function PortfolioExperience() {
           // removes the artificial spacer and makes the hand-off continuous.
           pinSpacing: false,
           anticipatePin: 1,
-          scrub: 0.65,
+          scrub: 1,
           invalidateOnRefresh: true,
           onRefreshInit: measureWord,
           onRefresh: updatePhotoMapping,
@@ -277,6 +315,8 @@ export default function PortfolioExperience() {
     return () => {
       portalPhoto.onload = null;
       portalPhoto.onerror = null;
+      window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("blur", onPointerLeave);
       context.revert();
     };
   }, [isPreloading]);
@@ -344,11 +384,10 @@ export default function PortfolioExperience() {
               <h2>O instante<br /><em>em movimento.</em></h2>
               <span className="motion-caption">CÂMARA · FOCO · NARRATIVA</span>
             </div>
-            <span className="motion-frame-index">FRAME 001 / 024</span>
-          </div>
-          <div className="motion-bottomline">
-            <p>O movimento está nos detalhes.<br />A imagem, na forma como os vemos.</p>
-            <span>RICARDO VICENTE — DIRECÇÃO DE IMAGEM</span>
+            <div className="motion-bottomline">
+              <p>O movimento está nos detalhes.<br />A imagem, na forma como os vemos.</p>
+              <span>RICARDO VICENTE — DIRECÇÃO DE IMAGEM</span>
+            </div>
           </div>
         </section>
 

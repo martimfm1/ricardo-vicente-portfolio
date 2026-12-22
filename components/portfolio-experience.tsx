@@ -28,7 +28,7 @@ export default function PortfolioExperience() {
 
     const context = gsap.context(() => {
       if (reducedMotion) {
-        gsap.set(".motion-image, .gallery-image, .cta-image", { clearProps: "all" });
+        gsap.set(".gallery-image, .cta-image", { clearProps: "all" });
         return;
       }
 
@@ -351,7 +351,7 @@ export default function PortfolioExperience() {
       const sectionVisibility = ScrollTrigger.create({
         trigger: motionSection,
         start: "top top",
-        end: "bottom bottom",
+        end: "bottom top",
         onEnter: () => { overlay.style.opacity = "1"; },
         onLeave: () => { overlay.style.opacity = "0"; },
         onEnterBack: () => { overlay.style.opacity = "1"; },
@@ -416,34 +416,6 @@ export default function PortfolioExperience() {
   return (
     <>
       <main ref={root} inert={isPreloading}>
-        <div className="portal-morph-overlay" aria-hidden="true">
-          <svg
-            className="portal-morph-svg"
-            viewBox="0 0 100 100"
-            preserveAspectRatio="none"
-            role="img"
-            aria-label={portfolioMedia.gallery[1].alt}
-          >
-            <defs>
-              <mask id="portal-morph-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%">
-                <rect className="portal-morph-mask-fill" x="0" y="0" width="100%" height="100%" fill="black" />
-                <g className="portal-morph-glyph">
-                  <text className="portal-morph-text" fill="white">VICENTE</text>
-                </g>
-              </mask>
-            </defs>
-            <image
-              className="portal-morph-image"
-              href={portfolioMedia.portal.src}
-              x="0"
-              y="0"
-              width="100%"
-              height="100%"
-              preserveAspectRatio="none"
-              mask="url(#portal-morph-mask)"
-            />
-          </svg>
-        </div>
         <section className="hero-journey" id="top" aria-labelledby="hero-title">
           <div className="hero-stage">
             <header className="site-nav">
@@ -482,6 +454,34 @@ export default function PortfolioExperience() {
           </div>
         </section>
 
+        <div className="portal-morph-overlay">
+          <svg
+            className="portal-morph-svg"
+            viewBox="0 0 100 100"
+            preserveAspectRatio="none"
+            role="img"
+            aria-label={portfolioMedia.gallery[1].alt}
+          >
+            <defs>
+              <mask id="portal-morph-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%">
+                <rect className="portal-morph-mask-fill" x="0" y="0" width="100%" height="100%" fill="black" />
+                <g className="portal-morph-glyph">
+                  <text className="portal-morph-text" fill="white">VICENTE</text>
+                </g>
+              </mask>
+            </defs>
+            <image
+              className="portal-morph-image"
+              href={portfolioMedia.portal.src}
+              x="0"
+              y="0"
+              width="100%"
+              height="100%"
+              preserveAspectRatio="none"
+              mask="url(#portal-morph-mask)"
+            />
+          </svg>
+        </div>
         <section className="motion-section" id="motion">
           <div className="motion-stage">
             <div className="motion-image-shade" />

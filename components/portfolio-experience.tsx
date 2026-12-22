@@ -643,7 +643,6 @@ export default function PortfolioExperience() {
           </div>
         </section>
 
-        <div className="portal-word-image" aria-hidden="true" />
         <svg className="portal-mask-defs" aria-hidden="true" focusable="false">
           <defs>
             <mask id="portal-hero-mask" maskUnits="userSpaceOnUse" mask-type="alpha" x="0" y="0" width="100%" height="100%">
@@ -659,6 +658,16 @@ export default function PortfolioExperience() {
               </g>
             </mask>
           </defs>
+          <image
+            className="portal-word-image"
+            href="/portal.webp"
+            x="0"
+            y="0"
+            width="100%"
+            height="100%"
+            preserveAspectRatio="xMidYMid slice"
+            mask="url(#portal-word-fill-mask)"
+          />
         </svg>
         <section className="motion-section" id="motion">
           <div className="motion-stage">

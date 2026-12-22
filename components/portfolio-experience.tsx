@@ -414,36 +414,43 @@ export default function PortfolioExperience() {
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const mobile = window.matchMedia("(max-width: 760px)").matches;
     const section = rootElement.querySelector<HTMLElement>(".contact-section");
+    const image = rootElement.querySelector<HTMLElement>(".cta-image");
+    const imageShade = rootElement.querySelector<HTMLElement>(".cta-image-shade");
     const topline = rootElement.querySelector<HTMLElement>(".contact-topline");
     const kicker = rootElement.querySelector<HTMLElement>(".cta-content > p");
     const techLines = Array.from(rootElement.querySelectorAll<HTMLElement>(".cta-tech-line"));
     const bottom = rootElement.querySelector<HTMLElement>(".cta-bottom");
     const footer = rootElement.querySelector<HTMLElement>(".site-footer");
 
-    if (!section || !topline || !kicker || techLines.length !== 3 || !bottom || !footer) return;
+    if (!section || !image || !imageShade || !topline || !kicker || techLines.length !== 3 || !bottom || !footer) return;
 
     const context = gsap.context(() => {
       if (reducedMotion) return;
 
-      gsap.set([topline, kicker, ...techLines, bottom, footer], { autoAlpha: 0, y: mobile ? 12 : 22 });
+      gsap.set([topline, kicker, ...techLines, bottom, footer], { autoAlpha: 0, y: mobile ? 18 : 28 });
+      gsap.set(image, { scale: mobile ? 1.12 : 1.16, yPercent: mobile ? -1.5 : -3 });
+      gsap.set(imageShade, { autoAlpha: mobile ? 0.82 : 0.72 });
+
       const reveal = gsap.timeline({
         scrollTrigger: {
           trigger: section,
-          start: mobile ? "top 95%" : "top 85%",
-          end: mobile ? "top 65%" : "bottom bottom",
-          scrub: mobile ? 0.2 : 0.35,
+          start: "top top",
+          end: "bottom bottom",
+          scrub: mobile ? 0.65 : 0.85,
           invalidateOnRefresh: true,
         },
       });
 
       reveal
-        .to(topline, { autoAlpha: 1, y: 0, duration: 0.06, ease: "none" }, 0.01)
-        .to(kicker, { autoAlpha: 1, y: 0, duration: 0.07, ease: "none" }, 0.06)
-        .to(techLines[0], { autoAlpha: 1, y: 0, duration: 0.08, ease: "none" }, 0.12)
-        .to(techLines[1], { autoAlpha: 1, y: 0, duration: 0.08, ease: "none" }, 0.22)
-        .to(techLines[2], { autoAlpha: 1, y: 0, duration: 0.08, ease: "none" }, 0.32)
-        .to(bottom, { autoAlpha: 1, y: 0, duration: 0.1, ease: "none" }, 0.62)
-        .to(footer, { autoAlpha: 1, y: 0, duration: 0.08, ease: "none" }, 0.82);
+        .to(image, { scale: mobile ? 1.035 : 1.04, yPercent: mobile ? 1.5 : 3, duration: 1, ease: "none" }, 0)
+        .to(imageShade, { autoAlpha: 1, duration: 0.55, ease: "none" }, 0.12)
+        .to(topline, { autoAlpha: 1, y: 0, duration: 0.12, ease: "none" }, 0.04)
+        .to(kicker, { autoAlpha: 1, y: 0, duration: 0.14, ease: "none" }, 0.16)
+        .to(techLines[0], { autoAlpha: 1, y: 0, duration: 0.16, ease: "none" }, 0.29)
+        .to(techLines[1], { autoAlpha: 1, y: 0, duration: 0.16, ease: "none" }, 0.42)
+        .to(techLines[2], { autoAlpha: 1, y: 0, duration: 0.16, ease: "none" }, 0.55)
+        .to(bottom, { autoAlpha: 1, y: 0, duration: 0.18, ease: "none" }, 0.72)
+        .to(footer, { autoAlpha: 1, y: 0, duration: 0.12, ease: "none" }, 0.88);
     }, rootElement);
 
     const refresh = () => ScrollTrigger.refresh();

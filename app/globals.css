@@ -72,7 +72,7 @@ html.rv-is-loading, html.rv-is-loading body { overflow: hidden !important; }
 .nav-links a:hover::after { transform: scaleX(1); transform-origin: left; }
 .menu-toggle { display: none; }
 
-.hero-stage { height: 100svh; min-height: min(100svh, 640px); max-height: none; position: relative; z-index: 1; overflow: hidden; display: flex; align-items: center; isolation: isolate; background: #111210; -webkit-mask: url(#portal-hero-mask) center / 100% 100% no-repeat; mask: url(#portal-hero-mask) center / 100% 100% no-repeat; mask-mode: luminance; }
+.hero-stage { height: 100svh; min-height: min(100svh, 640px); max-height: none; position: relative; z-index: 1; overflow: hidden; display: flex; align-items: center; isolation: isolate; background: #111210; -webkit-mask: url(#portal-hero-mask) center / 100% 100% no-repeat; mask: url(#portal-hero-mask) center / 100% 100% no-repeat; mask-mode: alpha; }
 .hero-background, .hero-shade { position: absolute; inset: 0; }
 .hero-background { z-index: 0; background: #111210; }
 .portal-mask-defs {
@@ -87,7 +87,7 @@ html.rv-is-loading, html.rv-is-loading body { overflow: hidden !important; }
   pointer-events: none;
 }
 .portal-morph-glyph { transform-box: fill-box; transform-origin: 50% 50%; will-change: transform; }
-.portal-morph-text { fill: #000; paint-order: fill; font-kerning: normal; }
+.portal-morph-text { fill: transparent; paint-order: fill; font-kerning: normal; }
 .hero-background, .gallery-image {
   translate: var(--pointer-parallax-x, 0px) var(--pointer-parallax-y, 0px);
   transition: translate 420ms cubic-bezier(.22,.61,.36,1);

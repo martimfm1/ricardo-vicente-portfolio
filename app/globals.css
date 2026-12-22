@@ -82,7 +82,7 @@ html.rv-is-loading, html.rv-is-loading body { overflow: hidden !important; }
 .hero-line + .hero-line { margin-top: .08em; }
 .hero-line-second { margin-left: 13.2vw; }
 .hero-period { margin-left: .015em; }
-.hero-portal-word {
+.hero-line-name {
   display: inline-block;
   letter-spacing: -.065em;
   position: relative;
@@ -223,7 +223,7 @@ html.rv-is-loading, html.rv-is-loading body { overflow: hidden !important; }
   .hero-background { background-position: 58% center; }
   .hero-content { padding: 143px 24px 50px; }
   .hero-title { font-size: clamp(66px, 16.8vw, 128px); line-height: .9; }
-  .hero-portal-word { font-size: 1.14em; letter-spacing: -.075em; }
+  .hero-line-name { font-size: 1.14em; letter-spacing: -.075em; }
   .hero-line + .hero-line { margin-top: .1em; }
   .hero-line-second { margin-left: 7vw; }
   .hero-tagline { margin: 22px 0 0 7vw; max-width: 260px; font-size: 8px; line-height: 1.7; letter-spacing: .12em; }
@@ -339,7 +339,7 @@ html.rv-is-loading, html.rv-is-loading body { overflow: hidden !important; }
 
 @media (max-width: 390px) {
   .hero-title { font-size: 16.3vw; }
-  .hero-portal-word { font-size: 1.12em; }
+  .hero-line-name { font-size: 1.12em; }
   .motion-topline, .section-topline { letter-spacing: .09em; }
   .contact-title { font-size: 14.8vw; }
 }

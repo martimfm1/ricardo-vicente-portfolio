@@ -46,7 +46,9 @@ function ScrollMorphStrip() {
       },
     );
 
-    return () => tween.kill();
+    return () => {
+      tween.kill();
+    };
   }, [wordIndex]);
 
   return (

@@ -395,13 +395,19 @@ export default function PortfolioExperience() {
     portalResizeObserver.observe(hero);
     portalResizeObserver.observe(heroWord);
     portalResizeObserver.observe(motionStage);
+    portalResizeObserver.observe(rootElement.querySelector<HTMLElement>(".motion-section")!);
 
     const context = gsap.context(() => {
       const transition = gsap.timeline({
         scrollTrigger: {
           trigger: hero,
           start: "top top",
-          end: () => "+=" + Math.max(1, Math.round(hero.getBoundingClientRect().height)),
+          // Drive the portal across the complete scroll distance of section two.
+          // Its real rendered height adapts to desktop/mobile and viewport changes.
+          end: () => "+=" + Math.max(1, Math.round(
+            rootElement.querySelector<HTMLElement>(".motion-section")?.getBoundingClientRect().height ??
+              hero.getBoundingClientRect().height,
+          )),
           pin: hero,
           pinSpacing: false,
           anticipatePin: 1,

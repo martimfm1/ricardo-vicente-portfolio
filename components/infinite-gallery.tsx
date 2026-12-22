@@ -154,6 +154,7 @@ export default function InfiniteGallery({ items }: GalleryProps) {
   const hoverRef = useRef<Vec2>({ x: 0, y: 0 });
   const focusIdRef = useRef<string | null>(null);
   const returnCameraRef = useRef<{ x: number; y: number; z: number } | null>(null);
+  const returningRef = useRef(false);
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const [loadedCount, setLoadedCount] = useState(0);
   const [canvasAvailable, setCanvasAvailable] = useState(true);
@@ -336,13 +337,26 @@ export default function InfiniteGallery({ items }: GalleryProps) {
         camera.targetY = pointer.y * 1.4;
       }
 
-      if (focusIdRef.current) {
-        camera.x += (camera.targetX - camera.x) * (reducedMotion ? 1 : 0.075 * elapsed);
-        camera.y += (camera.targetY - camera.y) * (reducedMotion ? 1 : 0.075 * elapsed);
-        camera.z += (camera.targetZ - camera.z) * (reducedMotion ? 1 : 0.075 * elapsed);
+      if (focusIdRef.current || returningRef.current) {
+        const easing = reducedMotion ? 1 : 0.075 * elapsed;
+        camera.x += (camera.targetX - camera.x) * easing;
+        camera.y += (camera.targetY - camera.y) * easing;
+        camera.z += (camera.targetZ - camera.z) * easing;
+        if (
+          returningRef.current &&
+          Math.abs(camera.targetX - camera.x) < 0.35 &&
+          Math.abs(camera.targetY - camera.y) < 0.35 &&
+          Math.abs(camera.targetZ - camera.z) < 0.35
+        ) {
+          camera.x = camera.targetX;
+          camera.y = camera.targetY;
+          camera.z = camera.targetZ;
+          returningRef.current = false;
+        }
       } else {
-        camera.x += camera.vx * elapsed;
-        camera.y += camera.vy * elapsed;
+        const drift = reducedMotion || pointerRef.current?.dragging ? 0 : 0.006 * elapsed;
+        camera.x += camera.vx * elapsed + (camera.targetX - camera.x) * drift;
+        camera.y += camera.vy * elapsed + (camera.targetY - camera.y) * drift;
         camera.z += camera.vz * elapsed;
         camera.vx *= Math.pow(FRICTION, elapsed);
         camera.vy *= Math.pow(FRICTION, elapsed);
@@ -396,10 +410,12 @@ export default function InfiniteGallery({ items }: GalleryProps) {
     setActiveIndex(null);
     const origin = returnCameraRef.current;
     if (origin) {
+      returningRef.current = true;
       camera.targetX = origin.x;
       camera.targetY = origin.y;
       camera.targetZ = origin.z;
     } else {
+      returningRef.current = false;
       camera.targetX = camera.x;
       camera.targetY = camera.y;
       camera.targetZ = camera.z;
@@ -420,6 +436,7 @@ export default function InfiniteGallery({ items }: GalleryProps) {
     if (!focusIdRef.current) {
       returnCameraRef.current = { x: camera.x, y: camera.y, z: camera.z };
     }
+    returningRef.current = false;
     focusIdRef.current = card.id;
     setActiveIndex(card.index);
     camera.targetX = card.x;
@@ -499,6 +516,7 @@ export default function InfiniteGallery({ items }: GalleryProps) {
         camera.targetY = camera.y;
         focusIdRef.current = null;
         returnCameraRef.current = null;
+        returningRef.current = false;
         setActiveIndex(null);
       }
 
@@ -589,6 +607,8 @@ export default function InfiniteGallery({ items }: GalleryProps) {
     event.preventDefault();
     cameraRef.current.vz += event.deltaY * 0.035;
     focusIdRef.current = null;
+    returnCameraRef.current = null;
+    returningRef.current = false;
     setActiveIndex(null);
   };
 

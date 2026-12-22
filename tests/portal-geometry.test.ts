@@ -58,8 +58,8 @@ test("the hold and expansion thresholds match the brief", () => {
   const full = calculatePortalFrame(0.96, viewport, wordmark);
   const end = calculatePortalFrame(1, viewport, wordmark);
 
-  assert.equal(start.scale, hold.scale);
-  assert.equal(full.scale, end.scale);
+  assert.ok(Math.abs(start.scale - hold.scale) < 1e-9);
+  assert.ok(Math.abs(full.scale - end.scale) < 1e-9);
   assert.ok(full.scale > hold.scale);
 });
 

@@ -40,26 +40,7 @@ export default function PortfolioExperience() {
       }
 
 
-      const motionImage = root.current?.querySelector<HTMLElement>(".motion-image");
-      if (motionImage) {
-        gsap.fromTo(
-          motionImage,
-          { xPercent: 0, yPercent: 0, scale: 1 },
-          {
-            xPercent: mobile ? 1.2 : 2.5,
-            yPercent: mobile ? 2 : 4,
-            scale: 1.12,
-            ease: "none",
-            scrollTrigger: {
-              trigger: ".motion-section",
-              start: "top top",
-              end: "bottom top",
-              scrub: 1,
-              invalidateOnRefresh: true,
-            },
-          },
-        );
-      }
+
 
       gsap.fromTo(
         ".motion-copy > *",
@@ -161,8 +142,6 @@ export default function PortfolioExperience() {
     if (reducedMotion) return;
 
     const portalPhoto = new window.Image();
-    let onPointerMove: ((event: PointerEvent) => void) | null = null;
-    let onPointerLeave: (() => void) | null = null;
 
     const context = gsap.context(() => {
       const hero = root.current?.querySelector<HTMLElement>(".hero-stage");
@@ -178,9 +157,6 @@ export default function PortfolioExperience() {
 
       let coverScale = 1;
       let portalPhotoReady = false;
-      const pointerState = { x: 0, y: 0 };
-      let primaryBackgroundLeft = 0;
-      let primaryBackgroundTop = 0;
 
       // The photograph is a viewport-sized SVG image; only the SVG text mask
       // scales. This keeps the image itself at a constant size throughout.
@@ -206,12 +182,9 @@ export default function PortfolioExperience() {
 
         if (primaryPhoto) {
           const wordRect = heroWord.getBoundingClientRect();
-          primaryBackgroundLeft = imageLeft - wordRect.left;
-          primaryBackgroundTop = imageTop - wordRect.top;
           primaryPhoto.style.backgroundSize = imageWidth + "px " + imageHeight + "px";
           primaryPhoto.style.backgroundPosition =
-            (primaryBackgroundLeft + pointerState.x) + "px " +
-            (primaryBackgroundTop + pointerState.y) + "px";
+            (imageLeft - wordRect.left) + "px " + (imageTop - wordRect.top) + "px";
         }
       };
 
@@ -258,44 +231,7 @@ export default function PortfolioExperience() {
       };
       portalPhoto.src = portfolioMedia.portal.src;
 
-      const updatePointerParallax = () => {
-        if (primaryPhoto) {
-          primaryPhoto.style.backgroundPosition =
-            (primaryBackgroundLeft + pointerState.x) + "px " +
-            (primaryBackgroundTop + pointerState.y) + "px";
-        }
-        gsap.set(portalImage, {
-          x: pointerState.x,
-          y: pointerState.y,
-          force3D: true,
-        });
-      };
-      const setPointerX = gsap.quickTo(pointerState, "x", {
-        duration: 0.8,
-        ease: "power3.out",
-        onUpdate: updatePointerParallax,
-      });
-      const setPointerY = gsap.quickTo(pointerState, "y", {
-        duration: 0.8,
-        ease: "power3.out",
-        onUpdate: updatePointerParallax,
-      });
-      const supportsHover = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 
-      onPointerMove = (event: PointerEvent) => {
-        if (!supportsHover || event.pointerType !== "mouse") return;
-        setPointerX((event.clientX / window.innerWidth - 0.5) * 24);
-        setPointerY((event.clientY / window.innerHeight - 0.5) * 18);
-      };
-      onPointerLeave = () => {
-        setPointerX(0);
-        setPointerY(0);
-      };
-
-      if (supportsHover) {
-        window.addEventListener("pointermove", onPointerMove, { passive: true });
-        window.addEventListener("blur", onPointerLeave);
-      }
 
       measurePortal();
       gsap.set(overlay, { opacity: 1 });
@@ -332,8 +268,6 @@ export default function PortfolioExperience() {
     return () => {
       portalPhoto.onload = null;
       portalPhoto.onerror = null;
-      if (onPointerMove) window.removeEventListener("pointermove", onPointerMove);
-      if (onPointerLeave) window.removeEventListener("blur", onPointerLeave);
       context.revert();
     };
   }, [isPreloading]);

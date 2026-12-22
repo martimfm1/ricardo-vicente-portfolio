@@ -69,7 +69,7 @@ html.rv-is-loading, html.rv-is-loading body { overflow: hidden !important; }
 .hero-background { z-index: 0; background-position: center 46%; background-size: cover; filter: saturate(.62) contrast(1.05); transform: scale(1.025); }
 .portal-mask-defs {
   position: fixed;
-  z-index: -1;
+  z-index: 0;
   inset: 0;
   display: block;
   width: 100vw;

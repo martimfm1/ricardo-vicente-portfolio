@@ -320,7 +320,7 @@ export default function PortfolioExperience() {
         scrollTrigger: {
           trigger: hero,
           start: "top top",
-          end: () => "+=" + Math.max(1, Math.round(hero.getBoundingClientRect().height * 1.15)),
+          end: () => "+=" + Math.max(1, Math.round(hero.getBoundingClientRect().height)),
           pin: hero,
           pinSpacing: false,
           anticipatePin: 1,
@@ -604,11 +604,11 @@ export default function PortfolioExperience() {
 
         <svg className="portal-mask-defs" aria-hidden="true" focusable="false">
           <defs>
-            <mask id="portal-hero-mask" maskUnits="userSpaceOnUse" mask-type="luminance" maskContentUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%">
+            <mask id="portal-hero-mask" maskUnits="userSpaceOnUse" mask-type="alpha" x="0" y="0" width="100%" height="100%">
               <rect x="0" y="0" width="100%" height="100%" fill="white" />
               <g className="portal-morph-glyph">
-                <text className="portal-morph-text portal-morph-text-first" fill="black">RICARDO</text>
-                <text className="portal-morph-text portal-morph-text-second" fill="black">VICENTE</text>
+                <text className="portal-morph-text portal-morph-text-first" fill="transparent">RICARDO</text>
+                <text className="portal-morph-text portal-morph-text-second" fill="transparent">VICENTE</text>
               </g>
             </mask>
           </defs>

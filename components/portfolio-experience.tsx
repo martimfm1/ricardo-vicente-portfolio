@@ -429,8 +429,8 @@ export default function PortfolioExperience() {
       const reveal = gsap.timeline({
         scrollTrigger: {
           trigger: section,
-          start: mobile ? "top 92%" : "top 85%",
-          end: mobile ? "bottom 82%" : "bottom bottom",
+          start: mobile ? "top 95%" : "top 85%",
+          end: mobile ? "top 65%" : "bottom bottom",
           scrub: mobile ? 0.2 : 0.35,
           invalidateOnRefresh: true,
         },

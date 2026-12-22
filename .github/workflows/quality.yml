@@ -34,5 +34,8 @@ jobs:
       - name: Lint
         run: pnpm lint
 
+      - name: Portal geometry tests
+        run: pnpm test:portal
+
       - name: Build
         run: pnpm build

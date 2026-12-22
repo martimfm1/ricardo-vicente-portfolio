@@ -18,11 +18,11 @@ export type PortfolioGalleryItem = {
 
 export const portfolioMedia = {
   hero: {
-    src: "https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=2400&q=88",
+    src: "/background.png",
     alt: "Imagem de entrada do portfólio",
   },
   portal: {
-    src: "https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?auto=format&fit=crop&w=2400&q=90",
+    src: "/background.png",
     alt: "Imagem de transição do portfólio",
   },
   about: {

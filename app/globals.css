@@ -107,6 +107,7 @@ html.rv-is-loading, html.rv-is-loading body { overflow: hidden !important; }
   background-repeat: no-repeat;
   background-position: center center;
   background-size: 100vw 100svh;
+  background-attachment: fixed;
   background-clip: text;
   -webkit-background-clip: text;
   opacity: 1;

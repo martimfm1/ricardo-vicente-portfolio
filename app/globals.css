@@ -97,7 +97,7 @@ html.rv-is-loading, html.rv-is-loading body { overflow: hidden !important; }
 .hero-period { margin-left: .015em; }
 .portal-word-image {
   position: fixed;
-  z-index: 2;
+  z-index: 15;
   inset: 0;
   pointer-events: none;
   background-image: url("/portal.webp");

@@ -117,14 +117,18 @@ export default function PortfolioPreloader({ onComplete }: PortfolioPreloaderPro
       onUpdate: paintProgress,
     });
 
-    // Only the hero image is a hard dependency for the first visible frame.
-    // Portal and gallery assets remain visible in the photo wall but load in
-    // the background; they must never hold the whole page behind the preloader.
+    // The hero and the section-two portal are both critical to the opening
+    // experience. Decode them before revealing the page so the scroll mask
+    // never exposes an empty background while portal.webp is still loading.
     let assetTimeout: number | undefined;
-    const resourcesReady = Promise.race([
+    const criticalImagesReady = Promise.all([
       preloadImage(portfolioMedia.hero.src),
+      preloadImage(portfolioMedia.portal.src),
+    ]).then(() => undefined);
+    const resourcesReady = Promise.race([
+      criticalImagesReady,
       new Promise<void>((resolve) => {
-        assetTimeout = window.setTimeout(resolve, 1400);
+        assetTimeout = window.setTimeout(resolve, 3000);
       }),
     ]);
     void resourcesReady.then(() => {

@@ -174,14 +174,16 @@ export default function InfiniteGallery({ items }: GalleryProps) {
     const textures: Texture[] = items.map((item) => {
       const image = new Image();
       let counted = false;
+      const texture: Texture = { image, width: 4, height: 3, ready: false };
+
       const markLoaded = () => {
         if (counted) return;
         counted = true;
         setLoadedCount((current) => current + 1);
       };
+
       image.decoding = "async";
       image.crossOrigin = "anonymous";
-      const texture: Texture = { image, width: 4, height: 3, ready: false };
       image.onload = () => {
         texture.ready = true;
         texture.width = image.naturalWidth || 4;
@@ -189,13 +191,10 @@ export default function InfiniteGallery({ items }: GalleryProps) {
         markLoaded();
       };
       image.onerror = markLoaded;
-      image.src = item.src;
-      if (image.complete && image.naturalWidth > 0) {
-        texture.ready = true;
-        texture.width = image.naturalWidth;
-        texture.height = image.naturalHeight;
-        markLoaded();
-      }
+
+      // The gallery is below the fold: don't compete with hero assets during initial load.
+      texture.image.dataset.source = item.src;
+      texture.image.dataset.markLoaded = String(Boolean(counted));
       return texture;
     });
 
@@ -205,15 +204,46 @@ export default function InfiniteGallery({ items }: GalleryProps) {
     let animationFrame = 0;
     let lastFrameTime = 0;
     let disposed = false;
+    let isInViewport = false;
+    let pageVisible = !document.hidden;
+    let texturesStarted = false;
+    let vignetteGradient: CanvasGradient | null = null;
+    const frameInterval = reducedMotion ? 1000 / 18 : (isSmallScreen ? 1000 / 30 : 1000 / 45);
+
+    const startTextureLoading = () => {
+      if (texturesStarted || disposed) return;
+      texturesStarted = true;
+      textures.forEach((texture) => {
+        const source = texture.image.dataset.source;
+        if (!source) return;
+        texture.image.src = source;
+        delete texture.image.dataset.source;
+      });
+    };
 
     const resize = () => {
       const bounds = canvas.getBoundingClientRect();
-      width = Math.max(1, bounds.width);
-      height = Math.max(1, bounds.height);
+      const nextWidth = Math.max(1, bounds.width);
+      const nextHeight = Math.max(1, bounds.height);
+      if (nextWidth === width && nextHeight === height && canvas.width > 0) return;
+
+      width = nextWidth;
+      height = nextHeight;
       pixelRatio = Math.min(window.devicePixelRatio || 1, isSmallScreen ? GALLERY_CONFIG.mobileDpr : GALLERY_CONFIG.desktopDpr);
       canvas.width = Math.round(width * pixelRatio);
       canvas.height = Math.round(height * pixelRatio);
       context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+
+      vignetteGradient = context.createRadialGradient(
+        width * 0.5,
+        height * 0.48,
+        height * 0.08,
+        width * 0.5,
+        height * 0.48,
+        Math.max(width, height) * 0.72,
+      );
+      vignetteGradient.addColorStop(0, "rgba(18,18,16,0)");
+      vignetteGradient.addColorStop(1, "rgba(3,4,4,0.78)");
     };
 
     const resizeObserver = new ResizeObserver(resize);
@@ -325,7 +355,12 @@ export default function InfiniteGallery({ items }: GalleryProps) {
     };
 
     const render = (time: number) => {
-      if (disposed || !width || !height) return;
+      animationFrame = 0;
+      if (disposed || !isInViewport || !pageVisible || !width || !height) return;
+      if (lastFrameTime && time - lastFrameTime < frameInterval) {
+        animationFrame = window.requestAnimationFrame(render);
+        return;
+      }
       const elapsed = lastFrameTime ? Math.min((time - lastFrameTime) / 16.67, 2.5) : 1;
       lastFrameTime = time;
 
@@ -368,11 +403,10 @@ export default function InfiniteGallery({ items }: GalleryProps) {
       context.fillStyle = "#090a09";
       context.fillRect(0, 0, width, height);
 
-      const vignette = context.createRadialGradient(width * 0.5, height * 0.48, height * 0.08, width * 0.5, height * 0.48, Math.max(width, height) * 0.72);
-      vignette.addColorStop(0, "rgba(18,18,16,0)");
-      vignette.addColorStop(1, "rgba(3,4,4,0.78)");
-      context.fillStyle = vignette;
-      context.fillRect(0, 0, width, height);
+      if (vignetteGradient) {
+        context.fillStyle = vignetteGradient;
+        context.fillRect(0, 0, width, height);
+      }
 
       for (const card of cards) {
         const texture = textures[card.index];
@@ -380,9 +414,9 @@ export default function InfiniteGallery({ items }: GalleryProps) {
         context.save();
         context.globalAlpha = card.opacity;
         const isFocused = focusIdRef.current === card.id;
-        context.shadowColor = isFocused ? "rgba(198,167,122,.35)" : "rgba(0,0,0,.4)";
-        context.shadowBlur = isFocused ? 28 : 12;
-        context.shadowOffsetY = 8;
+        context.shadowColor = isFocused ? "rgba(198,167,122,.32)" : "transparent";
+        context.shadowBlur = isFocused ? (isSmallScreen ? 8 : 14) : 0;
+        context.shadowOffsetY = isFocused ? 4 : 0;
         drawImagePlane(context, texture.image, card);
         context.restore();
       }
@@ -390,11 +424,51 @@ export default function InfiniteGallery({ items }: GalleryProps) {
       animationFrame = window.requestAnimationFrame(render);
     };
 
-    animationFrame = window.requestAnimationFrame(render);
+    const startRendering = () => {
+      if (disposed || !isInViewport || !pageVisible || animationFrame) return;
+      lastFrameTime = 0;
+      animationFrame = window.requestAnimationFrame(render);
+    };
+
+    const stopRendering = () => {
+      if (animationFrame) window.cancelAnimationFrame(animationFrame);
+      animationFrame = 0;
+      lastFrameTime = 0;
+    };
+
+    const intersectionObserver = new IntersectionObserver(
+      ([entry]) => {
+        isInViewport = entry.isIntersecting;
+        if (isInViewport) {
+          startTextureLoading();
+          startRendering();
+        } else {
+          stopRendering();
+        }
+      },
+      { rootMargin: "180px 0px", threshold: 0 },
+    );
+    intersectionObserver.observe(canvas);
+
+    const handleVisibilityChange = () => {
+      pageVisible = !document.hidden;
+      if (pageVisible) startRendering();
+      else stopRendering();
+    };
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+
+    // Fallback for browsers without IntersectionObserver.
+    if (!("IntersectionObserver" in window)) {
+      isInViewport = true;
+      startTextureLoading();
+      startRendering();
+    }
 
     return () => {
       disposed = true;
-      window.cancelAnimationFrame(animationFrame);
+      stopRendering();
+      intersectionObserver.disconnect();
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
       resizeObserver.disconnect();
       textures.forEach((texture) => {
         texture.image.onload = null;

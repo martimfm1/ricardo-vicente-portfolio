@@ -19,6 +19,7 @@ export default function PortfolioExperience() {
   const root = useRef<HTMLElement | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [isPreloading, setIsPreloading] = useState(true);
+  const menuToggleRef = useRef<HTMLButtonElement | null>(null);
 
   useEffect(() => {
     if (!root.current) return;
@@ -500,8 +501,34 @@ export default function PortfolioExperience() {
     document.body.style.overflow = "hidden";
     document.documentElement.style.overflow = "hidden";
 
+    const menu = root.current?.querySelector<HTMLElement>("#mobile-menu");
+    const getMenuItems = () =>
+      Array.from(menu?.querySelectorAll<HTMLAnchorElement>('a[href]') ?? [])
+        .filter((item) => item.getClientRects().length > 0);
+
+    const firstItem = getMenuItems()[0];
+    firstItem?.focus();
+
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setMenuOpen(false);
+      if (event.key === "Escape") {
+        setMenuOpen(false);
+        menuToggleRef.current?.focus();
+        return;
+      }
+
+      if (event.key !== "Tab") return;
+      const items = getMenuItems();
+      if (!items.length) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
     };
 
     window.addEventListener("keydown", handleKeyDown);
@@ -528,6 +555,7 @@ export default function PortfolioExperience() {
                 <a href="#contact" onClick={closeMenu}>CONTACTO</a>
               </nav>
               <button
+                ref={menuToggleRef}
                 className="menu-toggle"
                 type="button"
                 aria-label={menuOpen ? "Fechar menu" : "Abrir menu"}
@@ -612,7 +640,11 @@ export default function PortfolioExperience() {
 
           <div className="gallery-grid">
             {portfolioMedia.gallery.map((item, index) => (
-              <figure className={"gallery-card gallery-card-" + (index + 1)} key={item.src}>
+              <figure
+                className={"gallery-card gallery-card-" + (index + 1)}
+                key={item.src}
+                aria-label={item.title + " — " + item.category}
+              >
                 <div className="gallery-image-wrap">
                   <img className="gallery-image" src={item.src} alt={item.alt} loading="lazy" decoding="async" />
                   <span className="gallery-image-number">0{index + 1}</span>

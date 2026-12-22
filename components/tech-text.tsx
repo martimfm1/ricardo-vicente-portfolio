@@ -290,8 +290,6 @@ const TechText = ({
       setFont(probe, s, s.fontSize);
       const initialMetrics = textLines.map(line => probe.measureText(line || " "));
       const maxInitialWidth = Math.max(1, ...initialMetrics.map(metric => metric.width));
-      const initialAscent = Math.max(1, ...initialMetrics.map(metric => metric.actualBoundingBoxAscent));
-      const initialDescent = Math.max(0, ...initialMetrics.map(metric => metric.actualBoundingBoxDescent));
       const lineAdvanceRatio = 0.84;
       const fit = Math.min(
         1,

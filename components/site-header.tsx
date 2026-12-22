@@ -20,10 +20,6 @@ export default function SiteHeader() {
 
   useEffect(() => {
     headerRef.current?.setAttribute("data-enhanced", "true");
-
-    const syncHash = () => setActiveHref(window.location.hash || null);
-    window.addEventListener("hashchange", syncHash);
-    return () => window.removeEventListener("hashchange", syncHash);
   }, []);
 
   useEffect(() => {

@@ -149,6 +149,8 @@ export default function InfiniteGallery({ items }: GalleryProps) {
     targetZ: 0,
   });
   const pointerRef = useRef<PointerState | null>(null);
+  const touchPointsRef = useRef<Map<number, Vec2>>(new Map());
+  const pinchRef = useRef<{ distance: number; centerX: number; centerY: number } | null>(null);
   const hoverRef = useRef<Vec2>({ x: 0, y: 0 });
   const focusIdRef = useRef<string | null>(null);
   const returnCameraRef = useRef<{ x: number; y: number; z: number } | null>(null);
@@ -431,6 +433,31 @@ export default function InfiniteGallery({ items }: GalleryProps) {
   const handlePointerDown = (event: ReactPointerEvent<HTMLCanvasElement>) => {
     if (event.pointerType === "mouse" && event.button !== 0) return;
     const isMouse = event.pointerType === "mouse";
+
+    if (!isMouse) {
+      touchPointsRef.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      if (touchPointsRef.current.size >= 2) {
+        const points = Array.from(touchPointsRef.current.values());
+        const first = points[0];
+        const second = points[1];
+        pinchRef.current = {
+          distance: Math.hypot(second.x - first.x, second.y - first.y),
+          centerX: (first.x + second.x) / 2,
+          centerY: (first.y + second.y) / 2,
+        };
+        pointerRef.current = null;
+        touchPointsRef.current.forEach((_, pointerId) => {
+          if (event.currentTarget.hasPointerCapture(pointerId)) return;
+          try {
+            event.currentTarget.setPointerCapture(pointerId);
+          } catch {
+            // The pointer may already have been cancelled by the browser.
+          }
+        });
+        return;
+      }
+    }
+
     pointerRef.current = {
       id: event.pointerId,
       startX: event.clientX,
@@ -451,6 +478,33 @@ export default function InfiniteGallery({ items }: GalleryProps) {
       x: (event.clientX - bounds.left) / Math.max(bounds.width, 1) * 2 - 1,
       y: (event.clientY - bounds.top) / Math.max(bounds.height, 1) * 2 - 1,
     };
+
+    if (event.pointerType !== "mouse" && touchPointsRef.current.size >= 2) {
+      touchPointsRef.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      const points = Array.from(touchPointsRef.current.values());
+      const first = points[0];
+      const second = points[1];
+      const distance = Math.hypot(second.x - first.x, second.y - first.y);
+      const centerX = (first.x + second.x) / 2;
+      const centerY = (first.y + second.y) / 2;
+      const previous = pinchRef.current;
+
+      if (previous) {
+        const camera = cameraRef.current;
+        const worldScale = clamp(CELL_SIZE / Math.max(140, bounds.width * 0.42), 0.45, 1.25);
+        camera.vz += (distance - previous.distance) * 0.04;
+        camera.x -= (centerX - previous.centerX) * DRAG_SPEED * worldScale * 0.55;
+        camera.y -= (centerY - previous.centerY) * DRAG_SPEED * worldScale * 0.55;
+        camera.targetX = camera.x;
+        camera.targetY = camera.y;
+        focusIdRef.current = null;
+        returnCameraRef.current = null;
+        setActiveIndex(null);
+      }
+
+      pinchRef.current = { distance, centerX, centerY };
+      return;
+    }
 
     const pointer = pointerRef.current;
     if (!pointer || pointer.id !== event.pointerId) return;
@@ -489,6 +543,16 @@ export default function InfiniteGallery({ items }: GalleryProps) {
   };
 
   const handlePointerUp = (event: ReactPointerEvent<HTMLCanvasElement>) => {
+    const wasPinching = pinchRef.current !== null;
+    if (event.pointerType !== "mouse") {
+      touchPointsRef.current.delete(event.pointerId);
+      if (wasPinching) {
+        pinchRef.current = null;
+        pointerRef.current = null;
+        return;
+      }
+    }
+
     const pointer = pointerRef.current;
     if (!pointer || pointer.id !== event.pointerId) return;
 
@@ -514,7 +578,9 @@ export default function InfiniteGallery({ items }: GalleryProps) {
     pointerRef.current = null;
   };
 
-  const handlePointerCancel = () => {
+  const handlePointerCancel = (event: ReactPointerEvent<HTMLCanvasElement>) => {
+    touchPointsRef.current.delete(event.pointerId);
+    pinchRef.current = null;
     pointerRef.current = null;
   };
 

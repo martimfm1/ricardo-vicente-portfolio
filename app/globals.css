@@ -168,6 +168,8 @@ html.rv-is-loading, html.rv-is-loading body { overflow: hidden !important; }
 }
 
 @media (max-width: 760px) {
+  .hero-location, .scroll-link { display: none; }
+ {
   .preloader-photo-grid { grid-template-columns: repeat(32, minmax(0, 1fr)); grid-template-rows: repeat(24, minmax(0, 1fr)); }
   .preloader-photo-tile:nth-child(n + 769) { display: none; }
   .preloader-photo-spotlight { background: radial-gradient(circle 155px at var(--pointer-x) var(--pointer-y), rgba(233,230,223,.18), rgba(198,167,122,.07) 42%, transparent 76%); }

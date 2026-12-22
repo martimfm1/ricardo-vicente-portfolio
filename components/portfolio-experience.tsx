@@ -44,46 +44,24 @@ export default function PortfolioExperience() {
       const baseWord = root.current?.querySelector<HTMLElement>(".portal-word-base");
       const heroCopy = root.current?.querySelector<HTMLElement>(".hero-copy");
 
-      if (hero && portal && baseWord && !mobile) {
+      if (hero && portal && baseWord) {
         const portalTimeline = gsap.timeline({
           scrollTrigger: {
             trigger: hero,
             start: "top top",
-            end: "+=145%",
+            end: mobile ? "+=105%" : "+=145%",
             pin: true,
-            scrub: 0.85,
+            scrub: mobile ? 0.65 : 0.85,
             anticipatePin: 1,
             invalidateOnRefresh: true,
           },
         });
 
         portalTimeline
-          .to(heroCopy, { opacity: 0.12, y: -24, duration: 0.25 }, 0)
+          .to(heroCopy, { opacity: 0.1, y: mobile ? -10 : -24, duration: 0.25 }, 0)
           .to(baseWord, { opacity: 0, duration: 0.12 }, 0)
-          .to(portal, { opacity: 1, scale: 17, duration: 1, ease: "none" }, 0)
-          .to(".hero-shade", { opacity: 0.08, duration: 0.8, ease: "none" }, 0.12);
-      } else if (hero && portal && baseWord) {
-        gsap.to(portal, {
-          opacity: 1,
-          scale: 1.14,
-          ease: "none",
-          scrollTrigger: {
-            trigger: hero,
-            start: "top top",
-            end: "bottom top",
-            scrub: 0.7,
-          },
-        });
-        gsap.to(baseWord, {
-          opacity: 0,
-          ease: "none",
-          scrollTrigger: {
-            trigger: hero,
-            start: "center center",
-            end: "bottom top",
-            scrub: 0.7,
-          },
-        });
+          .to(portal, { opacity: 1, scale: mobile ? 12 : 17, duration: 1, ease: "none" }, 0)
+          .to(".hero-shade", { opacity: 0.06, duration: 0.8, ease: "none" }, 0.12);
       }
 
       const motionImage = root.current?.querySelector<HTMLElement>(".motion-image");

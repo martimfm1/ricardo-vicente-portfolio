@@ -157,6 +157,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="pt-PT">
       <head>
         <link rel="preload" as="image" href="/background.webp" fetchPriority="high" />
+        <link rel="preload" as="image" href="/portal.webp" fetchPriority="high" />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }}

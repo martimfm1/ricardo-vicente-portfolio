@@ -182,6 +182,12 @@ html.rv-is-loading, html.rv-is-loading body { overflow: hidden !important; }
 .footer-meta { display: flex; justify-content: space-between; align-items: center; gap: 18px; padding-top: 15px; border-top: 1px solid rgba(233,230,223,.25); font: 8px var(--mono); letter-spacing: .12em; }
 .footer-meta a:first-child { color: var(--paper); }
 
+@media (min-width: 761px) {
+  /* Keep the two-line name as one deliberate editorial lockup. */
+  .hero-line-second { margin-left: 0; }
+  .hero-tagline { margin-left: 0; }
+}
+
 @media (max-width: 1100px) {
   .hero-content { padding-left: 7vw; padding-right: 7vw; }
   .work-section, .contact-section { padding-left: 6vw; padding-right: 6vw; }

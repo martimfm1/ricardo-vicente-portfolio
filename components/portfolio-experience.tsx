@@ -477,7 +477,7 @@ export default function PortfolioExperience() {
                   <span className="hero-line hero-line-second"><PortalWord /><span className="hero-period">.</span></span>
                 </h1>
                 <div className="hero-foot">
-                  <span>PORTO / LISBOA</span>
+                  <span className="hero-location">PORTO / LISBOA</span>
                   <a href="#motion" className="scroll-link"><span>ENTRAR NO UNIVERSO</span><span className="scroll-arrow">↓</span></a>
                 </div>
               </div>

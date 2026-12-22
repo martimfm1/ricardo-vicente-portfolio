@@ -594,7 +594,7 @@ export default function PortfolioExperience() {
                 <TechText className="cta-tech-line" text="A PRÓXIMA" fontFamily='"Geist Mono", monospace'
                   fontWeight={500}
                   letterSpacing={-0.02}
-                  accentColor="#ff5a36"
+                  accentColor="#c6a77a"
                   reveal="area"
                   reach={200}
                   softness={0.7}
@@ -616,7 +616,7 @@ export default function PortfolioExperience() {
                 <TechText className="cta-tech-line" text="IMAGEM" fontFamily='"Geist Mono", monospace'
                   fontWeight={500}
                   letterSpacing={-0.02}
-                  accentColor="#ff5a36"
+                  accentColor="#c6a77a"
                   reveal="area"
                   reach={200}
                   softness={0.7}
@@ -638,7 +638,7 @@ export default function PortfolioExperience() {
                 <TechText className="cta-tech-line" text="É TUA." fontFamily='"Geist Mono", monospace'
                   fontWeight={500}
                   letterSpacing={-0.02}
-                  accentColor="#ff5a36"
+                  accentColor="#c6a77a"
                   reveal="area"
                   reach={200}
                   softness={0.7}

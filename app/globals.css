@@ -58,7 +58,7 @@ html.rv-is-loading, html.rv-is-loading body { overflow: hidden !important; }
 .hero-stage { height: 100svh; min-height: 640px; max-height: 1200px; position: relative; z-index: 20; overflow: hidden; display: flex; align-items: center; isolation: isolate; background: #171716; }
 .hero-background, .hero-shade { position: absolute; inset: 0; }
 .hero-background { z-index: 0; background-position: center 46%; background-size: cover; filter: saturate(.62) contrast(1.05); transform: scale(1.025); }
-.portal-morph-overlay { position: fixed; z-index: 80; inset: 0; overflow: hidden; opacity: 1; pointer-events: none; isolation: isolate; }
+.portal-morph-overlay { position: fixed; z-index: 80; inset: 0; overflow: hidden; opacity: 0; pointer-events: none; isolation: isolate; }
 .portal-morph-svg { display: block; width: 100%; height: 100%; overflow: hidden; }
 .portal-morph-glyph { transform-box: fill-box; transform-origin: 50% 50%; will-change: transform; }
 .portal-morph-text { fill: #fff; paint-order: fill; font-kerning: normal; }
@@ -74,6 +74,8 @@ html.rv-is-loading, html.rv-is-loading body { overflow: hidden !important; }
 .hero-portal-word { display: inline-block; position: relative; isolation: isolate; white-space: nowrap; }
 .portal-word-base, .portal-photo-primary { display: block; white-space: nowrap; }
 .portal-word-base { position: relative; z-index: 1; color: transparent; -webkit-text-fill-color: transparent; }
+/* The HTML word is a layout anchor only; the aligned SVG mask is the single visible portal. */
+.hero-portal-word .portal-photo-primary { opacity: 0 !important; }
 .portal-photo-primary { position: absolute; inset: 0; z-index: 2; color: transparent; -webkit-text-fill-color: transparent; -webkit-background-clip: text; background-clip: text; background-repeat: no-repeat; background-size: cover; background-position: center; opacity: 1; transform: scale(1); transform-origin: 50% 50%; will-change: transform, opacity; pointer-events: none; }
 .hero-foot { display: flex; align-items: end; justify-content: space-between; margin-top: 75px; color: rgba(233,230,223,.76); line-height: 1.9; }
 .scroll-link { display: flex; flex-direction: column; align-items: center; gap: 12px; }

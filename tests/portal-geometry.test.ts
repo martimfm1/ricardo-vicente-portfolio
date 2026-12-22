@@ -63,11 +63,31 @@ test("the hold and expansion thresholds match the brief", () => {
   assert.ok(full.scale > hold.scale);
 });
 
-test("the geometry is deterministic when scrolling forwards and backwards", () => {
+test("the same scroll progress renders identical geometry in either direction", () => {
   const viewport = { width: 390, height: 844 };
   const wordmark = getPortalWordmark(viewport.width, viewport.height);
-  const forward = calculatePortalFrame(0.63, viewport, wordmark);
-  const reverse = calculatePortalFrame(0.63, viewport, wordmark);
+  const progressValues = [0, 0.04, 0.18, 0.25, 0.5, 0.75, 0.96, 1];
+  const forward = progressValues.map((progress) =>
+    calculatePortalFrame(progress, viewport, wordmark),
+  );
+  const reverse = [...progressValues]
+    .reverse()
+    .map((progress) => calculatePortalFrame(progress, viewport, wordmark))
+    .reverse();
 
   assert.deepEqual(reverse, forward);
+});
+
+test("the aperture centre follows the prescribed anchor interpolation", () => {
+  const viewport = { width: 1440, height: 900 };
+  const wordmark = getPortalWordmark(viewport.width, viewport.height);
+  const frame = calculatePortalFrame(0.63, viewport, wordmark);
+  const aperture = wordmark.aperture;
+  const apertureCenter = {
+    x: aperture.x + aperture.width / 2,
+    y: aperture.y + aperture.height / 2,
+  };
+
+  assert.ok(Math.abs(frame.translateX + frame.scale * apertureCenter.x - frame.anchorX) < 0.000001);
+  assert.ok(Math.abs(frame.translateY + frame.scale * apertureCenter.y - frame.anchorY) < 0.000001);
 });

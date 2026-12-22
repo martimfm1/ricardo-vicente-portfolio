@@ -133,7 +133,7 @@ html.rv-is-loading, html.rv-is-loading body { overflow: hidden !important; }
 
 @media (max-width: 1100px) {
   .hero-content { padding-left: 7vw; padding-right: 7vw; }
-  .work-section, .motion-section, .contact-section { padding-left: 6vw; padding-right: 6vw; }
+  .work-section, .contact-section { padding-left: 6vw; padding-right: 6vw; }
   .gallery-grid { gap: 56px 18px; }
   .gallery-card-2 { margin-top: 120px; }
   .gallery-card-4 { margin-top: 110px; }

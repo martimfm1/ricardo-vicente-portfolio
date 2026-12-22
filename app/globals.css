@@ -72,9 +72,9 @@ html.rv-is-loading, html.rv-is-loading body { overflow: hidden !important; }
 .nav-links a:hover::after { transform: scaleX(1); transform-origin: left; }
 .menu-toggle { display: none; }
 
-.hero-stage { height: 100svh; min-height: min(100svh, 640px); max-height: none; position: relative; z-index: 1; overflow: hidden; display: flex; align-items: center; isolation: isolate; background: #171716; -webkit-mask: url(#portal-hero-mask) center / 100% 100% no-repeat; mask: url(#portal-hero-mask) center / 100% 100% no-repeat; mask-mode: alpha; }
+.hero-stage { height: 100svh; min-height: min(100svh, 640px); max-height: none; position: relative; z-index: 1; overflow: hidden; display: flex; align-items: center; isolation: isolate; background: #111210; -webkit-mask: url(#portal-hero-mask) center / 100% 100% no-repeat; mask: url(#portal-hero-mask) center / 100% 100% no-repeat; mask-mode: alpha; }
 .hero-background, .hero-shade { position: absolute; inset: 0; }
-.hero-background { z-index: 0; background-position: center 46%; background-size: cover; filter: saturate(.62) contrast(1.05); transform: scale(1.025); }
+.hero-background { z-index: 0; background: #111210; }
 .portal-mask-defs {
   position: fixed;
   z-index: 0;
@@ -104,7 +104,7 @@ html.rv-is-loading, html.rv-is-loading body { overflow: hidden !important; }
   transition: translate 420ms cubic-bezier(.22,.61,.36,1);
   will-change: transform, translate;
 }
-.hero-shade { z-index: 2; background: linear-gradient(90deg, rgba(6,7,7,.78), rgba(7,8,8,.35) 52%, rgba(5,6,6,.2)), linear-gradient(0deg, rgba(6,6,6,.68), transparent 44%, rgba(6,7,7,.32)); }
+.hero-shade { z-index: 2; background: linear-gradient(135deg, rgba(17,18,16,.22), rgba(8,9,8,.56)), linear-gradient(0deg, rgba(6,6,6,.46), transparent 58%, rgba(6,7,7,.24)); }
 .hero-content { width: 100%; position: relative; z-index: 4; padding: 159px 10.1vw 55px; }
 .hero-foot, .section-topline, .motion-topline, .motion-bottomline, .contact-topline, .cta-content > p, .cta-bottom, .site-footer, .gallery-endline { font: 9px var(--mono); letter-spacing: .14em; }
 .hero-title { margin: 0; font-size: clamp(100px, 17.4vw, 264px); letter-spacing: -.105em; line-height: .9; font-weight: 600; }
@@ -124,7 +124,7 @@ html.rv-is-loading, html.rv-is-loading body { overflow: hidden !important; }
   background-image: url("/portal.webp");
   background-repeat: no-repeat;
   background-position: center center;
-  background-size: 100vw 100svh;
+  background-size: cover;
   background-clip: text;
   -webkit-background-clip: text;
   opacity: 1;

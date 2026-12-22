@@ -433,7 +433,7 @@ export default function PortfolioExperience() {
       // The hero is the foreground layer. Its inverted text mask expands
       // with scroll, revealing the already-rendered second section underneath.
       transition.to(
-        [glyph, heroWord],
+        [glyph, fillGlyph, heroWord],
         {
           scale: () => coverScale,
           ease: "none",

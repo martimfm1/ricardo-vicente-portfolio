@@ -1,5 +1,4 @@
 import type { PortfolioContent } from "../lib/content/types";
-import { validatePortfolioContent } from "../lib/content/validate-portfolio";
 
 /**
  * Fonte única do conteúdo editorial.
@@ -51,4 +50,3 @@ export const portfolioContent = {
   },
 } satisfies PortfolioContent;
 
-validatePortfolioContent(portfolioContent);

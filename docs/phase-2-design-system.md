@@ -17,7 +17,7 @@ The canonical tokens live in `styles/tokens.css`:
 | `--rv-report-muted` | `#51554F` | Secondary text on report |
 | `--rv-image-hold` | `#3A3D3A` | Portal image placeholder |
 
-The same file defines spacing from 4px to 208px, layout gutters and page margins, type sizes, Archivo width-axis values, and the 160ms / 320ms / 600ms motion tokens. Components consume the CSS variables rather than declaring their own colour, spacing or duration values.
+The same file defines spacing from 4px to 208px, layout gutters and page margins, type sizes, Archivo width-axis values, and the 160ms / 320ms / 600ms motion tokens. The global keyboard focus treatment is a 2px `mark` ring; the `.rv-on-report` surface switches to the dark `report-muted` ring. Components consume the CSS variables rather than declaring their own colour, spacing or duration values.
 
 ## Typography
 

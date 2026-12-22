@@ -8,11 +8,7 @@ import PortfolioPreloader from "./portfolio-preloader";
 
 function PortalWord() {
   return (
-    <span
-      className="hero-portal-word"
-      aria-label="VICENTE"
-      style={{ backgroundImage: "url(" + portfolioMedia.portal.src + ")" }}
-    >
+    <span className="hero-portal-word" aria-label="VICENTE">
       VICENTE
     </span>
   );
@@ -40,6 +36,9 @@ export default function PortfolioExperience() {
 
 
       const motionSection = root.current?.querySelector<HTMLElement>(".motion-section");
+      const motionStage = root.current?.querySelector<HTMLElement>(".motion-stage");
+      const motionShade = motionStage?.querySelector<HTMLElement>(".motion-image-shade");
+      const portalOverlay = root.current?.querySelector<HTMLElement>(".portal-morph-overlay");
       const motionTopline = root.current?.querySelector<HTMLElement>(".motion-topline");
       const motionCopy = root.current?.querySelector<HTMLElement>(".motion-copy");
       const motionIntro = motionCopy?.querySelector<HTMLElement>("p");
@@ -52,6 +51,9 @@ export default function PortfolioExperience() {
 
       if (
         motionSection &&
+        motionStage &&
+        motionShade &&
+        portalOverlay &&
         motionTopline &&
         motionIntro &&
         motionHeadingLineOne &&
@@ -72,6 +74,7 @@ export default function PortfolioExperience() {
           motionBottomMeta,
         ];
         gsap.set(revealTargets, { autoAlpha: 0, y: 26 });
+        gsap.set(motionShade, { autoAlpha: 0 });
 
         const contentReveal = gsap.timeline({
           scrollTrigger: {
@@ -89,8 +92,11 @@ export default function PortfolioExperience() {
           .to(motionHeadingLineOne, { autoAlpha: 1, y: 0, duration: 0.14, ease: "none" }, 0.46)
           .to(motionHeadingLineTwo, { autoAlpha: 1, y: 0, duration: 0.14, ease: "none" }, 0.59)
           .to(motionCaption, { autoAlpha: 1, y: 0, duration: 0.1, ease: "none" }, 0.73)
+          .to(motionShade, { autoAlpha: 1, duration: 0.08, ease: "none" }, 0.12)
           .to(motionBottomCopy, { autoAlpha: 1, y: 0, duration: 0.12, ease: "none" }, 0.84)
-          .to(motionBottomMeta, { autoAlpha: 1, y: 0, duration: 0.1, ease: "none" }, 0.94);
+          .to(motionBottomMeta, { autoAlpha: 1, y: 0, duration: 0.1, ease: "none" }, 0.94)
+          // The same photo that powered the portal is released after section two.
+          .to(portalOverlay, { autoAlpha: 0, duration: 0.035, ease: "none" }, 0.985);
       }
 
       gsap.utils.toArray<HTMLElement>(".gallery-card").forEach((card, index) => {
@@ -185,10 +191,10 @@ export default function PortfolioExperience() {
     const heroScope = rootElement.querySelector<HTMLElement>(".hero-stage");
     const heroImage = rootElement.querySelector<HTMLElement>(".hero-background");
     const motionScope = rootElement.querySelector<HTMLElement>(".motion-stage");
-    const motionImage = rootElement.querySelector<HTMLElement>(".motion-image");
+    const sharedPortalImage = rootElement.querySelector<HTMLElement>(".portal-morph-overlay");
 
     if (heroScope && heroImage) targets.push({ scope: heroScope, layer: heroImage, strength: 11 });
-    if (motionScope && motionImage) targets.push({ scope: motionScope, layer: motionImage, strength: 17 });
+    if (motionScope && sharedPortalImage) targets.push({ scope: motionScope, layer: sharedPortalImage, strength: 17 });
 
     rootElement.querySelectorAll<HTMLElement>(".gallery-image-wrap").forEach((scope) => {
       const layer = scope.querySelector<HTMLElement>(".gallery-image");
@@ -242,118 +248,161 @@ export default function PortfolioExperience() {
     gsap.registerPlugin(ScrollTrigger);
     const rootElement = root.current;
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reducedMotion) return;
+
+    const hero = rootElement.querySelector<HTMLElement>(".hero-stage");
+    const heroWord = rootElement.querySelector<HTMLElement>(".hero-portal-word");
+    const overlay = rootElement.querySelector<HTMLElement>(".portal-morph-overlay");
+    const svg = rootElement.querySelector<SVGSVGElement>(".portal-morph-svg");
+    const glyph = rootElement.querySelector<SVGGElement>(".portal-morph-glyph");
+    const text = rootElement.querySelector<SVGTextElement>(".portal-morph-text");
+    const maskFill = rootElement.querySelector<SVGRectElement>(".portal-morph-mask-fill");
+    const portalImage = rootElement.querySelector<SVGImageElement>(".portal-morph-image");
+    const motionSection = rootElement.querySelector<HTMLElement>(".motion-section");
+
+    if (!hero || !heroWord || !overlay || !svg || !glyph || !text || !maskFill || !portalImage || !motionSection) {
+      return;
+    }
 
     const portalPhoto = new window.Image();
+    let coverScale = 1;
+    let portalPhotoReady = false;
 
-    const context = gsap.context(() => {
-      const hero = rootElement.querySelector<HTMLElement>(".hero-stage");
-      const heroWord = rootElement.querySelector<HTMLElement>(".hero-portal-word");
-      if (!hero || !heroWord) return;
+    const renderPortalImage = () => {
+      if (!portalPhotoReady) return;
 
-      let coverScale = 1;
-      let portalPhotoReady = false;
-      let portalAnchor: { left: number; top: number; width: number; height: number } | null = null;
+      const viewportWidth = window.innerWidth;
+      const viewportHeight = window.innerHeight;
+      // A small overscan keeps the viewport covered during subtle pointer parallax.
+      const imageScale = Math.max(
+        viewportWidth / portalPhoto.naturalWidth,
+        viewportHeight / portalPhoto.naturalHeight,
+      ) * 1.04;
+      const imageWidth = portalPhoto.naturalWidth * imageScale;
+      const imageHeight = portalPhoto.naturalHeight * imageScale;
+      const imageLeft = (viewportWidth - imageWidth) * 0.5;
+      const imageTop = (viewportHeight - imageHeight) * 0.48;
 
-      // Keep the photograph fixed to the viewport while the actual hero word
-      // scales. The visible word remains the original second line of the title.
-      const updatePhotoMapping = () => {
-        if (!portalPhotoReady || !portalAnchor) return;
+      svg.setAttribute("viewBox", "0 0 " + viewportWidth + " " + viewportHeight);
+      portalImage.setAttribute("x", String(imageLeft));
+      portalImage.setAttribute("y", String(imageTop));
+      portalImage.setAttribute("width", String(imageWidth));
+      portalImage.setAttribute("height", String(imageHeight));
+    };
 
-        const scale = Math.max(Number(gsap.getProperty(heroWord, "scale")) || 1, 0.001);
-        const viewportWidth = window.innerWidth;
-        const viewportHeight = window.innerHeight;
-        const imageScale = Math.max(
-          viewportWidth / portalPhoto.naturalWidth,
-          viewportHeight / portalPhoto.naturalHeight,
-        );
-        const imageWidth = portalPhoto.naturalWidth * imageScale;
-        const imageHeight = portalPhoto.naturalHeight * imageScale;
-        const imageLeft = (viewportWidth - imageWidth) * 0.5;
-        const imageTop = (viewportHeight - imageHeight) * 0.48;
-        const localLeft =
-          portalAnchor.width * 0.5 +
-          (imageLeft - (portalAnchor.left + portalAnchor.width * 0.5)) / scale;
-        const localTop =
-          portalAnchor.height * 0.5 +
-          (imageTop - (portalAnchor.top + portalAnchor.height * 0.5)) / scale;
+    const measurePortal = () => {
+      const currentScale = Math.max(Number(gsap.getProperty(glyph, "scale")) || 1, 0.001);
+      gsap.set(glyph, { scale: 1 });
 
-        heroWord.style.backgroundSize =
-          String(imageWidth / scale) + "px " + String(imageHeight / scale) + "px";
-        heroWord.style.backgroundPosition =
-          String(localLeft) + "px " + String(localTop) + "px";
-      };
+      const rect = heroWord.getBoundingClientRect();
+      const wordStyle = window.getComputedStyle(heroWord);
 
-      const measurePortal = () => {
-        const currentScale = Math.max(Number(gsap.getProperty(heroWord, "scale")) || 1, 0.001);
+      svg.setAttribute("viewBox", "0 0 " + window.innerWidth + " " + window.innerHeight);
+      text.setAttribute("font-family", wordStyle.fontFamily);
+      text.setAttribute("font-size", wordStyle.fontSize);
+      text.setAttribute("font-weight", wordStyle.fontWeight);
+      text.setAttribute("font-style", wordStyle.fontStyle);
+      text.setAttribute("letter-spacing", wordStyle.letterSpacing);
+      text.setAttribute("x", "0");
+      text.setAttribute("y", "0");
+      text.setAttribute("textLength", String(rect.width));
+      text.setAttribute("lengthAdjust", "spacingAndGlyphs");
 
-        // Measure the untransformed inline word so its anchor cannot drift as
-        // ScrollTrigger refreshes while the page is already part-way through.
-        gsap.set(heroWord, { scale: 1 });
-        const rect = heroWord.getBoundingClientRect();
-        portalAnchor = {
-          left: rect.left,
-          top: rect.top,
-          width: rect.width,
-          height: rect.height,
-        };
+      const rawBounds = text.getBBox();
+      text.setAttribute("x", String(rect.left - rawBounds.x));
+      text.setAttribute("y", String(rect.top - rawBounds.y));
 
-        coverScale = Math.max(
-          (window.innerWidth * 1.18) / Math.max(rect.width, 1),
-          (window.innerHeight * 1.18) / Math.max(rect.height, 1),
-        );
-        gsap.set(heroWord, { scale: currentScale });
-        updatePhotoMapping();
-      };
+      const bounds = glyph.getBBox();
+      const centerX = bounds.x + bounds.width * 0.5;
+      const centerY = bounds.y + bounds.height * 0.5;
+      coverScale = Math.max(
+        (window.innerWidth * 1.18) / Math.max(bounds.width, 1),
+        (window.innerHeight * 1.18) / Math.max(bounds.height, 1),
+      );
 
-      const elementsToFade = [
-        rootElement.querySelector<HTMLElement>(".site-nav"),
-        rootElement.querySelector<HTMLElement>(".hero-background"),
-        rootElement.querySelector<HTMLElement>(".hero-shade"),
-        rootElement.querySelector<HTMLElement>(".hero-line:not(.hero-line-second)"),
-        rootElement.querySelector<HTMLElement>(".hero-period"),
-        rootElement.querySelector<HTMLElement>(".hero-foot"),
-        rootElement.querySelector<HTMLElement>(".hero-index"),
-      ].filter((element): element is HTMLElement => element !== null);
+      gsap.set(glyph, {
+        svgOrigin: centerX + " " + centerY,
+        scale: currentScale,
+        force3D: true,
+      });
+      renderPortalImage();
+    };
 
+    const elementsToFade = [
+      rootElement.querySelector<HTMLElement>(".site-nav"),
+      rootElement.querySelector<HTMLElement>(".hero-background"),
+      rootElement.querySelector<HTMLElement>(".hero-shade"),
+      rootElement.querySelector<HTMLElement>(".hero-line:not(.hero-line-second)"),
+      rootElement.querySelector<HTMLElement>(".hero-period"),
+      rootElement.querySelector<HTMLElement>(".hero-foot"),
+      rootElement.querySelector<HTMLElement>(".hero-index"),
+    ].filter((element): element is HTMLElement => element !== null);
+
+    // Reduced-motion users get the same single image as a normal section
+    // background, without the word-mask expansion.
+    if (reducedMotion) {
+      maskFill.setAttribute("fill", "white");
       portalPhoto.onload = () => {
         portalPhotoReady = true;
-        updatePhotoMapping();
-        ScrollTrigger.refresh();
+        renderPortalImage();
+        overlay.style.opacity = "0";
       };
       portalPhoto.src = portfolioMedia.portal.src;
 
-      measurePortal();
-
-      const transition = gsap.timeline({
-        scrollTrigger: {
-          trigger: hero,
-          start: "top top",
-          end: () => "+=" + Math.round(hero.offsetHeight),
-          pin: hero,
-          pinSpacing: false,
-          anticipatePin: 1,
-          scrub: 0.65,
-          invalidateOnRefresh: true,
-          onRefreshInit: measurePortal,
-          onRefresh: updatePhotoMapping,
-        },
+      const sectionVisibility = ScrollTrigger.create({
+        trigger: motionSection,
+        start: "top top",
+        end: "bottom bottom",
+        onEnter: () => { overlay.style.opacity = "1"; },
+        onLeave: () => { overlay.style.opacity = "0"; },
+        onEnterBack: () => { overlay.style.opacity = "1"; },
+        onLeaveBack: () => { overlay.style.opacity = "0"; },
       });
 
-      transition
-        .to(heroWord, {
-          scale: () => coverScale,
-          ease: "none",
-          duration: 0.94,
-          onUpdate: updatePhotoMapping,
-        }, 0)
-        .to(elementsToFade, { opacity: 0, ease: "none", duration: 0.12 }, 0.88)
-        .to(hero, { backgroundColor: "rgba(23, 23, 22, 0)", ease: "none", duration: 0.12 }, 0.88)
-        .to(heroWord, { opacity: 0, ease: "none", duration: 0.06 }, 0.94);
-    }, rootElement);
+      return () => {
+        portalPhoto.onload = null;
+        sectionVisibility.kill();
+      };
+    }
 
-    const refresh = () => ScrollTrigger.refresh();
-    document.fonts?.ready.then(refresh).catch(() => undefined);
+    gsap.set(overlay, { autoAlpha: 0 });
+    portalPhoto.onload = () => {
+      portalPhotoReady = true;
+      renderPortalImage();
+      gsap.set(overlay, { autoAlpha: 1 });
+      ScrollTrigger.refresh();
+    };
+    portalPhoto.src = portfolioMedia.portal.src;
+
+    measurePortal();
+
+    const context = gsap.context(() => {
+      const transition = gsap.timeline({
+      scrollTrigger: {
+        trigger: hero,
+        start: "top top",
+        end: () => "+=" + Math.round(hero.offsetHeight),
+        pin: hero,
+        pinSpacing: false,
+        anticipatePin: 1,
+        scrub: 0.65,
+        invalidateOnRefresh: true,
+        onRefreshInit: measurePortal,
+        onRefresh: renderPortalImage,
+      },
+    });
+
+    transition
+      .to(glyph, {
+        scale: () => coverScale,
+        ease: "none",
+        duration: 0.94,
+      }, 0)
+      .to(elementsToFade, { opacity: 0, ease: "none", duration: 0.12 }, 0.88)
+      .to(hero, { backgroundColor: "rgba(23, 23, 22, 0)", ease: "none", duration: 0.12 }, 0.88);
+
+      const refresh = () => ScrollTrigger.refresh();
+      document.fonts?.ready.then(refresh).catch(() => undefined);
+    }, rootElement);
 
     return () => {
       portalPhoto.onload = null;
@@ -367,6 +416,34 @@ export default function PortfolioExperience() {
   return (
     <>
       <main ref={root} inert={isPreloading}>
+        <div className="portal-morph-overlay" aria-hidden="true">
+          <svg
+            className="portal-morph-svg"
+            viewBox="0 0 100 100"
+            preserveAspectRatio="none"
+            role="img"
+            aria-label={portfolioMedia.gallery[1].alt}
+          >
+            <defs>
+              <mask id="portal-morph-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%">
+                <rect className="portal-morph-mask-fill" x="0" y="0" width="100%" height="100%" fill="black" />
+                <g className="portal-morph-glyph">
+                  <text className="portal-morph-text" fill="white">VICENTE</text>
+                </g>
+              </mask>
+            </defs>
+            <image
+              className="portal-morph-image"
+              href={portfolioMedia.portal.src}
+              x="0"
+              y="0"
+              width="100%"
+              height="100%"
+              preserveAspectRatio="none"
+              mask="url(#portal-morph-mask)"
+            />
+          </svg>
+        </div>
         <section className="hero-journey" id="top" aria-labelledby="hero-title">
           <div className="hero-stage">
             <header className="site-nav">
@@ -407,7 +484,6 @@ export default function PortfolioExperience() {
 
         <section className="motion-section" id="motion">
           <div className="motion-stage">
-            <img className="motion-image" src={portfolioMedia.portal.src} alt={portfolioMedia.gallery[1].alt} loading="eager" fetchPriority="high" />
             <div className="motion-image-shade" />
             <div className="motion-topline"><span>01 / MOVIMENTO</span><span>OBSERVAR · ANTECIPAR · CAPTAR</span></div>
             <div className="motion-copy">

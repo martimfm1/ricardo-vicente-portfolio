@@ -39,17 +39,20 @@ export default function PortfolioExperience() {
         return;
       }
 
+      const journey = root.current?.querySelector<HTMLElement>(".hero-journey");
       const hero = root.current?.querySelector<HTMLElement>(".hero-stage");
+      const motionSection = root.current?.querySelector<HTMLElement>(".motion-section");
+      const motionStage = root.current?.querySelector<HTMLElement>(".motion-stage");
       const portal = root.current?.querySelector<HTMLElement>(".portal-photo-primary");
       const baseWord = root.current?.querySelector<HTMLElement>(".portal-word-base");
       const heroCopy = root.current?.querySelector<HTMLElement>(".hero-copy");
 
-      if (hero && portal && baseWord && heroCopy) {
+      if (journey && hero && portal && baseWord && heroCopy && motionSection && motionStage) {
         const portalTimeline = gsap.timeline({
           scrollTrigger: {
-            trigger: hero,
+            trigger: journey,
             start: "top top",
-            end: mobile ? "+=125%" : "+=165%",
+            end: mobile ? "+=115%" : "+=145%",
             pin: true,
             scrub: mobile ? 0.65 : 0.85,
             anticipatePin: 1,
@@ -60,9 +63,13 @@ export default function PortfolioExperience() {
         portalTimeline
           .to(heroCopy, { opacity: 0.1, y: mobile ? -10 : -24, duration: 0.25 }, 0)
           .to(baseWord, { opacity: 0, duration: 0.12 }, 0)
-          .to(portal, { opacity: 1, scale: mobile ? 13 : 18, duration: 0.82, ease: "none" }, 0)
-          .to(hero, { opacity: 0, duration: 0.18, ease: "none" }, 0.82)
-          .to(".hero-shade", { opacity: 0.06, duration: 0.8, ease: "none" }, 0.12);
+          .to(portal, { opacity: 1, scale: mobile ? 13 : 18, duration: 0.78, ease: "none" }, 0)
+          .to(motionSection, { clipPath: "circle(150% at 50% 50%)", duration: 0.9, ease: "none" }, 0.12)
+          .fromTo(motionStage, { scale: mobile ? 1.16 : 1.22 }, { scale: 1, duration: 0.72, ease: "none" }, 0.25)
+          .to(".motion-copy", { opacity: 1, y: 0, duration: 0.25, ease: "none" }, 0.7)
+          .to(heroCopy, { opacity: 0, duration: 0.16, ease: "none" }, 0.76)
+          .to(hero, { opacity: 0, duration: 0.18, ease: "none" }, 0.84)
+          .to(".hero-shade", { opacity: 0, duration: 0.45, ease: "none" }, 0.4);
       }
 
       const motionImage = root.current?.querySelector<HTMLElement>(".motion-image");
@@ -222,7 +229,6 @@ export default function PortfolioExperience() {
             </div>
             <div className="hero-index" aria-hidden="true"><span>RV — 001</span><span>IMAGEM EM MOVIMENTO</span></div>
           </div>
-        </section>
 
         <section className="motion-section" id="motion">
           <div className="motion-topline"><span>01 / MOVIMENTO</span><span>OBSERVAR · ANTECIPAR · CAPTAR</span></div>
@@ -240,6 +246,7 @@ export default function PortfolioExperience() {
             <p>O movimento está nos detalhes.<br />A imagem, na forma como os vemos.</p>
             <span>RICARDO VICENTE — DIRECÇÃO DE IMAGEM</span>
           </div>
+        </section>
         </section>
 
         <section className="work-section" id="work">

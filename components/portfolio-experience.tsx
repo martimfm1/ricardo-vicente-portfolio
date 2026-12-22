@@ -309,11 +309,13 @@ export default function PortfolioExperience() {
     const heroWord = rootElement.querySelector<HTMLElement>(".hero-portal-word");
     const svg = rootElement.querySelector<SVGSVGElement>(".portal-mask-defs");
     const glyph = rootElement.querySelector<SVGGElement>(".portal-morph-glyph");
+    const fillGlyph = rootElement.querySelector<SVGGElement>(".portal-fill-glyph");
     const text = rootElement.querySelector<SVGTextElement>(".portal-morph-text");
+    const fillText = rootElement.querySelector<SVGTextElement>(".portal-fill-text");
     const motionStage = rootElement.querySelector<HTMLElement>(".motion-stage");
     const motionSection = rootElement.querySelector<HTMLElement>(".motion-section");
 
-    if (!hero || !heroWord || !svg || !glyph || !text || !motionStage || !motionSection) return;
+    if (!hero || !heroWord || !svg || !glyph || !fillGlyph || !text || !fillText || !motionStage || !motionSection) return;
 
     let coverScale = 1;
     let resizeFrame = 0;
@@ -358,6 +360,17 @@ export default function PortfolioExperience() {
       const alignedTop = localTop + (baseHeight - textBounds.height) * 0.5;
       text.setAttribute("x", String(localLeft - textBounds.x));
       text.setAttribute("y", String(alignedTop - textBounds.y));
+      fillText.setAttribute("font-family", wordStyle.fontFamily);
+      fillText.setAttribute("font-size", wordStyle.fontSize);
+      fillText.setAttribute("font-weight", wordStyle.fontWeight);
+      fillText.setAttribute("font-style", wordStyle.fontStyle);
+      fillText.setAttribute("letter-spacing", wordStyle.letterSpacing);
+      fillText.setAttribute("text-anchor", "start");
+      fillText.setAttribute("dominant-baseline", "hanging");
+      fillText.setAttribute("textLength", String(Math.max(1, baseWidth)));
+      fillText.setAttribute("lengthAdjust", "spacingAndGlyphs");
+      fillText.setAttribute("x", String(localLeft - textBounds.x));
+      fillText.setAttribute("y", String(alignedTop - textBounds.y));
 
       const bounds = glyph.getBBox();
       const centerX = bounds.x + bounds.width * 0.5;
@@ -370,7 +383,7 @@ export default function PortfolioExperience() {
         1,
       );
 
-      gsap.set(glyph, {
+      gsap.set([glyph, fillGlyph], {
         svgOrigin: centerX + " " + centerY,
         force3D: true,
       });
@@ -630,12 +643,19 @@ export default function PortfolioExperience() {
           </div>
         </section>
 
+        <div className="portal-word-image" aria-hidden="true" />
         <svg className="portal-mask-defs" aria-hidden="true" focusable="false">
           <defs>
             <mask id="portal-hero-mask" maskUnits="userSpaceOnUse" mask-type="alpha" x="0" y="0" width="100%" height="100%">
               <rect x="0" y="0" width="100%" height="100%" fill="white" />
               <g className="portal-morph-glyph">
                 <text className="portal-morph-text" fill="transparent">VICENTE</text>
+              </g>
+            </mask>
+            <mask id="portal-word-fill-mask" maskUnits="userSpaceOnUse" mask-type="alpha" x="0" y="0" width="100%" height="100%">
+              <rect x="0" y="0" width="100%" height="100%" fill="black" />
+              <g className="portal-fill-glyph">
+                <text className="portal-fill-text" fill="white">VICENTE</text>
               </g>
             </mask>
           </defs>

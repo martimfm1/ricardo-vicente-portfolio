@@ -163,9 +163,14 @@ export default function PortfolioExperience() {
     const context = gsap.context(() => {
       const hero = root.current?.querySelector<HTMLElement>(".hero-stage");
       const heroWord = root.current?.querySelector<HTMLElement>(".hero-portal-word");
+      const overlay = root.current?.querySelector<HTMLElement>(".portal-morph-overlay");
       const morphWord = root.current?.querySelector<HTMLElement>(".portal-morph-word");
 
-      if (!hero || !heroWord || !morphWord) return;
+      if (!hero || !heroWord || !overlay || !morphWord) return;
+
+      // Keep the duplicate aperture hidden until its viewport position and
+      // typography have been measured against the original hero word.
+      gsap.set(overlay, { autoAlpha: 0 });
 
       let coverScale = 1;
       let portalPhotoReady = false;
@@ -239,6 +244,7 @@ export default function PortfolioExperience() {
 
       measureWord();
       gsap.set(morphWord, { opacity: 1 });
+      gsap.set(overlay, { autoAlpha: 1 });
 
       // Only the letter-shaped aperture expands. The photo coordinates stay
       // locked to the viewport so the next section feels like the same scene.

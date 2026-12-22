@@ -165,6 +165,10 @@ export default function InfiniteGallery({ items }: GalleryProps) {
     }
 
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const isSmallScreen = window.matchMedia("(max-width: 760px)").matches;
+    const viewRangeXY = isSmallScreen ? 1 : VIEW_RANGE_XY;
+    const viewRangeZ = isSmallScreen ? 1 : VIEW_RANGE_Z;
+    const density = isSmallScreen ? 2 : DENSITY;
     const textures: Texture[] = items.map((item) => {
       const image = new Image();
       image.decoding = "async";
@@ -186,7 +190,6 @@ export default function InfiniteGallery({ items }: GalleryProps) {
       return texture;
     });
 
-    let frame = 0;
     let width = 0;
     let height = 0;
     let pixelRatio = 1;
@@ -198,7 +201,7 @@ export default function InfiniteGallery({ items }: GalleryProps) {
       const bounds = canvas.getBoundingClientRect();
       width = Math.max(1, bounds.width);
       height = Math.max(1, bounds.height);
-      pixelRatio = Math.min(window.devicePixelRatio || 1, 1.5);
+      pixelRatio = Math.min(window.devicePixelRatio || 1, isSmallScreen ? 1.15 : 1.5);
       canvas.width = Math.round(width * pixelRatio);
       canvas.height = Math.round(height * pixelRatio);
       context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
@@ -239,10 +242,10 @@ export default function InfiniteGallery({ items }: GalleryProps) {
       const cellZ = Math.floor(camera.z / CELL_SIZE);
       const cards: GalleryCard[] = [];
 
-      for (let zCell = cellZ - VIEW_RANGE_Z; zCell <= cellZ + VIEW_RANGE_Z; zCell += 1) {
-        for (let yCell = cellY - VIEW_RANGE_XY; yCell <= cellY + VIEW_RANGE_XY; yCell += 1) {
-          for (let xCell = cellX - VIEW_RANGE_XY; xCell <= cellX + VIEW_RANGE_XY; xCell += 1) {
-            for (let slot = 0; slot < DENSITY; slot += 1) {
+      for (let zCell = cellZ - viewRangeZ; zCell <= cellZ + viewRangeZ; zCell += 1) {
+        for (let yCell = cellY - viewRangeXY; yCell <= cellY + viewRangeXY; yCell += 1) {
+          for (let xCell = cellX - viewRangeXY; xCell <= cellX + viewRangeXY; xCell += 1) {
+            for (let slot = 0; slot < density; slot += 1) {
               const seed = slot + 17;
               const rx = hash(xCell, yCell, zCell, seed);
               const ry = hash(yCell, zCell, xCell, seed + 13);
@@ -459,7 +462,7 @@ export default function InfiniteGallery({ items }: GalleryProps) {
     pointer.moved = pointer.moved || Math.abs(totalX) > 4 || Math.abs(totalY) > 4;
 
     const camera = cameraRef.current;
-    const worldScale = CELL_SIZE / Math.max(100, Math.min(bounds.width, bounds.height));
+    const worldScale = clamp(CELL_SIZE / Math.max(140, bounds.width * 0.42), 0.45, 1.25);
     camera.vx = -deltaX * DRAG_SPEED * worldScale * (16.67 / elapsed);
     camera.vy = -deltaY * DRAG_SPEED * worldScale * (16.67 / elapsed);
     camera.vz = 0;

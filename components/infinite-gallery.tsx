@@ -171,6 +171,12 @@ export default function InfiniteGallery({ items }: GalleryProps) {
     const density = isSmallScreen ? 2 : DENSITY;
     const textures: Texture[] = items.map((item) => {
       const image = new Image();
+      let counted = false;
+      const markLoaded = () => {
+        if (counted) return;
+        counted = true;
+        setLoadedCount((current) => current + 1);
+      };
       image.decoding = "async";
       image.crossOrigin = "anonymous";
       const texture: Texture = { image, width: 4, height: 3, ready: false };
@@ -178,14 +184,15 @@ export default function InfiniteGallery({ items }: GalleryProps) {
         texture.ready = true;
         texture.width = image.naturalWidth || 4;
         texture.height = image.naturalHeight || 3;
-        setLoadedCount((current) => current + 1);
+        markLoaded();
       };
-      image.onerror = () => setLoadedCount((current) => current + 1);
+      image.onerror = markLoaded;
       image.src = item.src;
       if (image.complete && image.naturalWidth > 0) {
         texture.ready = true;
         texture.width = image.naturalWidth;
         texture.height = image.naturalHeight;
+        markLoaded();
       }
       return texture;
     });

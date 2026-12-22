@@ -88,6 +88,7 @@ export default function SiteHeader() {
     if (!menuOpen) return;
 
     const scrollY = window.scrollY;
+    const previousHash = window.location.hash;
     const body = document.body;
     const previousPosition = body.style.position;
     const previousTop = body.style.top;
@@ -110,7 +111,18 @@ export default function SiteHeader() {
       body.style.right = previousRight;
       body.style.width = previousWidth;
       body.style.overflow = previousOverflow;
-      window.scrollTo(0, scrollY);
+
+      const nextHash = window.location.hash;
+      if (nextHash === previousHash) {
+        window.scrollTo(0, scrollY);
+      } else {
+        const target = document.getElementById(nextHash.slice(1));
+        if (target) {
+          window.requestAnimationFrame(() => {
+            target.scrollIntoView({ block: "start", behavior: "auto" });
+          });
+        }
+      }
     };
   }, [menuOpen]);
 

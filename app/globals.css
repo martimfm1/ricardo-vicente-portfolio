@@ -79,7 +79,7 @@ html.rv-is-loading, html.rv-is-loading body { overflow: hidden !important; }
   pointer-events: none;
 }
 .portal-morph-glyph { transform-box: fill-box; transform-origin: 50% 50%; will-change: transform; }
-.portal-morph-text { fill: #fff; paint-order: fill; font-kerning: normal; }
+.portal-morph-text { fill: #000; paint-order: fill; font-kerning: normal; }
 .hero-background, .gallery-image {
   translate: var(--pointer-parallax-x, 0px) var(--pointer-parallax-y, 0px);
   transition: translate 420ms cubic-bezier(.22,.61,.36,1);

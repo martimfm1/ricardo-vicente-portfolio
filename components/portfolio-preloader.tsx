@@ -9,11 +9,26 @@ type PortfolioPreloaderProps = {
 };
 
 const SHUTTER_COUNT = 10;
+const PHOTO_COLUMNS = 48;
+const PHOTO_ROWS = 32;
+const PHOTO_TILES = Array.from({ length: PHOTO_COLUMNS * PHOTO_ROWS }, (_, index) => ({
+  id: index,
+  image: portfolioMedia.gallery[(index * 7 + Math.floor(index / PHOTO_COLUMNS) * 3) % portfolioMedia.gallery.length].src,
+  column: index % PHOTO_COLUMNS,
+  row: Math.floor(index / PHOTO_COLUMNS),
+}));
 
 export default function PortfolioPreloader({ onComplete }: PortfolioPreloaderProps) {
   const rootRef = useRef<HTMLDivElement | null>(null);
   const progressRef = useRef<HTMLSpanElement | null>(null);
   const progressLabelRef = useRef<HTMLSpanElement | null>(null);
+
+  const handlePointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (event.pointerType === "touch") return;
+    const bounds = event.currentTarget.getBoundingClientRect();
+    event.currentTarget.style.setProperty("--pointer-x", ((event.clientX - bounds.left) / bounds.width) * 100 + "%");
+    event.currentTarget.style.setProperty("--pointer-y", ((event.clientY - bounds.top) / bounds.height) * 100 + "%");
+  };
 
   useEffect(() => {
     const root = rootRef.current;
@@ -137,10 +152,29 @@ export default function PortfolioPreloader({ onComplete }: PortfolioPreloaderPro
     <div
       ref={rootRef}
       className="portfolio-preloader"
+      onPointerMove={handlePointerMove}
       role="status"
       aria-live="polite"
       aria-label="A preparar o portefólio de Ricardo Vicente"
     >
+      <div className="preloader-photo-wall" aria-hidden="true">
+        <div className="preloader-photo-grid">
+          {PHOTO_TILES.map((tile) => (
+            <span
+              className="preloader-photo-tile"
+              key={tile.id}
+              style={{
+                backgroundImage: "url(" + tile.image + ")",
+                "--tile-index": tile.id,
+                "--tile-column": tile.column,
+                "--tile-row": tile.row,
+              } as React.CSSProperties}
+            />
+          ))}
+        </div>
+        <div className="preloader-photo-spotlight" />
+      </div>
+
       <div className="preloader-shutters" aria-hidden="true">
         {Array.from({ length: SHUTTER_COUNT }, (_, index) => (
           <span

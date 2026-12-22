@@ -51,6 +51,104 @@ button { color: inherit; }
 .hero-line { display: block; overflow: visible; padding: 0 .11em .13em 0; }
 .hero-line-second { margin-left: 13.2vw; }
 .hero-word { display: inline-block; transform-origin: 50% 100%; white-space: nowrap; }
+
+/* The name is the aperture: photographs are clipped by the actual letterforms. */
+.hero-portal-word {
+  position: relative; isolation: isolate; appearance: none; -webkit-appearance: none;
+  padding: 0; margin: 0; border: 0; background: transparent; color: rgba(245,242,235,.96);
+  font: inherit; font-weight: inherit; line-height: inherit; letter-spacing: inherit; text-align: left;
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+  text-shadow: 0 0 1px rgba(255,255,255,.32), 0 0 18px rgba(198,167,122,.08);
+  transition: color .45s ease, text-shadow .65s ease;
+}
+.hero-portal-word::before,
+.hero-portal-word::after {
+  content: attr(data-portal-text); position: absolute; inset: 0; display: block;
+  white-space: nowrap; pointer-events: none; color: transparent;
+}
+.hero-portal-word::before {
+  z-index: 4; -webkit-text-stroke: 1px rgba(229,219,202,.28);
+  filter: blur(1.25px); opacity: .22; transform: translateZ(0);
+  transition: opacity .55s ease, filter .55s ease, -webkit-text-stroke-color .55s ease;
+}
+.hero-portal-word::after {
+  z-index: 5; -webkit-text-stroke: .5px rgba(242,232,216,.2);
+  filter: blur(8px); opacity: .12; transform: scale(1.006);
+  transition: opacity .6s ease, filter .6s ease;
+}
+.hero-portal-word:focus-visible {
+  outline: 1px solid rgba(198,167,122,.72); outline-offset: .12em; border-radius: 2px;
+}
+.portal-photo-layer,
+.portal-energy-layer,
+.portal-light-layer {
+  position: absolute; inset: 0; display: block; white-space: nowrap;
+  pointer-events: none; user-select: none; color: transparent !important;
+  -webkit-text-fill-color: transparent; -webkit-background-clip: text; background-clip: text;
+  background-repeat: no-repeat;
+}
+.portal-photo-layer {
+  z-index: 1; background-size: 138% 128%; background-position: 50% 48%;
+  opacity: .19; filter: saturate(.62) contrast(1.12) brightness(.92);
+  transition: opacity .72s cubic-bezier(.2,.7,.2,1), filter .72s ease, transform .8s cubic-bezier(.2,.7,.2,1), background-position 1s ease;
+}
+.portal-photo-refraction {
+  z-index: 2; background-size: 145% 135%; background-position: 54% 46%;
+  opacity: .32; mix-blend-mode: screen; filter: saturate(.82) hue-rotate(11deg) blur(.65px);
+  transform: translate3d(1.5px,-.7px,0);
+}
+.portal-photo-depth {
+  z-index: 1; background-size: 155% 145%; background-position: 42% 52%;
+  opacity: .18; mix-blend-mode: screen; filter: saturate(.8) contrast(1.1) blur(1.3px);
+  transform: translate3d(-1px,1px,0) scale(1.008);
+}
+.portal-energy-layer {
+  z-index: 3; background-image: linear-gradient(108deg,
+    transparent 8%, rgba(255,255,255,.04) 28%, rgba(255,249,235,.92) 46%,
+    rgba(198,167,122,.62) 51%, rgba(255,255,255,.1) 59%, transparent 76%);
+  background-size: 230% 100%; background-position: 150% 0;
+  opacity: 0; mix-blend-mode: screen; filter: blur(.45px);
+}
+.portal-light-layer {
+  z-index: 3;
+  background-image: linear-gradient(112deg, transparent 22%, rgba(255,255,255,.52) 43%, rgba(198,167,122,.3) 49%, transparent 67%);
+  background-size: 240% 100%; background-position: 160% 0; opacity: 0; mix-blend-mode: screen;
+}
+.hero-portal-word:is(:hover, .is-engaged, :focus-visible) {
+  color: rgba(255,255,255,.86);
+  text-shadow: 0 0 2px rgba(255,255,255,.52), 0 0 26px rgba(198,167,122,.18), 0 0 52px rgba(198,167,122,.1);
+}
+.hero-portal-word:is(:hover, .is-engaged, :focus-visible)::before {
+  opacity: .72; filter: blur(1.8px); -webkit-text-stroke-color: rgba(255,248,235,.72);
+}
+.hero-portal-word:is(:hover, .is-engaged, :focus-visible)::after { opacity: .34; filter: blur(13px); }
+.hero-portal-word:is(:hover, .is-engaged, :focus-visible) .portal-photo-primary {
+  opacity: .94; filter: saturate(.98) contrast(1.12) brightness(1.02);
+  background-position: 46% 52%;
+}
+.hero-portal-word:is(:hover, .is-engaged, :focus-visible) .portal-photo-refraction {
+  opacity: .3; transform: translate3d(2.5px,-1px,0); filter: saturate(.9) hue-rotate(18deg) blur(.85px);
+}
+.hero-portal-word:is(:hover, .is-engaged, :focus-visible) .portal-photo-depth {
+  opacity: .22; transform: translate3d(-1.5px,1px,0) scale(1.012);
+}
+.hero-portal-word:is(:hover, .is-engaged, :focus-visible) .portal-energy-layer {
+  opacity: .9; animation: portal-energy-crossing 1.35s cubic-bezier(.18,.68,.26,1) both;
+}
+.hero-portal-word:is(:hover, .is-engaged, :focus-visible) .portal-light-layer {
+  opacity: .54; animation: portal-light-scatter 1.55s cubic-bezier(.2,.7,.2,1) both;
+}
+@keyframes portal-energy-crossing {
+  0% { background-position: 155% 0; opacity: 0; }
+  18% { opacity: .9; }
+  72% { opacity: .56; }
+  100% { background-position: -65% 0; opacity: 0; }
+}
+@keyframes portal-light-scatter {
+  0% { background-position: 155% 0; opacity: 0; }
+  32% { opacity: .52; }
+  100% { background-position: -55% 0; opacity: 0; }
+}
 .hero-period { margin-left: .015em; }
 .hero-foot { display: flex; align-items: end; justify-content: space-between; margin-top: 75px; color: rgba(233,230,223,.76); line-height: 1.9; }
 .hero-foot p { margin: 0; }
@@ -185,6 +283,11 @@ button { color: inherit; }
   .hero-overline span:last-child { text-align: right; }
   .hero-title { font-size: clamp(70px, 17vw, 130px); line-height: .78; }
   .hero-line-second { margin-left: 4vw; }
+  .hero-portal-word { text-shadow: 0 0 1px rgba(255,255,255,.28), 0 0 12px rgba(198,167,122,.09); }
+  .portal-photo-layer { background-size: 155% 135%; }
+  .portal-photo-refraction { transform: translate3d(1px,0,0); }
+  .portal-photo-depth { display: none; }
+  .hero-portal-word:is(:hover, .is-engaged, :focus-visible) .portal-photo-primary { opacity: .9; }
   .hero-foot { margin-top: 60px; font-size: 7px; }
   .scroll-link { gap: 8px; }
   .portal-reveal-copy { left: 24px; right: 24px; bottom: 13%; }
@@ -241,6 +344,17 @@ button { color: inherit; }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .hero-portal-word,
+  .hero-portal-word::before,
+  .hero-portal-word::after,
+  .portal-photo-layer,
+  .portal-energy-layer,
+  .portal-light-layer {
+    transition: none !important; animation: none !important;
+  }
+  .portal-energy-layer { opacity: 0 !important; }
+  .portal-light-layer { opacity: 0 !important; }
+  .hero-portal-word:is(:hover, .is-engaged, :focus-visible)::before { filter: none; }
   html { scroll-behavior: auto !important; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
   .scroll-arrow { animation: none; }

@@ -58,7 +58,7 @@ html.rv-is-loading, html.rv-is-loading body { overflow: hidden !important; }
 .hero-stage { height: 100svh; min-height: 640px; max-height: 1200px; position: relative; z-index: 20; overflow: hidden; display: flex; align-items: center; isolation: isolate; background: #171716; }
 .hero-background, .hero-shade { position: absolute; inset: 0; }
 .hero-background { z-index: 0; background-position: center 46%; background-size: cover; filter: saturate(.62) contrast(1.05); transform: scale(1.025); }
-.portal-morph-overlay { position: fixed; z-index: 80; inset: 0; overflow: hidden; opacity: 1; pointer-events: none; isolation: isolate; }
+.portal-morph-overlay { position: fixed; z-index: 80; inset: 0; overflow: hidden; opacity: 0; visibility: hidden; pointer-events: none; isolation: isolate; }
 .portal-morph-word { position: absolute; display: block; width: max-content; white-space: nowrap; color: transparent; -webkit-text-fill-color: transparent; -webkit-background-clip: text; background-clip: text; background-repeat: no-repeat; background-size: cover; background-position: center; filter: saturate(.96) contrast(1.08); will-change: transform, opacity; transform-origin: 50% 50%; }
 .hero-shade { z-index: 3; background: linear-gradient(90deg, rgba(6,7,7,.78), rgba(7,8,8,.35) 52%, rgba(5,6,6,.2)), linear-gradient(0deg, rgba(6,6,6,.68), transparent 44%, rgba(6,7,7,.32)); }
 .hero-content { width: 100%; position: relative; z-index: 4; padding: 112px 10.1vw 55px; }

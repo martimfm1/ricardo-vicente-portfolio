@@ -644,7 +644,7 @@ export default function PortfolioExperience() {
               <div className="hero-copy">
                 <h1 className="hero-title" id="hero-title">
                   <span className="hero-line">RICARDO</span>
-                  <span className="hero-line hero-line-second"><PortalWord /><span className="hero-period">.</span></span>
+                  <span className="hero-line hero-line-second"><PortalWord /></span>
                 </h1>
                 <p className="hero-tagline">{portfolioMedia.profile.role}</p>
                 <div className="hero-foot">

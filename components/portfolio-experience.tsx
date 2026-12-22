@@ -161,47 +161,45 @@ export default function PortfolioExperience() {
     if (reducedMotion) return;
 
     const context = gsap.context(() => {
+      const hero = root.current?.querySelector<HTMLElement>(".hero-stage");
       const portal = root.current?.querySelector<HTMLElement>(".portal-photo-primary");
+      const baseWord = root.current?.querySelector<HTMLElement>(".portal-word-base");
+      const heroCopy = root.current?.querySelector<HTMLElement>(".hero-copy");
       const heroScene = root.current?.querySelector<HTMLElement>(".hero-portal-scene");
-      const motionStage = root.current?.querySelector<HTMLElement>(".motion-stage");
 
-      if (!portal || !heroScene || !motionStage) return;
+      if (!hero || !portal || !baseWord || !heroCopy || !heroScene) return;
 
-      // The portal is a bridge into section two, not a replacement for the hero.
       gsap.set(heroScene, {
-        position: "fixed",
-        inset: 0,
-        width: "100vw",
-        height: "100svh",
-        zIndex: 50,
         clipPath: "inset(48% 42% 48% 42%)",
         opacity: 0,
       });
       gsap.set(portal, { transformOrigin: "50% 50%", scale: 1, opacity: 1 });
 
+      // The scroll itself drives the portal expansion. Pinning the hero gives
+      // the transition enough distance before the second section enters.
       const transition = gsap.timeline({
-        delay: 0.22,
-        defaults: { ease: "power3.inOut" },
-        onComplete: () => {
-          // Restore the word in the hero while the expanded image carries the
-          // transition down to its permanent home in the second section.
-          gsap.set(portal, { scale: 1, opacity: 1 });
-          const destination = motionStage.getBoundingClientRect().top + window.scrollY;
-          window.scrollTo({ top: destination, behavior: "smooth" });
-          gsap.to(heroScene, {
-            opacity: 0,
-            duration: 0.85,
-            delay: 0.75,
-            ease: "power2.out",
-            onComplete: () => gsap.set(heroScene, { clearProps: "all" }),
-          });
+        scrollTrigger: {
+          trigger: hero,
+          start: "top top",
+          end: "+=100%",
+          pin: true,
+          scrub: 0.8,
+          anticipatePin: 1,
+          invalidateOnRefresh: true,
         },
       });
 
       transition
-        .to(portal, { scale: mobile ? 15 : 21, opacity: 0, duration: 1.65, ease: "power2.in" }, 0)
-        .to(heroScene, { clipPath: "inset(0% 0% 0% 0%)", opacity: 1, duration: 1.55, ease: "power3.inOut" }, 0.32);
+        .to(heroCopy, { opacity: 0, y: mobile ? -18 : -30, ease: "none" }, 0)
+        .to(baseWord, { opacity: 0, ease: "none" }, 0)
+        .to(portal, { scale: mobile ? 15 : 21, opacity: 0, ease: "none" }, 0)
+        .to(heroScene, { clipPath: "inset(0% 0% 0% 0%)", opacity: 1, ease: "none" }, 0.12)
+        .to(".hero-shade", { opacity: 0, ease: "none" }, 0.42)
+        .to(".hero-index", { opacity: 0, ease: "none" }, 0.28);
     }, root);
+
+    const refresh = () => ScrollTrigger.refresh();
+    document.fonts?.ready.then(refresh).catch(() => undefined);
 
     return () => context.revert();
   }, [isPreloading]);

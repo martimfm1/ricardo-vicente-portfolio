@@ -9,6 +9,41 @@ type PortfolioPreloaderProps = {
 };
 
 const SHUTTER_COUNT = 10;
+
+const preloadImage = (src: string) =>
+  new Promise<void>((resolve) => {
+    const image = new Image();
+    let settled = false;
+    const finish = () => {
+      if (settled) return;
+      settled = true;
+      resolve();
+    };
+    const decode = () => {
+      if (typeof image.decode === "function") {
+        void image.decode().catch(() => undefined).finally(finish);
+      } else {
+        finish();
+      }
+    };
+
+    image.decoding = "async";
+    image.onload = decode;
+    image.onerror = finish;
+    image.src = src;
+
+    if (image.complete) {
+      if (image.naturalWidth > 0) decode();
+      else finish();
+    }
+  });
+
+const waitForWindowLoad = () =>
+  document.readyState === "complete"
+    ? Promise.resolve()
+    : new Promise<void>((resolve) => {
+        window.addEventListener("load", () => resolve(), { once: true });
+      });
 const createPhotoTiles = (columns: number, rows: number) =>
   Array.from({ length: columns * rows }, (_, index) => ({
     id: index,
@@ -17,8 +52,8 @@ const createPhotoTiles = (columns: number, rows: number) =>
     row: Math.floor(index / columns),
   }));
 
-const DESKTOP_PHOTO_TILES = createPhotoTiles(32, 20);
-const MOBILE_PHOTO_TILES = createPhotoTiles(16, 12);
+const DESKTOP_PHOTO_TILES = createPhotoTiles(16, 10);
+const MOBILE_PHOTO_TILES = createPhotoTiles(10, 8);
 
 export default function PortfolioPreloader({ onComplete }: PortfolioPreloaderProps) {
   const rootRef = useRef<HTMLDivElement | null>(null);
@@ -79,25 +114,23 @@ export default function PortfolioPreloader({ onComplete }: PortfolioPreloaderPro
       onUpdate: paintProgress,
     });
 
-    const heroImageReady = new Promise<void>((resolve) => {
-      const image = new Image();
-      image.decoding = "async";
-      image.onload = () => resolve();
-      image.onerror = () => resolve();
-      image.src = portfolioMedia.hero.src;
-
-      if (image.complete) resolve();
-    });
-
-    const fontsReady = document.fonts?.ready ?? Promise.resolve();
-    const resourcesReady = Promise.allSettled([heroImageReady, fontsReady]);
+    const imageSources = [
+      portfolioMedia.hero.src,
+      portfolioMedia.portal.src,
+      ...portfolioMedia.gallery.map((item) => item.src),
+    ];
+    const uniqueImageSources = [...new Set(imageSources)];
+    const fontsReady = document.fonts?.ready.then(() => undefined).catch(() => undefined) ?? Promise.resolve();
+    const resourcesReady = Promise.allSettled([
+      waitForWindowLoad(),
+      fontsReady,
+      ...uniqueImageSources.map(preloadImage),
+    ]);
 
     const finishLoading = () => {
       if (cancelled || completionStarted) return;
       completionStarted = true;
-      if (fallbackTimeout !== undefined) window.clearTimeout(fallbackTimeout);
-
-      const minimumDuration = reducedMotion ? 180 : mobile ? 380 : 680;
+      const minimumDuration = reducedMotion ? 180 : mobile ? 900 : 1200;
       const remaining = Math.max(0, minimumDuration - (performance.now() - startedAt));
 
       minimumHoldTimeout = window.setTimeout(() => {
@@ -144,7 +177,6 @@ export default function PortfolioPreloader({ onComplete }: PortfolioPreloaderPro
       }, remaining);
     };
 
-    const fallbackTimeout = window.setTimeout(finishLoading, 2200);
     void resourcesReady.then(finishLoading);
 
     return () => {
@@ -153,7 +185,6 @@ export default function PortfolioPreloader({ onComplete }: PortfolioPreloaderPro
       revealTween?.kill();
       gsap.killTweensOf(progress);
       if (minimumHoldTimeout !== undefined) window.clearTimeout(minimumHoldTimeout);
-      if (fallbackTimeout !== undefined) window.clearTimeout(fallbackTimeout);
 
       document.documentElement.classList.remove("rv-is-loading");
       document.documentElement.style.overflow = previousHtmlOverflow;

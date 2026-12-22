@@ -14,13 +14,12 @@ Exemplo: um ficheiro guardado em `public/images/portfolio/hero.webp` usa o camin
 | --- | --- |
 | `hero.webp` | Imagem de entrada / fundo do primeiro ecrã |
 | `portal.webp` | Imagem revelada pelo portal |
-| `about.webp` | Fotografia da secção “Percurso” |
-| `gallery-01.webp` | Primeiro trabalho da galeria |
-| `gallery-02.webp` | Segundo trabalho da galeria |
-| `gallery-03.webp` | Terceiro trabalho da galeria |
-| `gallery-04.webp` | Quarto trabalho da galeria |
-| `gallery-05.webp` | Quinto trabalho da galeria |
-| `gallery-06.webp` | Sexto trabalho da galeria |
+| `gallery-01.webp` | Primeira imagem da galeria |
+| `gallery-02.webp` | Segunda imagem da galeria |
+| `gallery-03.webp` | Terceira imagem da galeria |
+| `gallery-04.webp` | Quarta imagem da galeria |
+| `gallery-05.webp` | Quinta imagem da galeria |
+| `gallery-06.webp` | Sexta imagem da galeria |
 
 Podes usar outros nomes ou extensões; basta indicar o caminho correto no ficheiro global.
 

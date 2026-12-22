@@ -39,33 +39,6 @@ export default function PortfolioExperience() {
         return;
       }
 
-      const journey = root.current?.querySelector<HTMLElement>(".hero-journey");
-      const hero = root.current?.querySelector<HTMLElement>(".hero-stage");
-      const portal = root.current?.querySelector<HTMLElement>(".portal-photo-primary");
-      const baseWord = root.current?.querySelector<HTMLElement>(".portal-word-base");
-      const heroCopy = root.current?.querySelector<HTMLElement>(".hero-copy");
-
-      if (journey && hero && portal && baseWord && heroCopy) {
-        const portalTimeline = gsap.timeline({
-          scrollTrigger: {
-            trigger: journey,
-            start: "top top",
-            end: mobile ? "+=115%" : "+=145%",
-            pin: true,
-            scrub: mobile ? 0.65 : 0.85,
-            anticipatePin: 1,
-            invalidateOnRefresh: true,
-          },
-        });
-
-        portalTimeline
-          .to(heroCopy, { opacity: 0.1, y: mobile ? -10 : -24, duration: 0.25 }, 0)
-          .to(baseWord, { opacity: 0, duration: 0.12 }, 0)
-          .to(portal, { opacity: 1, scale: mobile ? 14 : 19, duration: 0.86, ease: "none" }, 0)
-                    .to(heroCopy, { opacity: 0, duration: 0.2, ease: "none" }, 0.68)
-          .to(hero, { opacity: 0, duration: 0.2, ease: "none" }, 0.82)
-          .to(".hero-shade", { opacity: 0, duration: 0.55, ease: "none" }, 0.35);
-      }
 
       const motionImage = root.current?.querySelector<HTMLElement>(".motion-image");
       if (motionImage) {
@@ -179,6 +152,36 @@ export default function PortfolioExperience() {
     };
   }, []);
 
+  useEffect(() => {
+    if (isPreloading || !root.current) return;
+
+    gsap.registerPlugin(ScrollTrigger);
+    const mobile = window.matchMedia("(max-width: 760px)").matches;
+    const context = gsap.context(() => {
+      const hero = root.current?.querySelector<HTMLElement>(".hero-stage");
+      const portal = root.current?.querySelector<HTMLElement>(".portal-photo-primary");
+      const baseWord = root.current?.querySelector<HTMLElement>(".portal-word-base");
+      const heroCopy = root.current?.querySelector<HTMLElement>(".hero-copy");
+      const heroScene = root.current?.querySelector<HTMLElement>(".hero-portal-scene");
+
+      if (!hero || !portal || !baseWord || !heroCopy || !heroScene) return;
+
+      gsap.set(heroScene, { clipPath: "inset(48% 42% 48% 42%)", opacity: 0 });
+      gsap.set(portal, { transformOrigin: "50% 50%", scale: 1, opacity: 1 });
+
+      const transition = gsap.timeline({ delay: 0.22, defaults: { ease: "power3.inOut" } });
+      transition
+        .to(heroCopy, { opacity: 0, y: mobile ? -18 : -30, duration: 0.55 }, 0)
+        .to(baseWord, { opacity: 0, duration: 0.25 }, 0)
+        .to(portal, { scale: mobile ? 15 : 21, opacity: 0, duration: 1.65, ease: "power2.in" }, 0.12)
+        .to(heroScene, { clipPath: "inset(0% 0% 0% 0%)", opacity: 1, duration: 1.55, ease: "power3.inOut" }, 0.48)
+        .to(".hero-shade", { opacity: 0, duration: 0.9 }, 0.72)
+        .to(".hero-index", { opacity: 0, duration: 0.35 }, 0.65);
+    }, root);
+
+    return () => context.revert();
+  }, [isPreloading]);
+
   const closeMenu = () => setMenuOpen(false);
 
   return (
@@ -205,6 +208,7 @@ export default function PortfolioExperience() {
             </header>
 
             <div className="hero-background" style={{ backgroundImage: "url(" + portfolioMedia.hero.src + ")" }} />
+            <div className="hero-portal-scene" style={{ backgroundImage: "url(" + portfolioMedia.portal.src + ")" }} aria-hidden="true" />
             <div className="hero-shade" />
             <div className="hero-content">
               <div className="hero-copy">

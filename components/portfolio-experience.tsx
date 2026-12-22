@@ -4,20 +4,9 @@
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { portfolioMedia } from "../config/portfolio-media";
 
-const images = {
-  hero: "https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=2400&q=88",
-  portal: "https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?auto=format&fit=crop&w=2400&q=90",
-  about: "https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=1500&q=88",
-  work: [
-    "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1100&q=85",
-    "https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=1100&q=85",
-    "https://images.unsplash.com/photo-1500534623283-312aade485b7?auto=format&fit=crop&w=1100&q=85",
-    "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=1100&q=85",
-    "https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?auto=format&fit=crop&w=1100&q=85",
-    "https://images.unsplash.com/photo-1497250681960-ef046c08a56e?auto=format&fit=crop&w=1100&q=85",
-  ],
-};
+
 
 const projects = [
   { title: "Luz depois da hora", kind: "Estudo visual", number: "01", position: { x: -300, y: -235 } },
@@ -429,7 +418,7 @@ export default function PortfolioExperience() {
             </button>
           </header>
 
-          <div className="hero-background" style={{ backgroundImage: `url(${images.hero})` }} />
+          <div className="hero-background" style={{ backgroundImage: `url(${portfolioMedia.hero.src})` }} />
           <div className="hero-shade" />
           <div className="hero-grain" />
           <div className="hero-content">
@@ -454,7 +443,7 @@ export default function PortfolioExperience() {
           </div>
           <div className="hero-index"><span>01</span> — <span>06</span></div>
 
-          <div className="scroll-portal" aria-hidden="true" style={{ backgroundImage: `url(${images.portal})` }}>
+          <div className="scroll-portal" aria-hidden="true" style={{ backgroundImage: `url(${portfolioMedia.portal.src})` }}>
             <div className="scroll-portal-shade" />
             <div className="portal-reveal-copy">
               <span>RICARDO VICENTE · PORTFÓLIO</span>
@@ -498,7 +487,7 @@ export default function PortfolioExperience() {
               style={{ left: `calc(50% + ${project.position.x}px)`, top: `calc(50% + ${project.position.y}px)` }}
             >
               <div className="project-image-wrap">
-                <img src={images.work[index]} alt={`Imagem temporária de demonstração — ${project.kind.toLowerCase()}`} loading="lazy" />
+                <img src={portfolioMedia.gallery[index].src} alt={portfolioMedia.gallery[index].alt} loading="lazy" />
                 <span className="project-hover">VER IMAGEM ↗</span>
               </div>
               <figcaption>
@@ -539,7 +528,7 @@ export default function PortfolioExperience() {
         <div className="about-grid">
           <div className="about-image-column">
             <div className="about-image-frame">
-              <img src={images.about} alt="Câmara fotográfica — imagem temporária de demonstração" loading="lazy" />
+              <img src={portfolioMedia.about.src} alt={portfolioMedia.about.alt} loading="lazy" />
             </div>
             <div className="about-image-caption"><span>FERRAMENTAS DE TRABALHO</span><span>PELÍCULA / DIGITAL</span></div>
           </div>

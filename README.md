@@ -35,7 +35,7 @@ Abrir http://localhost:3000.
 
 ## Conteúdo e validação antes de publicar
 
-As imagens carregadas do Unsplash são temporárias e servem apenas para testar composição e animação. Devem ser substituídas por fotografias e frames fornecidos ou expressamente autorizados pelo Ricardo.
+As imagens Unsplash são temporárias e servem apenas para testar a composição e as animações. Todas as imagens do site estão centralizadas em **`config/portfolio-media.ts`**. Quando receberes as fotografias finais, adiciona-as a `public/images/portfolio/` e altera apenas os caminhos `src` nesse ficheiro — não precisas de editar componentes ou CSS. Consulta `public/images/portfolio/README.md` para os nomes sugeridos e o formato dos caminhos.
 
 A descrição profissional foi adaptada a partir da página pública Sobre do Ricardo: 1.º assistente de câmara, foquista (focus puller), realizador de videoclipes, editor, entusiasta de película analógica, experiência em videoclipes, concertos ao vivo, curtas-metragens em Super 16 mm e uma série televisiva de seis episódios; base entre Porto e Lisboa. Confirmar a biografia, créditos, disponibilidade e contactos diretamente com o Ricardo antes do lançamento.
 

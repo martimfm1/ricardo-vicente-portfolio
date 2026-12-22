@@ -271,14 +271,12 @@ export default function PortfolioExperience() {
       text.setAttribute("font-weight", wordStyle.fontWeight);
       text.setAttribute("font-style", wordStyle.fontStyle);
       text.setAttribute("letter-spacing", wordStyle.letterSpacing);
-      text.setAttribute("x", "0");
-      text.setAttribute("y", "0");
+      text.setAttribute("x", String(rect.left));
+      text.setAttribute("y", String(rect.top));
+      text.setAttribute("text-anchor", "start");
+      text.setAttribute("dominant-baseline", "hanging");
       text.setAttribute("textLength", String(rect.width));
       text.setAttribute("lengthAdjust", "spacingAndGlyphs");
-
-      const rawBounds = text.getBBox();
-      text.setAttribute("x", String(rect.left - rawBounds.x));
-      text.setAttribute("y", String(rect.top - rawBounds.y));
 
       const bounds = glyph.getBBox();
       const centerX = bounds.x + bounds.width * 0.5;
@@ -397,11 +395,16 @@ export default function PortfolioExperience() {
 
       const refresh = () => ScrollTrigger.refresh();
       document.fonts?.ready.then(refresh).catch(() => undefined);
+      window.visualViewport?.addEventListener("resize", refresh);
+      (rootElement as HTMLElement & { __portalRefresh?: () => void }).__portalRefresh = refresh;
     }, rootElement);
 
     return () => {
       portalPhoto.onload = null;
       portalPhoto.onerror = null;
+      const refresh = (rootElement as HTMLElement & { __portalRefresh?: () => void }).__portalRefresh;
+      if (refresh) window.visualViewport?.removeEventListener("resize", refresh);
+      delete (rootElement as HTMLElement & { __portalRefresh?: () => void }).__portalRefresh;
       context.revert();
     };
   }, [isPreloading]);

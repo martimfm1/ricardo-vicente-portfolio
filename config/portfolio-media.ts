@@ -18,7 +18,7 @@ export type PortfolioGalleryItem = {
 
 export const portfolioMedia = {
   hero: {
-    src: "/background.png",
+    src: "/background.webp",
     alt: "Imagem de entrada do portfólio",
   },
   portal: {

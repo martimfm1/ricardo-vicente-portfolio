@@ -44,7 +44,15 @@ const waitForWindowLoad = () =>
     : new Promise<void>((resolve) => {
         window.addEventListener("load", () => resolve(), { once: true });
       });
-const preloaderImages = [portfolioMedia.hero.src, portfolioMedia.portal.src];
+// Keep the preloader wall and loading gate in sync with every image used
+// across the live portfolio: hero, portal transition and all gallery work.
+const preloaderImages = [
+  ...new Set([
+    portfolioMedia.hero.src,
+    portfolioMedia.portal.src,
+    ...portfolioMedia.gallery.map((item) => item.src),
+  ]),
+];
 const createPhotoTiles = (columns: number, rows: number) =>
   Array.from({ length: columns * rows }, (_, index) => ({
     id: index,
@@ -115,11 +123,9 @@ export default function PortfolioPreloader({ onComplete }: PortfolioPreloaderPro
       onUpdate: paintProgress,
     });
 
-    const imageSources = [
-      portfolioMedia.hero.src,
-      portfolioMedia.portal.src,
-    ];
-    const uniqueImageSources = [...new Set(imageSources)];
+    // Wait for every unique portfolio image to load/decode before revealing
+    // the page, not just the two images used by the old preloader wall.
+    const uniqueImageSources = preloaderImages;
     const fontsReady = document.fonts?.ready.then(() => undefined).catch(() => undefined) ?? Promise.resolve();
     const resourcesReady = Promise.allSettled([
       waitForWindowLoad(),

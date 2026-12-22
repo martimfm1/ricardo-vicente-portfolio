@@ -317,7 +317,6 @@ export default function PortfolioExperience() {
       });
 
       transition
-        .to(heroWord, { opacity: 0, ease: "none", duration: 0.025 }, 0)
         .to(glyph, {
           scale: () => coverScale,
           ease: "none",

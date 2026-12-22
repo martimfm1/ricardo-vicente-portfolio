@@ -77,7 +77,7 @@ export const portfolioMedia = {
     instagram: "https://www.instagram.com/ricardoviiicente/",
   },
   infiniteGallery: {
-    density: 3,
+    density: 2,
     imageSize: 22,
     cellSize: 112,
     viewRange: 2,
@@ -88,9 +88,9 @@ export const portfolioMedia = {
     dragSpeed: 0.17,
     friction: 0.925,
     driftAmount: 2,
-    desktopDpr: 1.5,
-    mobileDpr: 1.15,
-    mobileDensity: 2,
+    desktopDpr: 1.25,
+    mobileDpr: 1,
+    mobileDensity: 1,
     mobileViewRange: 1,
   },
 } as const;

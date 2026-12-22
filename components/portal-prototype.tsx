@@ -113,12 +113,12 @@ export default function PortalPrototype() {
   return (
     <main className="rv-portal" ref={rootRef}>
       <h1 className="rv-portal__sr-only">
-        ${portfolioContent.identity.name}, ${portfolioContent.identity.role}
+        {portfolioContent.identity.name}, {portfolioContent.identity.role}
       </h1>
 
       <section
         className="rv-portal__journey"
-        aria-label="VICENTE portal and first frame"
+        aria-label="Portal VICENTE e imagem de abertura"
         id="top"
       >
         <div className="rv-portal__stage" ref={stageRef}>
@@ -126,7 +126,7 @@ export default function PortalPrototype() {
             className="rv-portal__first-frame"
             ref={firstFrameRef}
             role="img"
-            aria-label="Placeholder for the opening production frame. The approved still, crop and cinematography credit have not yet been supplied."
+            aria-label="Espaço reservado para a imagem de abertura. A fotografia, o enquadramento e o crédito ainda aguardam confirmação."
           >
             <span className="rv-portal__frame-label rv-portal__frame-label--top">
               01 / IMAGEM DE ABERTURA
@@ -213,7 +213,7 @@ export default function PortalPrototype() {
 
           <div className="rv-portal__reduced-hero">
             <div className="rv-portal__reduced-lockup">
-              <span>Ricardo</span>
+              <span>{portfolioContent.identity.name}</span>
               <svg
                 className="rv-portal__reduced-wordmark rv-portal__reduced-wordmark--wide"
                 viewBox="0 0 4516 734"
@@ -232,7 +232,7 @@ export default function PortalPrototype() {
                   fill="currentColor"
                 />
               </svg>
-              <span>First Assistant Camera / Focus Puller</span>
+              <span>{portfolioContent.identity.role}</span>
             </div>
           </div>
         </div>

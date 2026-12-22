@@ -95,6 +95,60 @@ function PortfolioGallery({ items }: GalleryProps) {
   );
 }
 
+function PortalWord() {
+  const [active, setActive] = useState(false);
+
+  return (
+    <button
+      className={"hero-word hero-portal-word" + (active ? " is-engaged" : "")}
+      type="button"
+      data-portal-text="VICENTE"
+      aria-label="VICENTE — explorar o portal fotográfico"
+      aria-pressed={active}
+      onPointerEnter={(event) => {
+        if (event.pointerType !== "touch") setActive(true);
+      }}
+      onPointerLeave={(event) => {
+        if (event.pointerType !== "touch") setActive(false);
+      }}
+      onFocus={(event) => {
+        if (event.currentTarget.matches(":focus-visible")) setActive(true);
+      }}
+      onBlur={() => setActive(false)}
+      onClick={() => {
+        if (window.matchMedia("(hover: none)").matches) {
+          setActive((current) => !current);
+        }
+      }}
+    >
+      VICENTE
+      <span
+        className="portal-photo-layer portal-photo-primary"
+        aria-hidden="true"
+        style={{ backgroundImage: "url(" + portfolioMedia.gallery[0].src + ")" }}
+      >
+        VICENTE
+      </span>
+      <span
+        className="portal-photo-layer portal-photo-refraction"
+        aria-hidden="true"
+        style={{ backgroundImage: "url(" + portfolioMedia.gallery[2].src + ")" }}
+      >
+        VICENTE
+      </span>
+      <span
+        className="portal-photo-layer portal-photo-depth"
+        aria-hidden="true"
+        style={{ backgroundImage: "url(" + portfolioMedia.portal.src + ")" }}
+      >
+        VICENTE
+      </span>
+      <span className="portal-energy-layer" aria-hidden="true">VICENTE</span>
+      <span className="portal-light-layer" aria-hidden="true">VICENTE</span>
+    </button>
+  );
+}
+
 export default function PortfolioExperience() {
   const root = useRef<HTMLElement | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -402,7 +456,7 @@ export default function PortfolioExperience() {
             <h1 className="hero-title" id="hero-title">
               <span className="hero-line"><span className="hero-word">RICARDO</span></span>
               <span className="hero-line hero-line-second">
-                <span className="hero-word">VICENTE<span className="hero-period">.</span></span>
+                <PortalWord /><span className="hero-period">.</span>
               </span>
             </h1>
             <div className="hero-foot js-reveal">

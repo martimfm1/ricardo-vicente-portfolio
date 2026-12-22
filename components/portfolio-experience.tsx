@@ -1,35 +1,341 @@
 "use client";
 
-/* eslint-disable @next/next/no-img-element */
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { portfolioMedia, type PortfolioGalleryItem } from "../config/portfolio-media";
 
-const images = {
-  hero: "https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=2400&q=88",
-  portal: "https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?auto=format&fit=crop&w=2400&q=90",
-  about: "https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=1500&q=88",
-  work: [
-    "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1100&q=85",
-    "https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=1100&q=85",
-    "https://images.unsplash.com/photo-1500534623283-312aade485b7?auto=format&fit=crop&w=1100&q=85",
-    "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=1100&q=85",
-    "https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?auto=format&fit=crop&w=1100&q=85",
-    "https://images.unsplash.com/photo-1497250681960-ef046c08a56e?auto=format&fit=crop&w=1100&q=85",
-  ],
+const morphWords = ["TRABALHOS", "PERCURSO", "CONTACTO"];
+const morphTargets = ["#work", "#about", "#contact"];
+
+function ScrollMorphStrip() {
+  const [wordIndex, setWordIndex] = useState(0);
+  const wordRef = useRef<HTMLSpanElement | null>(null);
+  const word = morphWords[wordIndex];
+
+  useEffect(() => {
+    gsap.registerPlugin(ScrollTrigger);
+    const triggers = morphTargets.map((selector, index) =>
+      ScrollTrigger.create({
+        trigger: selector,
+        start: "top 58%",
+        onEnter: () => setWordIndex(index),
+        onEnterBack: () => setWordIndex(index),
+      }),
+    );
+
+    return () => triggers.forEach((trigger) => trigger.kill());
+  }, []);
+
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const letters = wordRef.current?.querySelectorAll<HTMLElement>(".morph-letter");
+    if (!letters?.length) return;
+
+    const tween = gsap.fromTo(
+      letters,
+      { yPercent: 115, opacity: 0, filter: "blur(9px)", rotateX: -45 },
+      {
+        yPercent: 0,
+        opacity: 1,
+        filter: "blur(0px)",
+        rotateX: 0,
+        duration: 0.72,
+        stagger: 0.027,
+        ease: "power3.out",
+      },
+    );
+
+    return () => {
+      tween.kill();
+    };
+  }, [wordIndex]);
+
+  return (
+    <div className="section-morph-bar" aria-label={"Secção actual: " + word}>
+      <span className="morph-brand">RICARDO VICENTE<span>.</span></span>
+      <span className="morph-current">
+        <span className="morph-current-label">A EXPLORAR</span>
+        <span className="morph-word" ref={wordRef} aria-live="polite" aria-label={word}>
+          {Array.from(word).map((letter, index) => (
+            <span className="morph-letter" key={word + "-" + index}>
+              {letter}
+            </span>
+          ))}
+        </span>
+      </span>
+    </div>
+  );
+}
+
+type SpinViewerProps = {
+  items: readonly PortfolioGalleryItem[];
 };
 
-const projects = [
-  { title: "Luz depois da hora", kind: "Estudo visual", number: "01", position: { x: -300, y: -235 } },
-  { title: "Silêncio em movimento", kind: "Fotografia", number: "02", position: { x: -45, y: -310 } },
-  { title: "Entre planos", kind: "Imagem em movimento", number: "03", position: { x: 260, y: -205 } },
-  { title: "Outro ponto de vista", kind: "Estudo de retrato", number: "04", position: { x: 320, y: 105 } },
-  { title: "A última luz", kind: "Estudo de luz", number: "05", position: { x: 55, y: 300 } },
-  { title: "Fragmentos do presente", kind: "Fotografia", number: "06", position: { x: -285, y: 185 } },
-];
+type DragState = {
+  pointerId: number;
+  startX: number;
+  startRotation: number;
+  lastX: number;
+  lastTime: number;
+  velocity: number;
+  moved: boolean;
+};
 
-const instagramUrl = "https://www.instagram.com/ricardoviiicente/";
-const contactEmail = "ricardoviiicente@gmail.com";
+function wrapIndex(value: number, length: number) {
+  return ((value % length) + length) % length;
+}
+
+function SpinViewer({ items }: SpinViewerProps) {
+  const ringRef = useRef<HTMLDivElement | null>(null);
+  const motion = useRef({ rotation: 0 });
+  const drag = useRef<DragState | null>(null);
+  const suppressClick = useRef(false);
+  const autoplayTween = useRef<gsap.core.Tween | null>(null);
+  const snapTween = useRef<gsap.core.Tween | null>(null);
+  const resumeCall = useRef<gsap.core.Tween | null>(null);
+  const [activeIndex, setActiveIndex] = useState(0);
+
+  const step = 360 / Math.max(items.length, 1);
+
+  const applyRotation = useCallback(
+    (rotation: number) => {
+      motion.current.rotation = rotation;
+      if (ringRef.current) {
+        ringRef.current.style.transform = "rotateY(" + rotation + "deg)";
+      }
+
+      const nextIndex = wrapIndex(Math.round(-rotation / step), items.length);
+      setActiveIndex((current) => (current === nextIndex ? current : nextIndex));
+    },
+    [items.length, step],
+  );
+
+  const goTo = useCallback(
+    (index: number) => {
+      if (!items.length) return;
+      autoplayTween.current?.pause();
+      snapTween.current?.kill();
+      resumeCall.current?.kill();
+
+      const safeIndex = wrapIndex(index, items.length);
+      const baseAngle = -safeIndex * step;
+      const currentAngle = motion.current.rotation;
+      const targetAngle = baseAngle + 360 * Math.round((currentAngle - baseAngle) / 360);
+
+      snapTween.current = gsap.to(motion.current, {
+        rotation: targetAngle,
+        duration: 0.82,
+        ease: "power3.out",
+        onUpdate: () => applyRotation(motion.current.rotation),
+        onComplete: () => {
+          applyRotation(targetAngle);
+          if (autoplayTween.current) {
+            resumeCall.current = gsap.delayedCall(portfolioMedia.spinViewer.resumeDelayMs / 1000, () => {
+              autoplayTween.current?.resume();
+            });
+          }
+        },
+      });
+    },
+    [applyRotation, items.length, step],
+  );
+
+  useEffect(() => {
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const smallScreen = window.matchMedia("(max-width: 760px)").matches;
+
+    if (!reduceMotion && !smallScreen && portfolioMedia.spinViewer.autoplay && items.length > 1) {
+      autoplayTween.current = gsap.to(motion.current, {
+        rotation: -360,
+        duration: portfolioMedia.spinViewer.autoplaySeconds,
+        repeat: -1,
+        ease: "none",
+        onUpdate: () => applyRotation(motion.current.rotation),
+      });
+    }
+
+    return () => {
+      autoplayTween.current?.kill();
+      snapTween.current?.kill();
+      resumeCall.current?.kill();
+    };
+  }, [applyRotation, items.length]);
+
+  const handlePointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+
+    autoplayTween.current?.pause();
+    snapTween.current?.kill();
+    resumeCall.current?.kill();
+
+    drag.current = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startRotation: motion.current.rotation,
+      lastX: event.clientX,
+      lastTime: performance.now(),
+      velocity: 0,
+      moved: false,
+    };
+
+    event.currentTarget.setPointerCapture(event.pointerId);
+  };
+
+  const handlePointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const activeDrag = drag.current;
+    if (!activeDrag || activeDrag.pointerId !== event.pointerId) return;
+
+    const distance = event.clientX - activeDrag.startX;
+    if (Math.abs(distance) > 4) activeDrag.moved = true;
+
+    const now = performance.now();
+    const elapsed = Math.max(1, now - activeDrag.lastTime);
+    activeDrag.velocity = (event.clientX - activeDrag.lastX) / elapsed;
+    activeDrag.lastX = event.clientX;
+    activeDrag.lastTime = now;
+
+    applyRotation(activeDrag.startRotation + distance * portfolioMedia.spinViewer.sensitivity);
+  };
+
+  const handlePointerUp = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const activeDrag = drag.current;
+    if (!activeDrag || activeDrag.pointerId !== event.pointerId) return;
+
+    suppressClick.current = activeDrag.moved;
+    const momentum = activeDrag.velocity * portfolioMedia.spinViewer.sensitivity * 190;
+    const projectedRotation = motion.current.rotation + momentum;
+    const nextIndex = wrapIndex(Math.round(-projectedRotation / step), items.length);
+
+    drag.current = null;
+    goTo(nextIndex);
+  };
+
+  const handleCardMove = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (event.pointerType !== "mouse") return;
+    const bounds = event.currentTarget.getBoundingClientRect();
+    const x = (event.clientX - bounds.left) / bounds.width - 0.5;
+    const y = (event.clientY - bounds.top) / bounds.height - 0.5;
+
+    event.currentTarget.style.setProperty("--tilt-x", (x * 11) + "deg");
+    event.currentTarget.style.setProperty("--tilt-y", (y * -9) + "deg");
+    event.currentTarget.style.setProperty("--image-shift-x", (x * -12) + "px");
+    event.currentTarget.style.setProperty("--image-shift-y", (y * -12) + "px");
+  };
+
+  const resetCardTilt = (event: ReactPointerEvent<HTMLDivElement>) => {
+    event.currentTarget.style.setProperty("--tilt-x", "0deg");
+    event.currentTarget.style.setProperty("--tilt-y", "0deg");
+    event.currentTarget.style.setProperty("--image-shift-x", "0px");
+    event.currentTarget.style.setProperty("--image-shift-y", "0px");
+  };
+
+  const activeItem = items[activeIndex];
+
+  return (
+    <div className="showcase-layout">
+      <div className="spin-column">
+        <div
+          className="spin-stage"
+          role="region"
+          aria-label="Galeria interactiva. Arrasta na horizontal para rodar os trabalhos."
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+          onPointerUp={handlePointerUp}
+          onPointerCancel={handlePointerUp}
+        >
+          <svg className="spin-orbit-guide" viewBox="0 0 760 640" fill="none" aria-hidden="true">
+            <ellipse cx="380" cy="320" rx="300" ry="118" />
+            <ellipse cx="380" cy="320" rx="230" ry="90" />
+          </svg>
+
+          <div className="spin-ring" ref={ringRef}>
+            {items.map((item, index) => (
+              <figure
+                className={"spin-card" + (index === activeIndex ? " is-active" : "")}
+                key={item.src + "-" + index}
+                style={{
+                  transform:
+                    "translate(-50%, -50%) rotateY(" +
+                    index * step +
+                    "deg) translateZ(var(--ring-depth, 0px))",
+                }}
+              >
+                <button
+                  className="spin-card-button"
+                  type="button"
+                  aria-label={"Mostrar " + item.title}
+                  aria-pressed={index === activeIndex}
+                  onClick={() => {
+                    if (suppressClick.current) {
+                      suppressClick.current = false;
+                      return;
+                    }
+                    goTo(index);
+                  }}
+                >
+                  <span
+                    className="spin-card-inner"
+                    onPointerMove={handleCardMove}
+                    onPointerLeave={resetCardTilt}
+                  >
+                    <img src={item.src} alt={item.alt} draggable={false} loading="lazy" />
+                    <span className="spin-card-index">{String(index + 1).padStart(2, "0")}</span>
+                  </span>
+                </button>
+              </figure>
+            ))}
+          </div>
+          <div className="spin-stage-vignette" aria-hidden="true" />
+        </div>
+
+        <div className="spin-caption">
+          <span>{portfolioMedia.spinViewer.hint}</span>
+          <span>{String(activeIndex + 1).padStart(2, "0")} / {String(items.length).padStart(2, "0")}</span>
+        </div>
+
+        <div className="spin-active-caption" aria-live="polite">
+          <span>{activeItem.category}</span>
+          <h3>{activeItem.title}</h3>
+        </div>
+      </div>
+
+      <aside className="arc-column" aria-label="Índice de trabalhos">
+        <div className="arc-list">
+          {items.map((item, index) => {
+            let distance = index - activeIndex;
+            if (distance > items.length / 2) distance -= items.length;
+            if (distance < -items.length / 2) distance += items.length;
+
+            const x = Math.sin(distance * 0.42) * 74;
+            const y = distance * 72;
+            const scale = 1 - Math.min(0.2, Math.abs(distance) * 0.055);
+            const opacity = Math.max(0.2, 1 - Math.abs(distance) * 0.22);
+
+            return (
+              <button
+                className={"arc-list-item" + (index === activeIndex ? " is-active" : "")}
+                key={item.src + "-arc-" + index}
+                type="button"
+                aria-pressed={index === activeIndex}
+                style={{
+                  transform: "translate(" + x + "px, " + y + "px) scale(" + scale + ")",
+                  opacity,
+                }}
+                onClick={() => goTo(index)}
+              >
+                <span>{String(index + 1).padStart(2, "0")}</span>
+                <strong>{item.title}</strong>
+                <small>{item.category}</small>
+              </button>
+            );
+          })}
+        </div>
+        <span className="arc-hint">SELECCIONA UM TRABALHO</span>
+      </aside>
+    </div>
+  );
+}
 
 export default function PortfolioExperience() {
   const root = useRef<HTMLElement | null>(null);
@@ -40,8 +346,6 @@ export default function PortfolioExperience() {
 
     gsap.registerPlugin(ScrollTrigger);
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-    const galleryMedia = gsap.matchMedia();
 
     const context = gsap.context(() => {
       const heroStage = root.current?.querySelector<HTMLElement>(".hero-stage");
@@ -65,8 +369,7 @@ export default function PortfolioExperience() {
           { yPercent: 0, rotate: 0, opacity: 1, filter: "blur(0px)", duration: 1.15, stagger: 0.13 },
           "-=0.4",
         )
-        .fromTo(".hero-foot", { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8 }, "-=0.5")
-        .fromTo(".hero-index", { opacity: 0 }, { opacity: 1, duration: 0.6 }, "-=0.45");
+        .fromTo(".hero-foot", { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8 }, "-=0.5");
 
       if (heroStage && heroJourney && portalWord && portalReveal && heroTitle) {
         type PortalGeometry = {
@@ -86,7 +389,6 @@ export default function PortfolioExperience() {
           const eIndex = textNode.textContent?.indexOf("E") ?? -1;
           if (eIndex < 0) return null;
 
-          // Measure the real glyph with a Range. This keeps the E typographically identical to its neighbours.
           const glyphRange = document.createRange();
           glyphRange.setStart(textNode, eIndex);
           glyphRange.setEnd(textNode, eIndex + 1);
@@ -96,7 +398,6 @@ export default function PortfolioExperience() {
 
           if (!stageRect.width || !stageRect.height || !glyphRect.width || !glyphRect.height) return null;
 
-          // Start at the vertical stem, just inside the left edge of the E.
           const stemX = glyphRect.left - stageRect.left + glyphRect.width * 0.12;
           const stemY = glyphRect.top - stageRect.top + glyphRect.height / 2;
           const x = Math.min(99.5, Math.max(0.5, (stemX / stageRect.width) * 100));
@@ -106,10 +407,14 @@ export default function PortfolioExperience() {
           const right = Math.min(100, x + halfStem);
 
           return {
-            collapsed: `polygon(${x}% ${y}%, ${x}% ${y}%, ${x}% ${y}%, ${x}% ${y}%)`,
-            vertical: `polygon(${left}% 0%, ${right}% 0%, ${right}% 100%, ${left}% 100%)`,
+            collapsed: "polygon(" + x + "% " + y + "%, " + x + "% " + y + "%, " + x + "% " + y + "%, " + x + "% " + y + "%)",
+            vertical: "polygon(" + left + "% 0%, " + right + "% 0%, " + right + "% 100%, " + left + "% 100%)",
             open: "polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)",
-            titleOrigin: `${glyphRect.left - titleRect.left + glyphRect.width * 0.12}px ${glyphRect.top - titleRect.top + glyphRect.height / 2}px`,
+            titleOrigin:
+              (glyphRect.left - titleRect.left + glyphRect.width * 0.12) +
+              "px " +
+              (glyphRect.top - titleRect.top + glyphRect.height / 2) +
+              "px",
           };
         };
 
@@ -134,7 +439,7 @@ export default function PortfolioExperience() {
             scrollTrigger: {
               trigger: heroJourney,
               start: "top top",
-              end: () => `+=${Math.round(window.innerHeight * 1.72)}`,
+              end: () => "+=" + Math.round(window.innerHeight * 1.72),
               scrub: 0.85,
               pin: heroStage,
               anticipatePin: 1,
@@ -151,21 +456,19 @@ export default function PortfolioExperience() {
 
           portalTimeline
             .to(".hero-background", { scale: 1.22, yPercent: 8, duration: 1, ease: "none" }, 0)
-            .to(".site-nav, .hero-overline, .hero-foot, .hero-index", {
+            .to(".site-nav, .hero-overline, .hero-foot", {
               y: -18,
               autoAlpha: 0,
               duration: 0.2,
               ease: "power2.in",
             }, 0)
             .to(heroTitle, { scale: 4.6, autoAlpha: 0, duration: 0.36, ease: "none" }, 0.02)
-            // Phase 1: the E's vertical stem opens into a narrow full-height slit.
             .fromTo(
               portalReveal,
               { clipPath: () => getGeometry()?.collapsed ?? "polygon(50% 50%, 50% 50%, 50% 50%, 50% 50%)" },
               { clipPath: () => getGeometry()?.vertical ?? "polygon(49.8% 0%, 50.2% 0%, 50.2% 100%, 49.8% 100%)", duration: 0.3, ease: "power2.inOut" },
               0.16,
             )
-            // Phase 2: the vertical slit expands horizontally across the entire screen.
             .to(
               portalReveal,
               { clipPath: () => getGeometry()?.open ?? "polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)", duration: 0.42, ease: "power3.inOut" },
@@ -193,151 +496,40 @@ export default function PortfolioExperience() {
         }).catch(() => undefined);
       }
 
-      gsap.from(".intro-strip > *", {
-        y: 24,
-        opacity: 0,
-        duration: 0.8,
-        stagger: 0.1,
-        ease: "power3.out",
-        scrollTrigger: { trigger: ".intro-strip", start: "top 82%" },
-      });
+      const spinStage = root.current?.querySelector<HTMLElement>(".spin-stage");
+      const spinGuide = root.current?.querySelector<SVGElement>(".spin-orbit-guide");
+      const spinGuidePath = root.current?.querySelector<SVGPathElement>(".spin-orbit-guide ellipse:first-child");
 
-      gsap.from(".section-heading, .work-description", {
-        y: 65,
-        opacity: 0,
-        filter: "blur(8px)",
-        duration: 1,
-        stagger: 0.12,
-        ease: "power3.out",
-        scrollTrigger: { trigger: "#work", start: "top 72%" },
-      });
-
-      // Desktop gallery: photographs begin stacked, then unfold in a scroll-driven spiral.
-      galleryMedia.add("(min-width: 761px)", () => {
-        const spiralStage = root.current?.querySelector<HTMLElement>(".spiral-stage");
-        const guide = root.current?.querySelector<SVGSVGElement>(".spiral-guide");
-        const guidePath = root.current?.querySelector<SVGPathElement>(".spiral-guide path");
-        const center = root.current?.querySelector<HTMLElement>(".spiral-center");
-        const cards = gsap.utils.toArray<HTMLElement>(".project-card", root.current);
-
-        if (!spiralStage || !guide || !guidePath || !center || cards.length !== projects.length) return;
-
-        gsap.set(spiralStage, { transformPerspective: 1600, transformStyle: "preserve-3d" });
-        gsap.set(cards, {
-          x: (index) => -projects[index].position.x,
-          y: (index) => -projects[index].position.y,
-          z: (index) => 150 + index * 16,
-          rotationX: (index) => index % 2 === 0 ? -15 : 15,
-          rotationY: (index) => index % 2 === 0 ? 19 : -19,
-          rotation: (index) => (index - 2.5) * 7,
-          scale: 0.58,
-          autoAlpha: 0,
-          transformOrigin: "50% 50%",
-        });
-        gsap.set(center, { autoAlpha: 0, scale: 0.72, rotation: -18 });
-        gsap.set(guide, { rotation: -150, scale: 0.76, transformOrigin: "50% 50%" });
-
-        const spiralTimeline = gsap.timeline({
+      if (spinStage && spinGuide && spinGuidePath) {
+        const spread = gsap.timeline({
           scrollTrigger: {
-            trigger: spiralStage,
+            trigger: spinStage,
             start: "top 78%",
-            end: "bottom 14%",
-            scrub: 1.1,
+            end: "top 18%",
+            scrub: 1,
             invalidateOnRefresh: true,
           },
         });
 
-        cards.forEach((card, index) => {
-          const point = projects[index].position;
-          const angle = -Math.PI * 0.39;
-          const radius = 0.56;
-          const orbitX = (point.x * Math.cos(angle) - point.y * Math.sin(angle)) * radius;
-          const orbitY = (point.x * Math.sin(angle) + point.y * Math.cos(angle)) * radius;
-          const offset = index * 0.018;
-
-          // Phase 1: fan out from the centre into an exploded orbit.
-          spiralTimeline.to(card, {
-            x: orbitX - point.x,
-            y: orbitY - point.y,
-            z: (index - 2.5) * 34,
-            rotationX: index % 2 === 0 ? 5 : -5,
-            rotationY: index % 2 === 0 ? -7 : 7,
-            rotation: (index - 2.5) * 2.5,
-            scale: 0.82,
-            autoAlpha: 1,
-            duration: 0.42,
-            ease: "none",
-          }, offset);
-
-          // Phase 2: settle each photograph into its place along the spiral.
-          spiralTimeline.to(card, {
-            x: 0,
-            y: 0,
-            z: 0,
-            rotationX: 0,
-            rotationY: 0,
-            rotation: index % 2 === 0 ? -1.2 : 1.2,
-            scale: 1,
-            duration: 0.48,
-            ease: "none",
-          }, offset + 0.42);
-        });
-
-        // The guide makes one full turn while the photographs expand and settle.
-        spiralTimeline.to(guide, {
-          rotation: 210,
-          scale: 1.12,
-          duration: 1,
-          ease: "none",
-        }, 0);
-        spiralTimeline.fromTo(
-          guidePath,
-          { strokeDasharray: "1 15", strokeDashoffset: 180 },
-          { strokeDasharray: "4 9", strokeDashoffset: -780, duration: 1, ease: "none" },
-          0,
-        );
-        spiralTimeline.to(center, {
-          autoAlpha: 1,
-          scale: 1,
-          rotation: 0,
-          duration: 0.44,
-          ease: "none",
-        }, 0.46);
-        spiralTimeline.to(spiralStage, {
-          rotation: 2.5,
-          yPercent: -2,
-          duration: 1,
-          ease: "none",
-        }, 0);
-
-        return () => {
-          gsap.set(cards, { clearProps: "transform,opacity,visibility" });
-          gsap.set([spiralStage, guide, center], { clearProps: "transform,opacity,visibility" });
-          gsap.set(guidePath, { clearProps: "strokeDasharray,strokeDashoffset" });
-        };
-      });
-
-      gsap.from(".metamorph-title > span, .metamorph-copy > *", {
-        y: 45,
-        opacity: 0,
-        duration: 0.95,
-        stagger: 0.08,
-        ease: "power3.out",
-        scrollTrigger: { trigger: ".metamorph-section", start: "top 70%" },
-      });
-
-      gsap.to(".metamorph-shape", {
-        borderRadius: "18% 82% 66% 34% / 32% 28% 72% 68%",
-        rotate: 38,
-        scale: 1.16,
-        xPercent: 11,
-        ease: "none",
-        scrollTrigger: { trigger: ".metamorph-section", start: "top bottom", end: "bottom top", scrub: true },
-      });
+        spread
+          .fromTo(
+            spinStage,
+            { "--ring-depth": "0px", scale: 0.76, autoAlpha: 0.45 },
+            { "--ring-depth": portfolioMedia.spinViewer.depth, scale: 1, autoAlpha: 1, ease: "none", duration: 1 },
+            0,
+          )
+          .fromTo(
+            spinGuidePath,
+            { strokeDasharray: "1 18", strokeDashoffset: 560 },
+            { strokeDasharray: "4 9", strokeDashoffset: -560, ease: "none", duration: 1 },
+            0,
+          )
+          .to(spinGuide, { rotation: 180, ease: "none", duration: 1 }, 0);
+      }
 
       gsap.fromTo(
         ".about-image-frame",
-        { clipPath: "inset(14% 12% 14% 12%)", scale: 0.94 },
+        { clipPath: "inset(16% 12% 16% 12%)", scale: 0.95 },
         {
           clipPath: "inset(0% 0% 0% 0%)",
           scale: 1,
@@ -348,40 +540,23 @@ export default function PortfolioExperience() {
       );
 
       gsap.from(".about-copy > *", {
-        y: 38,
+        y: 34,
         opacity: 0,
         filter: "blur(6px)",
-        duration: 0.85,
-        stagger: 0.1,
-        ease: "power3.out",
-        scrollTrigger: { trigger: ".about-copy", start: "top 75%" },
-      });
-
-      gsap.from(".credits-list > div", {
-        x: 55,
-        opacity: 0,
         duration: 0.8,
         stagger: 0.09,
         ease: "power3.out",
-        scrollTrigger: { trigger: ".credits-list", start: "top 78%" },
+        scrollTrigger: { trigger: ".about-copy", start: "top 76%" },
       });
 
-      gsap.from(".contact-title span", {
-        yPercent: 115,
+      gsap.from(".contact-main > *", {
+        y: 42,
         opacity: 0,
-        stagger: 0.09,
-        duration: 1.05,
-        ease: "power4.out",
+        filter: "blur(8px)",
+        duration: 0.9,
+        stagger: 0.11,
+        ease: "power3.out",
         scrollTrigger: { trigger: ".contact-section", start: "top 72%" },
-      });
-
-      gsap.from(".contact-email, .contact-bottom", {
-        y: 25,
-        opacity: 0,
-        duration: 0.8,
-        stagger: 0.12,
-        ease: "power3.out",
-        scrollTrigger: { trigger: ".contact-section", start: "top 62%" },
       });
     }, root);
 
@@ -391,7 +566,6 @@ export default function PortfolioExperience() {
 
     return () => {
       window.removeEventListener("resize", refresh);
-      galleryMedia.revert();
       context.revert();
     };
   }, []);
@@ -406,16 +580,10 @@ export default function PortfolioExperience() {
             <a className="brand-mark" href="#top" aria-label="Ricardo Vicente — início" onClick={closeMenu}>
               RV<span>.</span>
             </a>
-            <div className="nav-center">
-              <span>IMAGEM EM MOVIMENTO</span>
-              <i />
-              <span>PORTO / LISBOA</span>
-            </div>
             <nav className={menuOpen ? "nav-links is-open" : "nav-links"} aria-label="Navegação principal">
               <a href="#work" onClick={closeMenu}>TRABALHOS</a>
               <a href="#about" onClick={closeMenu}>PERCURSO</a>
               <a href="#contact" onClick={closeMenu}>CONTACTO</a>
-              <a className="nav-instagram" href={instagramUrl} target="_blank" rel="noreferrer" onClick={closeMenu}>INSTAGRAM ↗</a>
             </nav>
             <button
               className="menu-toggle"
@@ -429,13 +597,13 @@ export default function PortfolioExperience() {
             </button>
           </header>
 
-          <div className="hero-background" style={{ backgroundImage: `url(${images.hero})` }} />
+          <div className="hero-background" style={{ backgroundImage: "url(" + portfolioMedia.hero.src + ")" }} />
           <div className="hero-shade" />
           <div className="hero-grain" />
           <div className="hero-content">
             <div className="hero-overline js-reveal">
-              <span>1.º ASSISTENTE DE CÂMARA · FOTOGRAFIA</span>
-              <span>PORTUGAL · DESDE O PRIMEIRO PLANO</span>
+              <span>1.º ASSISTENTE DE CÂMARA</span>
+              <span>FOQUISTA · FOTOGRAFIA</span>
             </div>
             <h1 className="hero-title" id="hero-title">
               <span className="hero-line"><span className="hero-word">RICARDO</span></span>
@@ -444,22 +612,18 @@ export default function PortfolioExperience() {
               </span>
             </h1>
             <div className="hero-foot js-reveal">
-              <p>ASSISTÊNCIA DE CÂMARA<br />FOQUISTA<br />REALIZAÇÃO · EDIÇÃO · FOTOGRAFIA</p>
+              <p>PORTO / LISBOA</p>
               <a href="#work" className="scroll-link">
-                <span>DESLIZA PARA ENTRAR</span>
+                <span>ENTRAR NO PORTFÓLIO</span>
                 <span className="scroll-arrow">↓</span>
               </a>
-              <p className="hero-note">A LUZ MUDA.<br />A HISTÓRIA FICA.</p>
             </div>
           </div>
-          <div className="hero-index"><span>01</span> — <span>06</span></div>
 
-          <div className="scroll-portal" aria-hidden="true" style={{ backgroundImage: `url(${images.portal})` }}>
+          <div className="scroll-portal" aria-hidden="true" style={{ backgroundImage: "url(" + portfolioMedia.portal.src + ")" }}>
             <div className="scroll-portal-shade" />
             <div className="portal-reveal-copy">
-              <span>RICARDO VICENTE · PORTFÓLIO</span>
-              <h2>O olhar<br /><em>continua.</em></h2>
-              <p>Entre o foco, a luz e tudo o que acontece entre imagens.</p>
+              <h2>O OLHAR<br /><em>EM MOVIMENTO.</em></h2>
               <span className="portal-reveal-hint">CONTINUA A DESCER ↓</span>
             </div>
             <div className="portal-progress"><span className="portal-progress-fill" /></div>
@@ -467,131 +631,63 @@ export default function PortfolioExperience() {
         </div>
       </section>
 
-      <section className="intro-strip" aria-label="Introdução">
-        <p>OLHAR ATENTO.</p>
-        <span className="intro-line" />
-        <p>IMAGENS COM INTENÇÃO.</p>
-      </section>
+      <ScrollMorphStrip />
 
       <section className="work-section" id="work">
         <div className="section-topline">
-          <span className="section-index">01 / UNIVERSO VISUAL</span>
-          <span className="section-aside">FOTOGRAFIA · CINEMA · MOVIMENTO</span>
+          <span>TRABALHOS SELECCIONADOS</span>
+          <span>01 — 06</span>
         </div>
         <div className="work-heading-wrap">
-          <h2 className="section-heading">Fragmentos que<br /><em>merecem ficar.</em></h2>
-          <p className="work-description">A imagem vive nos detalhes, nos gestos<br />e no intervalo entre um plano e o seguinte.</p>
+          <h2 className="section-heading">Imagem.<br /><em>Em movimento.</em></h2>
         </div>
-        <div className="spiral-stage" aria-label="Galeria visual de demonstração">
-          <svg className="spiral-guide" viewBox="0 0 1160 860" fill="none" aria-hidden="true">
-            <path d="M580 430 C690 430 690 320 580 320 C430 320 430 510 580 555 C760 610 860 430 780 285 C680 105 400 135 315 335 C210 585 430 785 665 735" />
-          </svg>
-          <div className="spiral-center">
-            <span>UM OLHAR</span>
-            <b>EM<br /><em>VÁRIAS</em><br />FORMAS.</b>
-            <small>ESTUDOS VISUAIS</small>
-          </div>
-          {projects.map((project, index) => (
-            <figure
-              className={`project-card project-card-${index + 1}`}
-              key={project.number}
-              style={{ left: `calc(50% + ${project.position.x}px)`, top: `calc(50% + ${project.position.y}px)` }}
-            >
-              <div className="project-image-wrap">
-                <img src={images.work[index]} alt={`Imagem temporária de demonstração — ${project.kind.toLowerCase()}`} loading="lazy" />
-                <span className="project-hover">VER IMAGEM ↗</span>
-              </div>
-              <figcaption>
-                <span>{project.number} / {project.kind}</span>
-                <b>{project.title}</b>
-              </figcaption>
-            </figure>
-          ))}
-        </div>
-        <div className="gallery-footnote">
-          <span>ESTRUTURA DE PORTFÓLIO</span>
-          <span>IMAGENS DE DEMONSTRAÇÃO — A SUBSTITUIR POR TRABALHOS AUTORIZADOS</span>
-        </div>
-      </section>
-
-      <section className="metamorph-section" aria-labelledby="metamorph-heading">
-        <div className="metamorph-meta"><span>02 / IMAGEM EM TRANSFORMAÇÃO</span><span>UMA COISA TORNA-SE OUTRA</span></div>
-        <div className="metamorph-layout">
-          <div className="metamorph-title" aria-hidden="true">
-            <span>IMAGEM</span>
-            <div className="metamorph-shape"><i /></div>
-            <span className="metamorph-last">MOVIMENTO<span>.</span></span>
-          </div>
-          <div className="metamorph-copy">
-            <p>O ESPAÇO ENTRE PLANOS</p>
-            <h2 id="metamorph-heading">A luz transforma.<br /><em>O olhar interpreta.</em></h2>
-            <span>Da fotografia à imagem em movimento, interessa-me o ritmo, a textura e a emoção que vivem entre cada frame.</span>
-          </div>
-        </div>
-        <div className="metamorph-bottom"><span>FOTOGRAFIA</span><span>↔</span><span>CINEMATOGRAFIA</span></div>
+        <SpinViewer items={portfolioMedia.gallery} />
       </section>
 
       <section className="about-section" id="about">
         <div className="section-topline about-topline">
-          <span className="section-index">03 / POR TRÁS DA CÂMARA</span>
-          <span className="section-aside">O PERCURSO, O PROCESSO, O OLHAR</span>
+          <span>PERCURSO</span>
+          <span>{portfolioMedia.profile.location}</span>
         </div>
         <div className="about-grid">
           <div className="about-image-column">
             <div className="about-image-frame">
-              <img src={images.about} alt="Câmara fotográfica — imagem temporária de demonstração" loading="lazy" />
+              <img src={portfolioMedia.about.src} alt={portfolioMedia.about.alt} loading="lazy" />
             </div>
-            <div className="about-image-caption"><span>FERRAMENTAS DE TRABALHO</span><span>PELÍCULA / DIGITAL</span></div>
           </div>
           <div className="about-copy">
-            <p className="about-kicker">OLÁ, SOU O RICARDO.</p>
-            <h2>Curioso por natureza.<br /><em>Preciso por ofício.</em></h2>
-            <p className="about-lead">Trabalho com imagem, histórias e os pequenos detalhes que lhes dão vida.</p>
-            <p>Sou 1.º assistente de câmara e foquista, realizador de videoclipes e editor. A película analógica e a fotografia acompanham a minha curiosidade natural por tudo o que envolve imagem.</p>
-            <p>De cidades distantes a arenas cheias, sempre me interessaram o enquadramento e o foco — em todos os sentidos. Participei em produções de videoclipes, concertos ao vivo, curtas-metragens em Super 16 mm e numa série televisiva de seis episódios.</p>
-            <div className="about-facts">
-              <div><span>BASE</span><b>PORTO E LISBOA</b></div>
-              <div><span>FORMATOS</span><b>PELÍCULA · DIGITAL · MOVIMENTO</b></div>
-              <div><span>INTERESSES</span><b>LUZ · PESSOAS · LUGARES</b></div>
+            <p className="about-kicker">{portfolioMedia.profile.role}</p>
+            <h2>Por trás<br /><em>da câmara.</em></h2>
+            <p>{portfolioMedia.profile.bio}</p>
+            <div className="about-specialisms">
+              <span>1.º ASSISTENTE DE CÂMARA</span>
+              <span>FOQUISTA</span>
+              <span>REALIZAÇÃO</span>
+              <span>EDIÇÃO</span>
+              <span>FOTOGRAFIA</span>
             </div>
           </div>
-        </div>
-      </section>
-
-      <section className="credits-section" aria-labelledby="credits-heading">
-        <div className="credits-title">
-          <span>04 / ÁREAS DE TRABALHO</span>
-          <h2 id="credits-heading">Diferentes funções.<br /><em>O mesmo olhar.</em></h2>
-        </div>
-        <div className="credits-list">
-          <div><span>01</span><b>1.º Assistente de Câmara</b><i>↗</i></div>
-          <div><span>02</span><b>Foquista</b><i>↗</i></div>
-          <div><span>03</span><b>Realização de videoclipes</b><i>↗</i></div>
-          <div><span>04</span><b>Edição e pós-produção</b><i>↗</i></div>
-          <div><span>05</span><b>Fotografia</b><i>↗</i></div>
         </div>
       </section>
 
       <section className="contact-section" id="contact">
-        <div className="contact-topline"><span>05 / VAMOS CRIAR ALGO?</span><span>COLABORAÇÕES · PROJETOS · CONVERSAS</span></div>
-        <div className="contact-main">
-          <p>TENS UMA HISTÓRIA PARA CONTAR?</p>
-          <h2 className="contact-title"><span>VAMOS</span><span>CRIAR</span><span><em>JUNTOS.</em></span></h2>
-          <a className="contact-email" href={`mailto:${contactEmail}`}>ENVIAR UM EMAIL <span>↗</span></a>
-        </div>
-        <div className="contact-bottom">
-          <a href={instagramUrl} target="_blank" rel="noreferrer">INSTAGRAM ↗</a>
-          <a href={`mailto:${contactEmail}`}>{contactEmail}</a>
+        <div className="contact-topline">
+          <span>CONTACTO</span>
           <span>PORTO / LISBOA · PORTUGAL</span>
-          <a href="#top">VOLTAR AO INÍCIO ↑</a>
         </div>
+        <div className="contact-main">
+          <p>PROJECTOS E COLABORAÇÕES</p>
+          <h2 className="contact-title">Vamos trabalhar<br /><em>juntos.</em></h2>
+          <div className="contact-links">
+            <a href={"mailto:" + portfolioMedia.contact.email}>EMAIL <span>↗</span></a>
+            <a href={portfolioMedia.contact.instagram} target="_blank" rel="noreferrer">INSTAGRAM <span>↗</span></a>
+          </div>
+        </div>
+        <footer className="site-footer">
+          <span>RICARDO VICENTE<span className="footer-dot">.</span></span>
+          <span>© {new Date().getFullYear()}</span>
+        </footer>
       </section>
-
-      <footer className="site-footer">
-        <span>RICARDO VICENTE<span className="footer-dot">.</span></span>
-        <span>IMAGEM EM MOVIMENTO.</span>
-        <span>© {new Date().getFullYear()}</span>
-      </footer>
     </main>
   );
 }

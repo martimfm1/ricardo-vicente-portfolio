@@ -178,7 +178,7 @@ export default function PortfolioExperience() {
 
         gsap.set(morphWord, {
           left: rect.left,
-          top: rect.top,
+          top: rect.top - hero.getBoundingClientRect().top,
           fontSize: titleStyle.fontSize,
           fontWeight: titleStyle.fontWeight,
           letterSpacing: titleStyle.letterSpacing,

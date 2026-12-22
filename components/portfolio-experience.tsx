@@ -167,13 +167,43 @@ export default function PortfolioExperience() {
       if (!hero || !heroWord || !morphWord) return;
 
       let coverScale = 1;
+      let portalPhotoReady = false;
+      let portalAnchor: { left: number; top: number; width: number; height: number } | null = null;
+
+      // The letters are the aperture. Keep the photograph mapped to the
+      // viewport while the aperture grows, instead of scaling the photo too.
+      const portalPhoto = new window.Image();
+      const updatePhotoMapping = () => {
+        if (!portalPhotoReady || !portalAnchor) return;
+
+        const scale = Math.max(Number(gsap.getProperty(morphWord, "scale")) || 1, 0.001);
+        const viewportWidth = window.innerWidth;
+        const viewportHeight = window.innerHeight;
+        const imageScale = Math.max(
+          viewportWidth / portalPhoto.naturalWidth,
+          viewportHeight / portalPhoto.naturalHeight,
+        );
+        const imageWidth = portalPhoto.naturalWidth * imageScale;
+        const imageHeight = portalPhoto.naturalHeight * imageScale;
+
+        // Match the motion section's object-position: center 48%.
+        const imageLeft = (viewportWidth - imageWidth) * 0.5;
+        const imageTop = (viewportHeight - imageHeight) * 0.48;
+        const localLeft =
+          portalAnchor.width * 0.5 + (imageLeft - (portalAnchor.left + portalAnchor.width * 0.5)) / scale;
+        const localTop =
+          portalAnchor.height * 0.5 + (imageTop - (portalAnchor.top + portalAnchor.height * 0.5)) / scale;
+
+        morphWord.style.backgroundSize = (imageWidth / scale) + "px " + (imageHeight / scale) + "px";
+        morphWord.style.backgroundPosition = localLeft + "px " + localTop + "px";
+      };
+
       const measureWord = () => {
         const rect = heroWord.getBoundingClientRect();
         const wordStyle = window.getComputedStyle(heroWord);
-        const heroRect = hero.getBoundingClientRect();
         gsap.set(morphWord, {
           left: rect.left,
-          top: rect.top - heroRect.top,
+          top: rect.top,
           fontFamily: wordStyle.fontFamily,
           fontSize: wordStyle.fontSize,
           fontWeight: wordStyle.fontWeight,
@@ -185,17 +215,31 @@ export default function PortfolioExperience() {
         });
 
         const morphRect = morphWord.getBoundingClientRect();
+        portalAnchor = {
+          left: morphRect.left,
+          top: morphRect.top,
+          width: morphRect.width,
+          height: morphRect.height,
+        };
         coverScale = Math.max(
           (window.innerWidth * 1.12) / Math.max(morphRect.width, 1),
           (window.innerHeight * 1.12) / Math.max(morphRect.height, 1),
         );
+        updatePhotoMapping();
       };
+
+      portalPhoto.onload = () => {
+        portalPhotoReady = true;
+        updatePhotoMapping();
+        ScrollTrigger.refresh();
+      };
+      portalPhoto.src = portfolioMedia.portal.src;
 
       measureWord();
       gsap.set(morphWord, { opacity: 1 });
 
-      // Keep the photographic word continuous: the duplicate starts exactly
-      // over the original, then its letterforms grow with the scroll.
+      // Only the letter-shaped aperture expands. The photo coordinates stay
+      // locked to the viewport so the next section feels like the same scene.
       const transition = gsap.timeline({
         scrollTrigger: {
           trigger: hero,
@@ -207,6 +251,7 @@ export default function PortfolioExperience() {
           scrub: 0.65,
           invalidateOnRefresh: true,
           onRefreshInit: measureWord,
+          onRefresh: updatePhotoMapping,
         },
       });
 
@@ -216,6 +261,7 @@ export default function PortfolioExperience() {
           scale: () => coverScale,
           ease: "none",
           duration: 0.94,
+          onUpdate: updatePhotoMapping,
         }, 0)
         .to(morphWord, { opacity: 0, ease: "none", duration: 0.06 }, 0.94);
     }, root);

@@ -130,6 +130,70 @@ export default function PortfolioExperience() {
   useEffect(() => {
     if (isPreloading || !root.current) return;
 
+    const rootElement = root.current;
+    const supportsFinePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (!supportsFinePointer || reducedMotion) return;
+
+    const targets: Array<{ scope: HTMLElement; layer: HTMLElement; strength: number }> = [];
+    const heroScope = rootElement.querySelector<HTMLElement>(".hero-stage");
+    const heroImage = rootElement.querySelector<HTMLElement>(".hero-background");
+    const motionScope = rootElement.querySelector<HTMLElement>(".motion-stage");
+    const motionImage = rootElement.querySelector<HTMLElement>(".motion-image");
+
+    if (heroScope && heroImage) targets.push({ scope: heroScope, layer: heroImage, strength: 11 });
+    if (motionScope && motionImage) targets.push({ scope: motionScope, layer: motionImage, strength: 17 });
+
+    rootElement.querySelectorAll<HTMLElement>(".gallery-image-wrap").forEach((scope) => {
+      const layer = scope.querySelector<HTMLElement>(".gallery-image");
+      if (layer) targets.push({ scope, layer, strength: 14 });
+    });
+
+    const resetTargets = () => {
+      targets.forEach(({ layer }) => {
+        layer.style.setProperty("--pointer-parallax-x", "0px");
+        layer.style.setProperty("--pointer-parallax-y", "0px");
+      });
+    };
+
+    const handlePointerMove = (event: PointerEvent) => {
+      if (event.pointerType !== "mouse") return;
+
+      const eventTarget = event.target;
+      const activeTarget = targets.find(({ scope }) =>
+        eventTarget instanceof Node && scope.contains(eventTarget),
+      );
+
+      targets.forEach(({ scope, layer, strength }) => {
+        if (scope !== activeTarget?.scope) {
+          layer.style.setProperty("--pointer-parallax-x", "0px");
+          layer.style.setProperty("--pointer-parallax-y", "0px");
+          return;
+        }
+
+        const bounds = scope.getBoundingClientRect();
+        const normalizedX = (event.clientX - bounds.left) / Math.max(bounds.width, 1) - 0.5;
+        const normalizedY = (event.clientY - bounds.top) / Math.max(bounds.height, 1) - 0.5;
+
+        layer.style.setProperty("--pointer-parallax-x", String(-normalizedX * strength) + "px");
+        layer.style.setProperty("--pointer-parallax-y", String(-normalizedY * strength) + "px");
+      });
+    };
+
+    rootElement.addEventListener("pointermove", handlePointerMove, { passive: true });
+    rootElement.addEventListener("pointerleave", resetTargets);
+
+    return () => {
+      rootElement.removeEventListener("pointermove", handlePointerMove);
+      rootElement.removeEventListener("pointerleave", resetTargets);
+      resetTargets();
+    };
+  }, [isPreloading]);
+
+  useEffect(() => {
+    if (isPreloading || !root.current) return;
+
     gsap.registerPlugin(ScrollTrigger);
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reducedMotion) return;
@@ -312,10 +376,6 @@ export default function PortfolioExperience() {
             <div className="hero-shade" />
             <div className="hero-content">
               <div className="hero-copy">
-                <div className="hero-overline">
-                  <span>1.º ASSISTENTE DE CÂMARA</span>
-                  <span>FOQUISTA · FOTOGRAFIA</span>
-                </div>
                 <h1 className="hero-title" id="hero-title">
                   <span className="hero-line">RICARDO</span>
                   <span className="hero-line hero-line-second"><PortalWord /><span className="hero-period">.</span></span>

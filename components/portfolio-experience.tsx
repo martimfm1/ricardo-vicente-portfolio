@@ -8,10 +8,14 @@ import { portfolioMedia } from "../config/portfolio-media";
 import PortfolioPreloader from "./portfolio-preloader";
 
 
-function PortalWord() {
+function PortalWord({ children }: { children: string }) {
   return (
-    <span className="hero-portal-word" aria-label="VICENTE">
-      VICENTE
+    <span
+      className="hero-portal-word"
+      style={{ backgroundImage: "url(" + portfolioMedia.portal.src + ")" }}
+      aria-label={children}
+    >
+      {children}
     </span>
   );
 }
@@ -225,13 +229,13 @@ export default function PortfolioExperience() {
     const rootElement = root.current;
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const hero = rootElement.querySelector<HTMLElement>(".hero-stage");
-    const heroWord = rootElement.querySelector<HTMLElement>(".hero-portal-word");
+    const heroWords = Array.from(rootElement.querySelectorAll<HTMLElement>(".hero-portal-word"));
     const svg = rootElement.querySelector<SVGSVGElement>(".portal-mask-defs");
     const glyph = rootElement.querySelector<SVGGElement>(".portal-morph-glyph");
-    const text = rootElement.querySelector<SVGTextElement>(".portal-morph-text");
+    const texts = Array.from(rootElement.querySelectorAll<SVGTextElement>(".portal-morph-text"));
     const motionStage = rootElement.querySelector<HTMLElement>(".motion-stage");
 
-    if (!hero || !heroWord || !svg || !glyph || !text || !motionStage) return;
+    if (!hero || heroWords.length !== 2 || !svg || !glyph || texts.length !== 2 || !motionStage) return;
 
     let coverScale = 1;
     let resizeFrame = 0;
@@ -244,38 +248,37 @@ export default function PortfolioExperience() {
     const measurePortal = () => {
       const viewport = getViewport();
       const heroRect = hero.getBoundingClientRect();
-      const rect = heroWord.getBoundingClientRect();
-      const wordStyle = window.getComputedStyle(heroWord);
-      // getBoundingClientRect includes the current GSAP scale. Rebuild the
-      // unscaled layout box around its visual centre so refreshes never
-      // measure an already enlarged word as the new starting geometry.
-      const currentScale = Math.max(0.0001, Number(gsap.getProperty(heroWord, "scale")) || 1);
-      const baseWidth = rect.width / currentScale;
-      const baseHeight = rect.height / currentScale;
-      const baseLeft = rect.left + rect.width * 0.5 - baseWidth * 0.5;
-      const baseTop = rect.top + rect.height * 0.5 - baseHeight * 0.5;
-      const localLeft = baseLeft - heroRect.left;
-      const localTop = baseTop - heroRect.top;
-
       svg.setAttribute("viewBox", "0 0 " + viewport.width + " " + viewport.height);
       svg.setAttribute("width", String(viewport.width));
       svg.setAttribute("height", String(viewport.height));
-      text.setAttribute("font-family", wordStyle.fontFamily);
-      text.setAttribute("font-size", wordStyle.fontSize);
-      text.setAttribute("font-weight", wordStyle.fontWeight);
-      text.setAttribute("font-style", wordStyle.fontStyle);
-      text.setAttribute("letter-spacing", wordStyle.letterSpacing);
-      text.setAttribute("text-anchor", "start");
-      text.setAttribute("dominant-baseline", "hanging");
-      text.setAttribute("textLength", String(Math.max(1, baseWidth)));
-      text.setAttribute("lengthAdjust", "spacingAndGlyphs");
-      text.setAttribute("x", "0");
-      text.setAttribute("y", "0");
 
-      const textBounds = text.getBBox();
-      const alignedTop = localTop + (baseHeight - textBounds.height) * 0.5;
-      text.setAttribute("x", String(localLeft - textBounds.x));
-      text.setAttribute("y", String(alignedTop - textBounds.y));
+      heroWords.forEach((word, index) => {
+        const rect = word.getBoundingClientRect();
+        const style = window.getComputedStyle(word);
+        const currentScale = Math.max(0.0001, Number(gsap.getProperty(word, "scale")) || 1);
+        const width = rect.width / currentScale;
+        const height = rect.height / currentScale;
+        const left = rect.left + rect.width * 0.5 - width * 0.5 - heroRect.left;
+        const top = rect.top + rect.height * 0.5 - height * 0.5 - heroRect.top;
+        const text = texts[index];
+
+        text.textContent = word.textContent?.trim() ?? "";
+        text.setAttribute("font-family", style.fontFamily);
+        text.setAttribute("font-size", style.fontSize);
+        text.setAttribute("font-weight", style.fontWeight);
+        text.setAttribute("font-style", style.fontStyle);
+        text.setAttribute("letter-spacing", style.letterSpacing);
+        text.setAttribute("text-anchor", "start");
+        text.setAttribute("dominant-baseline", "hanging");
+        text.setAttribute("textLength", String(Math.max(1, width)));
+        text.setAttribute("lengthAdjust", "spacingAndGlyphs");
+        text.setAttribute("x", "0");
+        text.setAttribute("y", "0");
+
+        const bounds = text.getBBox();
+        text.setAttribute("x", String(left - bounds.x));
+        text.setAttribute("y", String(top + (height - bounds.height) * 0.5 - bounds.y));
+      });
 
       const bounds = glyph.getBBox();
       const centerX = bounds.x + bounds.width * 0.5;
@@ -288,10 +291,7 @@ export default function PortfolioExperience() {
         1,
       );
 
-      gsap.set(glyph, {
-        svgOrigin: centerX + " " + centerY,
-        force3D: true,
-      });
+      gsap.set(glyph, { svgOrigin: centerX + " " + centerY, force3D: true });
     };
 
     // With reduced motion, keep the static cut-out: section two remains
@@ -332,14 +332,11 @@ export default function PortfolioExperience() {
 
       // The hero is the foreground layer. Its inverted text mask expands
       // with scroll, revealing the already-rendered second section underneath.
-      transition.to(
-        [glyph, heroWord],
-        {
-          scale: () => coverScale,
-          ease: "none",
-          duration: 1,
-        },
-      );
+      transition.to(glyph, {
+        scale: () => coverScale,
+        ease: "none",
+        duration: 1,
+      });
     }, rootElement);
 
     document.fonts?.ready.then(refreshOnViewportChange).catch(() => undefined);
@@ -586,13 +583,13 @@ export default function PortfolioExperience() {
               </button>
             </header>
 
-            <div className="hero-background" style={{ backgroundImage: "url(" + portfolioMedia.hero.src + ")" }} />
+            <div className="hero-background" aria-hidden="true" />
             <div className="hero-shade" />
             <div className="hero-content">
               <div className="hero-copy">
                 <h1 className="hero-title" id="hero-title">
-                  <span className="hero-line">RICARDO</span>
-                  <span className="hero-line hero-line-second"><PortalWord /></span>
+                  <span className="hero-line"><PortalWord>RICARDO</PortalWord></span>
+                  <span className="hero-line hero-line-second"><PortalWord>VICENTE</PortalWord></span>
                 </h1>
                 <p className="hero-tagline">{portfolioMedia.profile.role}</p>
                 <div className="hero-foot">
@@ -610,7 +607,8 @@ export default function PortfolioExperience() {
             <mask id="portal-hero-mask" maskUnits="userSpaceOnUse" mask-type="alpha" x="0" y="0" width="100%" height="100%">
               <rect x="0" y="0" width="100%" height="100%" fill="white" />
               <g className="portal-morph-glyph">
-                <text className="portal-morph-text" fill="transparent">VICENTE</text>
+                <text className="portal-morph-text portal-morph-text-first" fill="transparent">RICARDO</text>
+                <text className="portal-morph-text portal-morph-text-second" fill="transparent">VICENTE</text>
               </g>
             </mask>
           </defs>

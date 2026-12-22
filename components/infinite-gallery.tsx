@@ -785,7 +785,7 @@ export default function InfiniteGallery({ items }: GalleryProps) {
           </div>
         )}
 
-        {loadedPercent < 100 ? (
+        {canvasAvailable && loadedPercent < 100 ? (
           <span className="infinite-gallery-loading" aria-live="polite">A PREPARAR IMAGENS · {loadedPercent}%</span>
         ) : null}
 

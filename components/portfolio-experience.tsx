@@ -349,8 +349,8 @@ export default function PortfolioExperience() {
       motionStage.style.mask = "none";
       motionStage.style.webkitMask = "none";
       heroWord.style.opacity = "1";
-      heroWord.style.color = "var(--paper)";
-      heroWord.style.webkitTextFillColor = "var(--paper)";
+      heroWord.style.color = "transparent";
+      heroWord.style.webkitTextFillColor = "transparent";
     };
 
     if (reducedMotion) {

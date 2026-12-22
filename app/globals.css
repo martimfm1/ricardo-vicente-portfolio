@@ -58,7 +58,20 @@ html.rv-is-loading, html.rv-is-loading body { overflow: hidden !important; }
 .hero-stage { height: 100svh; min-height: 640px; max-height: 1200px; position: relative; z-index: 20; overflow: hidden; display: flex; align-items: center; isolation: isolate; background: #171716; }
 .hero-background, .hero-shade { position: absolute; inset: 0; }
 .hero-background { z-index: 0; background-position: center 46%; background-size: cover; filter: saturate(.62) contrast(1.05); transform: scale(1.025); }
-.hero-background, .motion-image, .gallery-image {
+.portal-morph-overlay {
+  position: fixed;
+  z-index: 30;
+  inset: 0;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+  isolation: isolate;
+}
+.portal-morph-svg { display: block; width: 100%; height: 100%; overflow: hidden; }
+.portal-morph-glyph { transform-box: fill-box; transform-origin: 50% 50%; will-change: transform; }
+.portal-morph-text { fill: #fff; paint-order: fill; font-kerning: normal; }
+.portal-morph-image { transform-box: fill-box; transform-origin: center; }
+.hero-background, .portal-morph-overlay, .gallery-image {
   translate: var(--pointer-parallax-x, 0px) var(--pointer-parallax-y, 0px);
   transition: translate 420ms cubic-bezier(.22,.61,.36,1);
   will-change: transform, translate;
@@ -73,18 +86,8 @@ html.rv-is-loading, html.rv-is-loading body { overflow: hidden !important; }
 .hero-portal-word {
   display: inline-block;
   position: relative;
-  z-index: 10;
-  isolation: isolate;
   white-space: nowrap;
-  color: transparent;
-  -webkit-text-fill-color: transparent;
-  -webkit-background-clip: text;
-  background-clip: text;
-  background-repeat: no-repeat;
-  background-size: cover;
-  background-position: center;
-  transform-origin: 50% 50%;
-  will-change: transform, opacity;
+  visibility: hidden;
 }
 .hero-foot { display: flex; align-items: end; justify-content: space-between; margin-top: 75px; color: rgba(233,230,223,.76); line-height: 1.9; }
 .scroll-link { display: flex; flex-direction: column; align-items: center; gap: 12px; }
@@ -92,12 +95,11 @@ html.rv-is-loading, html.rv-is-loading body { overflow: hidden !important; }
 .scroll-arrow { color: var(--accent); font-size: 19px; }
 .hero-index { position: absolute; z-index: 5; left: 4.7vw; right: 4.7vw; bottom: 28px; display: flex; justify-content: space-between; color: rgba(233,230,223,.45); font: 8px var(--mono); letter-spacing: .14em; pointer-events: none; }
 
-.motion-section { position: relative; height: 190svh; min-height: 190svh; padding: 0; background: #1b1b19; color: var(--paper); overflow: clip; isolation: isolate; }
+.motion-section { position: relative; z-index: 40; height: 190svh; min-height: 190svh; padding: 0; background: transparent; color: var(--paper); overflow: clip; }
 .motion-heading-line { display: block; }
 .motion-topline { position: absolute; z-index: 3; top: 30px; left: 8.5vw; right: 8.5vw; display: flex; justify-content: space-between; gap: 16px; color: rgba(255,255,255,.72); margin: 0; text-shadow: 0 1px 18px rgba(0,0,0,.3); }
-.motion-stage { position: sticky; top: 0; height: 100svh; min-height: 640px; overflow: hidden; background: #1b1b19; isolation: isolate; }
-.motion-image { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 48%; will-change: transform; transform: translate3d(0,0,0); backface-visibility: hidden; }
-.motion-image-shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(5,6,6,.68), rgba(5,6,6,.08) 80%), linear-gradient(0deg, rgba(5,6,6,.36), transparent 45%); }
+.motion-stage { position: sticky; z-index: 40; top: 0; height: 100svh; min-height: 640px; overflow: hidden; background: transparent; }
+.motion-image-shade { position: absolute; z-index: 1; inset: 0; opacity: 0; background: linear-gradient(90deg, rgba(5,6,6,.68), rgba(5,6,6,.08) 80%), linear-gradient(0deg, rgba(5,6,6,.36), transparent 45%); }
 .motion-copy { position: absolute; z-index: 2; left: 8.5%; bottom: 17%; color: var(--paper); }
 .motion-copy > p, .motion-caption { color: rgba(233,230,223,.7); font: 8px var(--mono); letter-spacing: .17em; }
 .motion-copy h2 { margin: 24px 0 28px; font-size: clamp(58px, 9.5vw, 138px); line-height: .82; letter-spacing: -.09em; font-weight: 500; }
@@ -233,7 +235,7 @@ html.rv-is-loading, html.rv-is-loading body { overflow: hidden !important; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto !important; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
-  .portal-photo-primary, .motion-image, .gallery-image, .cta-image { will-change: auto; }
+  .portal-photo-primary, .portal-morph-image, .gallery-image, .cta-image { will-change: auto; }
   .motion-section { height: 100svh; min-height: 100svh; }
   .motion-stage { position: absolute; inset: 0; height: 100%; min-height: 100%; }
 }

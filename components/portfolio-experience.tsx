@@ -105,7 +105,7 @@ export default function PortfolioExperience() {
       );
       morphHeadings.forEach((heading) => {
         if (heading.dataset.morphReady === "true") return;
-        const accessibleText = heading.textContent?.replace(/\\s+/g, " ").trim() ?? "";
+        const accessibleText = heading.textContent?.replace(/\s+/g, " ").trim() ?? "";
         if (!accessibleText) return;
         heading.setAttribute("aria-label", accessibleText);
         heading.dataset.morphReady = "true";
@@ -123,7 +123,7 @@ export default function PortfolioExperience() {
             const glyph = document.createElement("span");
             glyph.className = character.trim() ? "scroll-morph-glyph" : "scroll-morph-space";
             glyph.setAttribute("aria-hidden", "true");
-            glyph.textContent = character === " " ? "\\u00a0" : character;
+            glyph.textContent = character === " " ? "\u00a0" : character;
             fragment.appendChild(glyph);
           });
           node.parentNode?.replaceChild(fragment, node);

@@ -39,7 +39,6 @@ export default function PortfolioExperience() {
       const motionSection = root.current?.querySelector<HTMLElement>(".motion-section");
       const motionStage = root.current?.querySelector<HTMLElement>(".motion-stage");
       const motionShade = motionStage?.querySelector<HTMLElement>(".motion-image-shade");
-      const portalOverlay = root.current?.querySelector<HTMLElement>(".portal-morph-overlay");
       const motionTopline = root.current?.querySelector<HTMLElement>(".motion-topline");
       const motionCopy = root.current?.querySelector<HTMLElement>(".motion-copy");
       const motionIntro = motionCopy?.querySelector<HTMLElement>("p");
@@ -54,7 +53,6 @@ export default function PortfolioExperience() {
         motionSection &&
         motionStage &&
         motionShade &&
-        portalOverlay &&
         motionTopline &&
         motionIntro &&
         motionHeadingLineOne &&
@@ -95,9 +93,7 @@ export default function PortfolioExperience() {
           .to(motionCaption, { autoAlpha: 1, y: 0, duration: 0.1, ease: "none" }, mobile ? 0.56 : 0.73)
           .to(motionShade, { autoAlpha: 1, duration: 0.08, ease: "none" }, mobile ? 0.02 : 0.12)
           .to(motionBottomCopy, { autoAlpha: 1, y: 0, duration: 0.12, ease: "none" }, mobile ? 0.72 : 0.84)
-          .to(motionBottomMeta, { autoAlpha: 1, y: 0, duration: 0.1, ease: "none" }, mobile ? 0.84 : 0.94)
-          // The same photo that powered the portal is released after section two.
-          .to(portalOverlay, { autoAlpha: 0, duration: 0.035, ease: "none" }, 0.985);
+          .to(motionBottomMeta, { autoAlpha: 1, y: 0, duration: 0.1, ease: "none" }, mobile ? 0.84 : 0.94);
       }
 
       gsap.utils.toArray<HTMLElement>(".gallery-card").forEach((card, index) => {
@@ -364,11 +360,11 @@ export default function PortfolioExperience() {
       scrollTrigger: {
         trigger: hero,
         start: "top top",
-        end: () => "+=" + Math.round(window.innerHeight * (mobile ? 0.84 : 1.08)),
+        end: () => "+=" + Math.round((document.documentElement.clientHeight || window.innerHeight) * (mobile ? 0.98 : 1.08)),
         pin: hero,
         pinSpacing: false,
-        anticipatePin: mobile ? 0 : 1,
-        scrub: mobile ? 0.42 : 0.65,
+        anticipatePin: 1,
+        scrub: true,
         invalidateOnRefresh: true,
         onRefreshInit: measurePortal,
         onRefresh: renderPortalImage,
@@ -388,6 +384,16 @@ export default function PortfolioExperience() {
       }, 0.82)
       .to(elementsToFade, { opacity: 0, ease: "none", duration: 0.12 }, 0.88)
       .to(hero, { backgroundColor: "rgba(23, 23, 22, 0)", ease: "none", duration: 0.12 }, 0.88);
+
+      // Keep the one SVG image visible for the complete second section.
+      // Hide it only after leaving the section; restore it on reverse scroll.
+      ScrollTrigger.create({
+        trigger: motionSection,
+        start: "top top",
+        end: "bottom top",
+        onLeave: () => gsap.set(overlay, { autoAlpha: 0 }),
+        onEnterBack: () => gsap.set(overlay, { autoAlpha: 1 }),
+      });
 
       const refresh = () => ScrollTrigger.refresh();
       document.fonts?.ready.then(refresh).catch(() => undefined);

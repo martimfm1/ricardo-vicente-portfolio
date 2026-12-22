@@ -121,6 +121,8 @@ export default function SiteHeader() {
           window.requestAnimationFrame(() => {
             target.scrollIntoView({ block: "start", behavior: "auto" });
           });
+        } else {
+          window.scrollTo(0, scrollY);
         }
       }
     };

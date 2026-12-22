@@ -285,7 +285,7 @@ export default function PortfolioExperience() {
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const hero = rootElement.querySelector<HTMLElement>(".hero-stage");
     const heroWord = rootElement.querySelector<HTMLElement>(".hero-portal-word");
-    const svg = rootElement.querySelector<SVGSVGElement>(".portal-morph-svg");
+    const svg = rootElement.querySelector<SVGSVGElement>(".portal-mask-defs");
     const glyph = rootElement.querySelector<SVGGElement>(".portal-morph-glyph");
     const text = rootElement.querySelector<SVGTextElement>(".portal-morph-text");
     const motionStage = rootElement.querySelector<HTMLElement>(".motion-stage");
@@ -305,8 +305,16 @@ export default function PortfolioExperience() {
       const heroRect = hero.getBoundingClientRect();
       const rect = heroWord.getBoundingClientRect();
       const wordStyle = window.getComputedStyle(heroWord);
-      const localLeft = rect.left - heroRect.left;
-      const localTop = rect.top - heroRect.top;
+      // getBoundingClientRect includes the current GSAP scale. Rebuild the
+      // unscaled layout box around its visual centre so refreshes never
+      // measure an already enlarged word as the new starting geometry.
+      const currentScale = Math.max(0.0001, Number(gsap.getProperty(heroWord, "scale")) || 1);
+      const baseWidth = rect.width / currentScale;
+      const baseHeight = rect.height / currentScale;
+      const baseLeft = rect.left + rect.width * 0.5 - baseWidth * 0.5;
+      const baseTop = rect.top + rect.height * 0.5 - baseHeight * 0.5;
+      const localLeft = baseLeft - heroRect.left;
+      const localTop = baseTop - heroRect.top;
 
       svg.setAttribute("viewBox", "0 0 " + viewport.width + " " + viewport.height);
       svg.setAttribute("width", String(viewport.width));
@@ -318,13 +326,13 @@ export default function PortfolioExperience() {
       text.setAttribute("letter-spacing", wordStyle.letterSpacing);
       text.setAttribute("text-anchor", "start");
       text.setAttribute("dominant-baseline", "hanging");
-      text.setAttribute("textLength", String(Math.max(1, rect.width)));
+      text.setAttribute("textLength", String(Math.max(1, baseWidth)));
       text.setAttribute("lengthAdjust", "spacingAndGlyphs");
       text.setAttribute("x", "0");
       text.setAttribute("y", "0");
 
       const textBounds = text.getBBox();
-      const alignedTop = localTop + (rect.height - textBounds.height) * 0.5;
+      const alignedTop = localTop + (baseHeight - textBounds.height) * 0.5;
       text.setAttribute("x", String(localLeft - textBounds.x));
       text.setAttribute("y", String(alignedTop - textBounds.y));
 
@@ -390,9 +398,9 @@ export default function PortfolioExperience() {
         },
       });
 
-      // VICENTE is only the alpha mask. The existing second section and its
-      // own background remain untouched underneath; the letters simply scale
-      // past the viewport until the complete section is revealed.
+      // Keep the hero word and its SVG mask on the exact same scroll progress.
+      // The pinned hero acts as the viewport while section two stays underneath;
+      // by the end, the enlarged glyphs cover the frame and reveal its full image.
       gsap.set(heroWord, { transformOrigin: "50% 50%", force3D: true });
       transition.to([glyph, heroWord], {
         scale: () => coverScale,

@@ -100,8 +100,8 @@ html.rv-is-loading, html.rv-is-loading body { overflow: hidden !important; }
   letter-spacing: -.065em;
   position: relative;
   white-space: nowrap;
-  color: transparent;
-  -webkit-text-fill-color: transparent;
+  color: #e9e6df;
+  -webkit-text-fill-color: #e9e6df;
   -webkit-text-stroke: 0;
   background: none;
   opacity: 1;

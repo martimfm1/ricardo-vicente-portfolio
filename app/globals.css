@@ -60,7 +60,7 @@ html.rv-is-loading, html.rv-is-loading body { overflow: hidden !important; }
 .hero-background { z-index: 0; background-position: center 46%; background-size: cover; filter: saturate(.62) contrast(1.05); transform: scale(1.025); }
 .portal-morph-overlay {
   position: fixed;
-  z-index: 30;
+  z-index: 35;
   inset: 0;
   overflow: hidden;
   opacity: 0;

@@ -96,6 +96,7 @@ html.rv-is-loading, html.rv-is-loading body { overflow: hidden !important; }
 .hero-period { margin-left: .015em; }
 .hero-portal-word {
   display: inline-block;
+  letter-spacing: -.065em;
   position: relative;
   white-space: nowrap;
   color: transparent;
@@ -221,7 +222,7 @@ html.rv-is-loading, html.rv-is-loading body { overflow: hidden !important; }
   .hero-background { background-position: 58% center; }
   .hero-content { padding: 143px 24px 50px; }
   .hero-title { font-size: clamp(66px, 16.8vw, 128px); line-height: .9; }
-  .hero-portal-word { font-size: 1.14em; letter-spacing: -.115em; }
+  .hero-portal-word { font-size: 1.14em; letter-spacing: -.075em; }
   .hero-line + .hero-line { margin-top: .1em; }
   .hero-line-second { margin-left: 3vw; }
   .hero-tagline { margin: 22px 0 0 3vw; max-width: 260px; font-size: 8px; line-height: 1.7; letter-spacing: .12em; }

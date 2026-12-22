@@ -285,58 +285,23 @@ export default function PortfolioExperience() {
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const hero = rootElement.querySelector<HTMLElement>(".hero-stage");
     const heroWord = rootElement.querySelector<HTMLElement>(".hero-portal-word");
-    const overlay = rootElement.querySelector<HTMLElement>(".portal-morph-overlay");
     const svg = rootElement.querySelector<SVGSVGElement>(".portal-morph-svg");
     const glyph = rootElement.querySelector<SVGGElement>(".portal-morph-glyph");
     const text = rootElement.querySelector<SVGTextElement>(".portal-morph-text");
-    const maskFill = rootElement.querySelector<SVGRectElement>(".portal-morph-mask-fill");
-    const portalImage = rootElement.querySelector<SVGImageElement>(".portal-morph-image");
-    const motionSection = rootElement.querySelector<HTMLElement>(".motion-section");
-    const motionBackground = rootElement.querySelector<HTMLElement>(".motion-background");
+    const motionStage = rootElement.querySelector<HTMLElement>(".motion-stage");
 
-    if (!hero || !heroWord || !overlay || !svg || !glyph || !text || !maskFill || !portalImage || !motionSection || !motionBackground) {
-      return;
-    }
+    if (!hero || !heroWord || !svg || !glyph || !text || !motionStage) return;
 
-    const portalPhoto = new window.Image();
     let coverScale = 1;
-    let portalPhotoReady = false;
     let resizeFrame = 0;
 
-    const getPortalViewport = () => {
-      const bounds = overlay.getBoundingClientRect();
-      return {
-        width: Math.max(1, bounds.width || document.documentElement.clientWidth),
-        height: Math.max(1, bounds.height || document.documentElement.clientHeight),
-      };
-    };
-
-    const renderPortalImage = () => {
-      if (!portalPhotoReady) return;
-
-      const viewport = getPortalViewport();
-      // Match the section background's cover crop so the hand-off is seamless.
-      const imageScale = Math.max(
-        viewport.width / portalPhoto.naturalWidth,
-        viewport.height / portalPhoto.naturalHeight,
-      );
-      const imageWidth = portalPhoto.naturalWidth * imageScale;
-      const imageHeight = portalPhoto.naturalHeight * imageScale;
-      const imageLeft = (viewport.width - imageWidth) * 0.5;
-      const imageTop = (viewport.height - imageHeight) * 0.48;
-
-      svg.setAttribute("viewBox", "0 0 " + viewport.width + " " + viewport.height);
-      portalImage.setAttribute("x", String(imageLeft));
-      portalImage.setAttribute("y", String(imageTop));
-      portalImage.setAttribute("width", String(imageWidth));
-      portalImage.setAttribute("height", String(imageHeight));
-    };
+    const getViewport = () => ({
+      width: Math.max(1, window.visualViewport?.width ?? document.documentElement.clientWidth),
+      height: Math.max(1, window.visualViewport?.height ?? document.documentElement.clientHeight),
+    });
 
     const measurePortal = () => {
-      // Keep measurements in hero-local coordinates. The hero is pinned at
-      // viewport origin throughout the transition, so reverse scroll and
-      // ScrollTrigger refreshes cannot move the word underneath the mask.
-      const viewport = getPortalViewport();
+      const viewport = getViewport();
       const heroRect = hero.getBoundingClientRect();
       const rect = heroWord.getBoundingClientRect();
       const wordStyle = window.getComputedStyle(heroWord);
@@ -344,6 +309,8 @@ export default function PortfolioExperience() {
       const localTop = rect.top - heroRect.top;
 
       svg.setAttribute("viewBox", "0 0 " + viewport.width + " " + viewport.height);
+      svg.setAttribute("width", String(viewport.width));
+      svg.setAttribute("height", String(viewport.height));
       text.setAttribute("font-family", wordStyle.fontFamily);
       text.setAttribute("font-size", wordStyle.fontSize);
       text.setAttribute("font-weight", wordStyle.fontWeight);
@@ -356,8 +323,6 @@ export default function PortfolioExperience() {
       text.setAttribute("x", "0");
       text.setAttribute("y", "0");
 
-      // Align the SVG's actual glyph bounds to the HTML word rather than
-      // assuming the browser's font ascent and line box are identical.
       const textBounds = text.getBBox();
       const alignedTop = localTop + (rect.height - textBounds.height) * 0.5;
       text.setAttribute("x", String(localLeft - textBounds.x));
@@ -369,8 +334,8 @@ export default function PortfolioExperience() {
       const horizontalReach = Math.max(centerX, viewport.width - centerX);
       const verticalReach = Math.max(centerY, viewport.height - centerY);
       coverScale = Math.max(
-        (horizontalReach * 2.08) / Math.max(bounds.width, 1),
-        (verticalReach * 2.08) / Math.max(bounds.height, 1),
+        (horizontalReach * 2.12) / Math.max(bounds.width, 1),
+        (verticalReach * 2.12) / Math.max(bounds.height, 1),
         1,
       );
 
@@ -378,119 +343,66 @@ export default function PortfolioExperience() {
         svgOrigin: centerX + " " + centerY,
         force3D: true,
       });
-      renderPortalImage();
     };
 
-    const elementsToFade = [
-      rootElement.querySelector<HTMLElement>(".site-nav"),
-      rootElement.querySelector<HTMLElement>(".hero-background"),
-      rootElement.querySelector<HTMLElement>(".hero-shade"),
-      rootElement.querySelector<HTMLElement>(".hero-line:not(.hero-line-second)"),
-      rootElement.querySelector<HTMLElement>(".hero-period"),
-      rootElement.querySelector<HTMLElement>(".hero-foot"),
-      rootElement.querySelector<HTMLElement>(".hero-index"),
-    ].filter((element): element is HTMLElement => element !== null);
-
     const showStaticFallback = () => {
-      gsap.set(overlay, { autoAlpha: 0 });
-      gsap.set(motionBackground, { autoAlpha: 1 });
+      motionStage.style.mask = "none";
+      motionStage.style.webkitMask = "none";
       heroWord.style.opacity = "1";
       heroWord.style.color = "var(--paper)";
       heroWord.style.webkitTextFillColor = "var(--paper)";
     };
 
-    // Reduced-motion users still get a visible word and the full section image.
     if (reducedMotion) {
       showStaticFallback();
       return;
     }
-
-    gsap.set(overlay, { autoAlpha: 0 });
-    gsap.set(motionBackground, { autoAlpha: 0 });
-    portalPhoto.onload = () => {
-      portalPhotoReady = true;
-      const revealPortal = () => {
-        if (!rootElement.isConnected) return;
-        measurePortal();
-        renderPortalImage();
-        gsap.set(overlay, { autoAlpha: 1 });
-        ScrollTrigger.refresh();
-      };
-      document.fonts?.ready.then(revealPortal).catch(revealPortal);
-    };
-    portalPhoto.onerror = showStaticFallback;
-    portalPhoto.src = portfolioMedia.portal.src;
 
     measurePortal();
     const refreshOnViewportChange = () => {
       if (resizeFrame) window.cancelAnimationFrame(resizeFrame);
       resizeFrame = window.requestAnimationFrame(() => {
         resizeFrame = 0;
-        if (portalPhotoReady) ScrollTrigger.refresh();
+        ScrollTrigger.refresh();
       });
     };
+
     window.addEventListener("resize", refreshOnViewportChange, { passive: true });
     window.addEventListener("orientationchange", refreshOnViewportChange);
     window.visualViewport?.addEventListener("resize", refreshOnViewportChange);
     const portalResizeObserver = new ResizeObserver(refreshOnViewportChange);
     portalResizeObserver.observe(hero);
     portalResizeObserver.observe(heroWord);
-    portalResizeObserver.observe(overlay);
+    portalResizeObserver.observe(motionStage);
 
     const context = gsap.context(() => {
-      // The portal starts as photographic lettering. The glyph grows beyond
-      // the viewport while its counters close gradually into a full-frame image.
-    maskFill.setAttribute("fill", "white");
-    gsap.set(maskFill, { opacity: 0 });
+      const transition = gsap.timeline({
+        scrollTrigger: {
+          trigger: hero,
+          start: "top top",
+          end: () => "+=" + Math.max(1, Math.round(hero.getBoundingClientRect().height)),
+          pin: hero,
+          pinSpacing: false,
+          anticipatePin: 1,
+          scrub: window.matchMedia("(min-width: 761px)").matches ? 1.05 : true,
+          invalidateOnRefresh: true,
+          onRefreshInit: measurePortal,
+        },
+      });
 
-    const transition = gsap.timeline({
-      scrollTrigger: {
-        trigger: hero,
-        start: "top top",
-        // The next section starts immediately after the hero. Pin for exactly
-        // the hero's rendered height so the hand-off lands on section two.
-        end: () => "+=" + Math.max(1, Math.round(hero.getBoundingClientRect().height)),
-        pin: hero,
-        pinSpacing: false,
-        anticipatePin: 1,
-        // Desktop gets a little catch-up smoothing so the large photographic
-        // glyph feels physically connected to the scroll instead of tracking
-        // every wheel tick rigidly. Keep touch scrolling immediate.
-        scrub: window.matchMedia("(min-width: 761px)").matches ? 1.05 : true,
-        invalidateOnRefresh: true,
-        onRefreshInit: measurePortal,
-        onRefresh: renderPortalImage,
-      },
-    });
-
-    transition
-      // The photographic word expands continuously from its measured hero
-      // position until its letterforms pass beyond every viewport edge.
-      .to(glyph, {
+      // VICENTE is only the alpha mask. The existing second section and its
+      // own background remain untouched underneath; the letters simply scale
+      // past the viewport until the complete section is revealed.
+      transition.to(glyph, {
         scale: () => coverScale,
         ease: "none",
         duration: 1,
-      }, 0)
-      // Letter counters close gradually while the glyph is still expanding.
-      // This avoids a late, perceptible switch from text to a full rectangle.
-      .to(maskFill, {
-        opacity: 1,
-        ease: "none",
-        duration: 0.4,
-      }, 0.56)
-      .to(elementsToFade, { opacity: 0, ease: "none", duration: 0.2 }, 0.78)
-      // Both layers use the same source and cover crop. Cross-fade only after
-      // the SVG has become a full-frame image, so the section inherits it
-      // without a visible cut or duplicated image.
-      .to(motionBackground, { autoAlpha: 1, ease: "none", duration: 0.16 }, 0.92)
-      .to(overlay, { autoAlpha: 0, ease: "none", duration: 0.16 }, 0.92);
-
-      document.fonts?.ready.then(refreshOnViewportChange).catch(() => undefined);
+      });
     }, rootElement);
 
+    document.fonts?.ready.then(refreshOnViewportChange).catch(() => undefined);
+
     return () => {
-      portalPhoto.onload = null;
-      portalPhoto.onerror = null;
       window.removeEventListener("resize", refreshOnViewportChange);
       window.removeEventListener("orientationchange", refreshOnViewportChange);
       window.visualViewport?.removeEventListener("resize", refreshOnViewportChange);
@@ -689,34 +601,16 @@ export default function PortfolioExperience() {
           </div>
         </section>
 
-        <div className="portal-morph-overlay">
-          <svg
-            className="portal-morph-svg"
-            viewBox="0 0 100 100"
-            preserveAspectRatio="none"
-            role="img"
-            aria-label={portfolioMedia.gallery[1].alt}
-          >
-            <defs>
-              <mask id="portal-morph-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%">
-                <rect className="portal-morph-mask-fill" x="0" y="0" width="100%" height="100%" fill="black" />
-                <g className="portal-morph-glyph">
-                  <text className="portal-morph-text" fill="white">VICENTE</text>
-                </g>
-              </mask>
-            </defs>
-            <image
-              className="portal-morph-image"
-              href={portfolioMedia.portal.src}
-              x="0"
-              y="0"
-              width="100%"
-              height="100%"
-              preserveAspectRatio="none"
-              mask="url(#portal-morph-mask)"
-            />
-          </svg>
-        </div>
+        <svg className="portal-mask-defs" aria-hidden="true" focusable="false">
+          <defs>
+            <mask id="portal-morph-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%">
+              <rect x="0" y="0" width="100%" height="100%" fill="black" />
+              <g className="portal-morph-glyph">
+                <text className="portal-morph-text" fill="white">VICENTE</text>
+              </g>
+            </mask>
+          </defs>
+        </svg>
         <section className="motion-section" id="motion">
           <div className="motion-stage">
             <div className="motion-background" style={{ backgroundImage: "url(" + portfolioMedia.portal.src + ")" }} />

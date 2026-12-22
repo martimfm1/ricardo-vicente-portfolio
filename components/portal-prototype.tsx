@@ -153,7 +153,7 @@ export default function PortalPrototype() {
             focusable="false"
           >
             <defs>
-              <mask id="rv-portal-mask-wide" maskUnits="userSpaceOnUse">
+              <mask id="rv-portal-mask-wide" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse">
                 <rect x="0" y="0" width="3340" height="1000" fill="#ffffff" />
                 <path
                   d={PORTAL_WORDMARK_PATH}
@@ -181,7 +181,7 @@ export default function PortalPrototype() {
             focusable="false"
           >
             <defs>
-              <mask id="rv-portal-mask-tall" maskUnits="userSpaceOnUse">
+              <mask id="rv-portal-mask-tall" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse">
                 <rect x="0" y="0" width="1000" height="1250" fill="#ffffff" />
                 <path
                   d={PORTAL_WORDMARK_PATH}

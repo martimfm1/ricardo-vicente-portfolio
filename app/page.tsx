@@ -1,14 +1,7 @@
 import type { Metadata } from "next";
-import { Archivo } from "next/font/google";
 import PortalPrototype from "@/components/portal-prototype";
-
-const archivo = Archivo({
-  subsets: ["latin", "latin-ext"],
-  weight: "variable",
-  axes: ["wdth"],
-  variable: "--font-archivo",
-  display: "swap",
-});
+import SiteFooter from "@/components/site-footer";
+import SiteHeader from "@/components/site-header";
 
 export const metadata: Metadata = {
   title: "Ricardo Vicente, 1st AC and Focus Puller",
@@ -21,8 +14,10 @@ export const metadata: Metadata = {
 
 export default function Home() {
   return (
-    <div className={archivo.variable}>
+    <div className="rv-site-fonts">
+      <SiteHeader />
       <PortalPrototype />
+      <SiteFooter />
     </div>
   );
 }

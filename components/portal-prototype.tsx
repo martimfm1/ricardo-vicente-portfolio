@@ -235,6 +235,7 @@ export default function PortalPrototype() {
             </div>
           </div>
         </div>
+        <span className="rv-portal__end-sentinel" aria-hidden="true" />
       </section>
     </main>
   );

@@ -1,5 +1,14 @@
 import type { Metadata, Viewport } from "next";
+import { Archivo } from "next/font/google";
 import "./globals.css";
+
+const archivo = Archivo({
+  subsets: ["latin", "latin-ext"],
+  weight: "variable",
+  axes: ["wdth"],
+  variable: "--font-archivo",
+  display: "swap",
+});
 
 const siteUrl = "https://ricardo-vicente-portfolio.vercel.app";
 const siteName = "Ricardo Vicente";
@@ -91,7 +100,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#090909",
+  themeColor: "#000000",
   colorScheme: "dark",
 };
 
@@ -161,7 +170,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }}
         />
       </head>
-      <body>{children}</body>
+      <body className={archivo.variable}>{children}</body>
     </html>
   );
 }

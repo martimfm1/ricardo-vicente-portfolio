@@ -597,9 +597,72 @@ export default function PortfolioExperience() {
             <div className="cta-content">
               <p>UMA IDEIA. UMA EQUIPA. UMA NOVA IMAGEM.</p>
               <h2 className="contact-title tech-heading" aria-label="A próxima imagem é tua.">
-                <TechText className="cta-tech-line" text="A PRÓXIMA" />
-                <TechText className="cta-tech-line cta-tech-line-accent" text="IMAGEM" />
-                <TechText className="cta-tech-line" text="É TUA." />
+                <TechText className="cta-tech-line" text="A PRÓXIMA" fontFamily='"Geist Mono", monospace'
+                  fontWeight={500}
+                  letterSpacing={-0.02}
+                  accentColor="#ff5a36"
+                  reveal="area"
+                  reach={200}
+                  softness={0.7}
+                  dashLength={2}
+                  dashGap={2}
+                  strokeWidth={1}
+                  specks={32}
+                  selection={true}
+                  labels={true}
+                  draggable={true}
+                  bounce={0.4}
+                  sweep={true}
+                  speed={1}
+                  clickKick={false}
+                  intro="assemble"
+                  introDuration={2.2}
+                  guides={false}
+                  style={{ height: "1em" }} />
+                <TechText className="cta-tech-line" text="IMAGEM" fontFamily='"Geist Mono", monospace'
+                  fontWeight={500}
+                  letterSpacing={-0.02}
+                  accentColor="#ff5a36"
+                  reveal="area"
+                  reach={200}
+                  softness={0.7}
+                  dashLength={2}
+                  dashGap={2}
+                  strokeWidth={1}
+                  specks={32}
+                  selection={true}
+                  labels={true}
+                  draggable={true}
+                  bounce={0.4}
+                  sweep={true}
+                  speed={1}
+                  clickKick={false}
+                  intro="assemble"
+                  introDuration={2.2}
+                  guides={false}
+                  style={{ height: "1em" }} />
+                <TechText className="cta-tech-line" text="É TUA." fontFamily='"Geist Mono", monospace'
+                  fontWeight={500}
+                  letterSpacing={-0.02}
+                  accentColor="#ff5a36"
+                  reveal="area"
+                  reach={200}
+                  softness={0.7}
+                  dashLength={2}
+                  dashGap={2}
+                  strokeWidth={1}
+                  specks={32}
+                  selection={true}
+                  labels={true}
+                  draggable={true}
+                  bounce={0.4}
+                  sweep={true}
+                  speed={1}
+                  clickKick={false}
+                  intro="assemble"
+                  introDuration={2.2}
+                  guides={false}
+                  style={{ height: "1em" }} />
               </h2>
               <div className="cta-bottom">
                 <span>DISPONÍVEL PARA NOVOS PROJECTOS<br />E COLABORAÇÕES.</span>

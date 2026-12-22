@@ -167,10 +167,11 @@ export default function PortfolioExperience() {
 
       if (!hero || !heroWord || !heroTitle || !morphWord) return;
 
+      let coverScale = 1;
       const measureWord = () => {
         const rect = heroWord.getBoundingClientRect();
         const titleStyle = window.getComputedStyle(heroTitle);
-        const coverScale = Math.max(
+        coverScale = Math.max(
           window.innerWidth / Math.max(rect.width, 1),
           window.innerHeight / Math.max(rect.height, 1),
         ) * 2.25;
@@ -184,7 +185,6 @@ export default function PortfolioExperience() {
           lineHeight: titleStyle.lineHeight,
           scale: 1,
           transformOrigin: "50% 50%",
-          "--morph-cover-scale": coverScale,
         });
       };
 
@@ -209,7 +209,7 @@ export default function PortfolioExperience() {
         .to(heroWord, { opacity: 0, ease: "none", duration: 0.015 }, 0)
         .to(morphWord, { opacity: 1, ease: "none", duration: 0.025 }, 0)
         .to(morphWord, {
-          scale: "var(--morph-cover-scale)",
+          scale: () => coverScale,
           ease: "none",
           duration: 0.82,
         }, 0.025)

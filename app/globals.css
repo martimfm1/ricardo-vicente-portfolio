@@ -135,7 +135,7 @@ html.rv-is-loading, html.rv-is-loading body { overflow: hidden !important; }
 .gallery-card figcaption strong { color: var(--paper); font-weight: 400; text-align: right; }
 .gallery-endline { display: flex; justify-content: space-between; margin-top: 110px; padding-top: 18px; border-top: 1px solid var(--line); color: rgba(233,230,223,.42); font-size: 8px; }
 
-.contact-section { position: relative; height: 300svh; min-height: 2100px; padding: 0 8.5vw; display: block; overflow: clip; isolation: isolate; background: #111210; }
+.contact-section { position: relative; height: 135svh; min-height: 135svh; padding: 0 8.5vw; display: block; overflow: clip; isolation: isolate; background: #111210; }
 .cta-image, .cta-image-shade { position: absolute; inset: 0; }
 .cta-image { z-index: -2; background-size: cover; background-position: center 45%; opacity: .42; will-change: transform; }
 .cta-image-shade { z-index: -1; background: linear-gradient(90deg, rgba(6,7,7,.86), rgba(6,7,7,.42) 68%, rgba(6,7,7,.2)), linear-gradient(0deg, rgba(6,7,7,.8), transparent 55%, rgba(6,7,7,.4)); }
@@ -226,7 +226,7 @@ html.rv-is-loading, html.rv-is-loading body { overflow: hidden !important; }
   .gallery-card figcaption { font-size: 7px; padding-top: 11px; }
   .gallery-endline { margin-top: 66px; font-size: 7px; }
 
-  .contact-section { height: 280svh; min-height: 1960px; padding: 0 22px; }
+  .contact-section { height: 130svh; min-height: 130svh; padding: 0 22px; }
   .contact-topline { top: 26px; left: 22px; right: 22px; font-size: 7px; gap: 12px; }
   .cta-stage { min-height: 640px; }
   .cta-content > p { top: 22%; max-width: 220px; font-size: 7px; line-height: 1.7; }

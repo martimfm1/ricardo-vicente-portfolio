@@ -229,6 +229,7 @@ export default function PortfolioExperience() {
             </div>
             <div className="hero-index" aria-hidden="true"><span>RV — 001</span><span>IMAGEM EM MOVIMENTO</span></div>
           </div>
+        </section>
 
         <section className="motion-section" id="motion">
           <div className="motion-topline"><span>01 / MOVIMENTO</span><span>OBSERVAR · ANTECIPAR · CAPTAR</span></div>
@@ -246,7 +247,6 @@ export default function PortfolioExperience() {
             <p>O movimento está nos detalhes.<br />A imagem, na forma como os vemos.</p>
             <span>RICARDO VICENTE — DIRECÇÃO DE IMAGEM</span>
           </div>
-        </section>
         </section>
 
         <section className="work-section" id="work">

@@ -5,6 +5,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { portfolioMedia } from "../config/portfolio-media";
 import PortfolioPreloader from "./portfolio-preloader";
+import TechText from "./tech-text";
 
 function PortalWord() {
   return (
@@ -403,20 +404,19 @@ export default function PortfolioExperience() {
 
     const rootElement = root.current;
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reducedMotion) return;
-
     const section = rootElement.querySelector<HTMLElement>(".contact-section");
-    const rotor = rootElement.querySelector<HTMLElement>(".cta-drum-rotor");
     const topline = rootElement.querySelector<HTMLElement>(".contact-topline");
     const kicker = rootElement.querySelector<HTMLElement>(".cta-content > p");
+    const techLines = Array.from(rootElement.querySelectorAll<HTMLElement>(".cta-tech-line"));
     const bottom = rootElement.querySelector<HTMLElement>(".cta-bottom");
     const footer = rootElement.querySelector<HTMLElement>(".site-footer");
 
-    if (!section || !rotor || !topline || !kicker || !bottom || !footer) return;
+    if (!section || !topline || !kicker || techLines.length !== 3 || !bottom || !footer) return;
 
     const context = gsap.context(() => {
-      gsap.set([topline, kicker, bottom, footer], { autoAlpha: 0, y: 24 });
+      if (reducedMotion) return;
 
+      gsap.set([topline, kicker, ...techLines, bottom, footer], { autoAlpha: 0, y: 22 });
       const reveal = gsap.timeline({
         scrollTrigger: {
           trigger: section,
@@ -428,21 +428,17 @@ export default function PortfolioExperience() {
       });
 
       reveal
-        .fromTo(
-          rotor,
-          { rotationX: -60 },
-          { rotationX: 300, ease: "none", duration: 1 },
-          0,
-        )
-        .to(topline, { autoAlpha: 1, y: 0, duration: 0.08, ease: "none" }, 0.08)
-        .to(kicker, { autoAlpha: 1, y: 0, duration: 0.1, ease: "none" }, 0.16)
+        .to(topline, { autoAlpha: 1, y: 0, duration: 0.07, ease: "none" }, 0.04)
+        .to(kicker, { autoAlpha: 1, y: 0, duration: 0.08, ease: "none" }, 0.12)
+        .to(techLines[0], { autoAlpha: 1, y: 0, duration: 0.1, ease: "none" }, 0.22)
+        .to(techLines[1], { autoAlpha: 1, y: 0, duration: 0.1, ease: "none" }, 0.38)
+        .to(techLines[2], { autoAlpha: 1, y: 0, duration: 0.1, ease: "none" }, 0.54)
         .to(bottom, { autoAlpha: 1, y: 0, duration: 0.12, ease: "none" }, 0.82)
         .to(footer, { autoAlpha: 1, y: 0, duration: 0.08, ease: "none" }, 0.95);
     }, rootElement);
 
     const refresh = () => ScrollTrigger.refresh();
     document.fonts?.ready.then(refresh).catch(() => undefined);
-
     return () => context.revert();
   }, [isPreloading]);
 
@@ -564,14 +560,11 @@ export default function PortfolioExperience() {
           <div className="cta-stage">
             <div className="cta-content">
               <p>UMA IDEIA. UMA EQUIPA. UMA NOVA IMAGEM.</p>
-              <h2 className="contact-title contact-title-static">A próxima imagem é tua.</h2>
-              <div className="cta-drum" aria-hidden="true">
-                <div className="cta-drum-rotor">
-                  <span className="cta-drum-word">A PRÓXIMA</span>
-                  <span className="cta-drum-word">IMAGEM</span>
-                  <span className="cta-drum-word">É TUA.</span>
-                </div>
-              </div>
+              <h2 className="contact-title tech-heading" aria-label="A próxima imagem é tua.">
+                <TechText className="cta-tech-line" text="A PRÓXIMA" />
+                <TechText className="cta-tech-line cta-tech-line-accent" text="IMAGEM" />
+                <TechText className="cta-tech-line" text="É TUA." />
+              </h2>
               <div className="cta-bottom">
                 <span>DISPONÍVEL PARA NOVOS PROJECTOS<br />E COLABORAÇÕES.</span>
                 <a className="contact-action" href={"mailto:" + portfolioMedia.contact.email}>

@@ -1,11 +1,23 @@
 import type { Metadata, Viewport } from "next";
+import { Archivo } from "next/font/google";
+import { portfolioContent } from "@/config/portfolio-content";
+import { validatePortfolioContent } from "@/lib/content/validate-portfolio";
 import "./globals.css";
 
+const archivo = Archivo({
+  subsets: ["latin", "latin-ext"],
+  weight: "variable",
+  axes: ["wdth"],
+  variable: "--font-archivo",
+  display: "swap",
+});
+
 const siteUrl = "https://ricardo-vicente-portfolio.vercel.app";
-const siteName = "Ricardo Vicente";
-const pageTitle = "Ricardo Vicente — 1.º Assistente de Câmara & Foquista";
-const pageDescription =
-  "Portfólio de Ricardo Vicente, 1.º assistente de câmara e foquista. Descobre trabalhos em cinema, videoclipes, televisão, realização, edição e fotografia. Porto e Lisboa, Portugal.";
+const siteName = portfolioContent.identity.name;
+
+validatePortfolioContent(portfolioContent);
+const pageTitle = `${portfolioContent.identity.name} — ${portfolioContent.identity.role}`;
+const pageDescription = portfolioContent.profile.biography;
 const ogImage = "/og-image.png";
 
 export const metadata: Metadata = {
@@ -91,7 +103,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#090909",
+  themeColor: "#000000",
   colorScheme: "dark",
 };
 
@@ -106,8 +118,8 @@ const structuredData = {
       image: `${siteUrl}${ogImage}`,
       jobTitle: ["1.º Assistente de Câmara", "Foquista", "Focus Puller"],
       description: pageDescription,
-      email: "mailto:ricardoviiicente@gmail.com",
-      sameAs: ["https://www.instagram.com/ricardoviiicente/"],
+      email: `mailto:${portfolioContent.contact.email}`,
+      sameAs: [portfolioContent.contact.instagram],
       knowsAbout: [
         "Assistência de câmara",
         "Focus pulling",
@@ -156,14 +168,12 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="pt-PT">
       <head>
-        <link rel="preload" as="image" href="/background.webp" fetchPriority="high" />
-        <link rel="preload" as="image" href="/portal.webp" fetchPriority="high" />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }}
         />
       </head>
-      <body>{children}</body>
+      <body className={archivo.variable}>{children}</body>
     </html>
   );
 }

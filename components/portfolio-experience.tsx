@@ -178,6 +178,9 @@ export default function PortfolioExperience() {
 
       let coverScale = 1;
       let portalPhotoReady = false;
+      const pointerState = { x: 0, y: 0 };
+      let primaryBackgroundLeft = 0;
+      let primaryBackgroundTop = 0;
 
       // The photograph is a viewport-sized SVG image; only the SVG text mask
       // scales. This keeps the image itself at a constant size throughout.
@@ -200,6 +203,16 @@ export default function PortfolioExperience() {
         portalImage.setAttribute("y", String(imageTop));
         portalImage.setAttribute("width", String(imageWidth));
         portalImage.setAttribute("height", String(imageHeight));
+
+        if (primaryPhoto) {
+          const wordRect = heroWord.getBoundingClientRect();
+          primaryBackgroundLeft = imageLeft - wordRect.left;
+          primaryBackgroundTop = imageTop - wordRect.top;
+          primaryPhoto.style.backgroundSize = imageWidth + "px " + imageHeight + "px";
+          primaryPhoto.style.backgroundPosition =
+            (primaryBackgroundLeft + pointerState.x) + "px " +
+            (primaryBackgroundTop + pointerState.y) + "px";
+        }
       };
 
       const measurePortal = () => {
@@ -245,15 +258,15 @@ export default function PortfolioExperience() {
       };
       portalPhoto.src = portfolioMedia.portal.src;
 
-      const pointerState = { x: 0, y: 0 };
       const updatePointerParallax = () => {
         if (primaryPhoto) {
           primaryPhoto.style.backgroundPosition =
-            "calc(50% + " + pointerState.x.toFixed(2) + "px) calc(50% + " + pointerState.y.toFixed(2) + "px)";
+            (primaryBackgroundLeft + pointerState.x) + "px " +
+            (primaryBackgroundTop + pointerState.y) + "px";
         }
         gsap.set(portalImage, {
-          x: pointerState.x * 0.7,
-          y: pointerState.y * 0.7,
+          x: pointerState.x,
+          y: pointerState.y,
           force3D: true,
         });
       };

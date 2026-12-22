@@ -47,9 +47,9 @@ export default function PortfolioExperience() {
       if (hero && portal && baseWord && heroCopy) {
         const portalTimeline = gsap.timeline({
           scrollTrigger: {
-            trigger: hero,
+            trigger: journey,
             start: "top top",
-            end: mobile ? "+=125%" : "+=165%",
+            end: mobile ? "+=115%" : "+=145%",
             pin: true,
             scrub: mobile ? 0.65 : 0.85,
             anticipatePin: 1,
@@ -60,9 +60,10 @@ export default function PortfolioExperience() {
         portalTimeline
           .to(heroCopy, { opacity: 0.1, y: mobile ? -10 : -24, duration: 0.25 }, 0)
           .to(baseWord, { opacity: 0, duration: 0.12 }, 0)
-          .to(portal, { opacity: 1, scale: mobile ? 13 : 18, duration: 0.82, ease: "none" }, 0)
-          .to(hero, { opacity: 0, duration: 0.18, ease: "none" }, 0.82)
-          .to(".hero-shade", { opacity: 0.06, duration: 0.8, ease: "none" }, 0.12);
+          .to(portal, { opacity: 1, scale: mobile ? 14 : 19, duration: 0.86, ease: "none" }, 0)
+                    .to(heroCopy, { opacity: 0, duration: 0.2, ease: "none" }, 0.68)
+          .to(hero, { opacity: 0, duration: 0.2, ease: "none" }, 0.82)
+          .to(".hero-shade", { opacity: 0, duration: 0.55, ease: "none" }, 0.35);
       }
 
       const motionImage = root.current?.querySelector<HTMLElement>(".motion-image");

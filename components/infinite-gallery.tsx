@@ -262,7 +262,7 @@ export default function InfiniteGallery({ items }: GalleryProps) {
               const rz = hash(zCell, xCell, yCell, seed + 29);
               const sizeRandom = hash(xCell + slot, yCell - slot, zCell, seed + 47);
               const itemRandom = hash(xCell, yCell + slot, zCell - slot, seed + 71);
-              const imageIndex = Math.floor(itemRandom * Math.max(items.length, 1));
+              const imageIndex = Math.min(items.length - 1, Math.floor(itemRandom * Math.max(items.length, 1)));
               const item = items[imageIndex];
               const texture = textures[imageIndex];
               if (!item || !texture?.ready) continue;
@@ -539,6 +539,13 @@ export default function InfiniteGallery({ items }: GalleryProps) {
       event.currentTarget.setPointerCapture(event.pointerId);
     }
     if (!pointer.dragging) return;
+
+    if (focusIdRef.current || returningRef.current) {
+      focusIdRef.current = null;
+      returnCameraRef.current = null;
+      returningRef.current = false;
+      setActiveIndex(null);
+    }
 
     const deltaX = event.clientX - pointer.lastX;
     const deltaY = event.clientY - pointer.lastY;

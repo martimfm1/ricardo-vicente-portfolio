@@ -160,42 +160,60 @@ export default function PortfolioExperience() {
     if (reducedMotion) return;
 
     const context = gsap.context(() => {
-      const heroScene = root.current?.querySelector<HTMLElement>(".hero-portal-scene");
-      const motionSection = root.current?.querySelector<HTMLElement>(".motion-section");
+      const hero = root.current?.querySelector<HTMLElement>(".hero-stage");
+      const heroWord = root.current?.querySelector<HTMLElement>(".hero-portal-word");
+      const heroTitle = root.current?.querySelector<HTMLElement>(".hero-title");
+      const morphWord = root.current?.querySelector<HTMLElement>(".portal-morph-word");
 
-      if (!heroScene || !motionSection) return;
+      if (!hero || !heroWord || !heroTitle || !morphWord) return;
 
-      // Keep the hero completely intact. The portal becomes a separate,
-      // fixed cinematic layer that bridges the natural scroll into section 2.
-      gsap.set(heroScene, {
-        position: "fixed",
-        inset: 0,
-        clipPath: "inset(48% 42% 48% 42%)",
-        opacity: 0,
-      });
+      let coverScale = 1;
+      const measureWord = () => {
+        const rect = heroWord.getBoundingClientRect();
+        const titleStyle = window.getComputedStyle(heroTitle);
+        coverScale = Math.max(
+          window.innerWidth / Math.max(rect.width, 1),
+          window.innerHeight / Math.max(rect.height, 1),
+        ) * 2.25;
 
+        gsap.set(morphWord, {
+          left: rect.left,
+          top: rect.top - hero.getBoundingClientRect().top,
+          fontSize: titleStyle.fontSize,
+          fontWeight: titleStyle.fontWeight,
+          letterSpacing: titleStyle.letterSpacing,
+          lineHeight: titleStyle.lineHeight,
+          scale: 1,
+          transformOrigin: "50% 50%",
+        });
+      };
+
+      measureWord();
+      gsap.set(morphWord, { opacity: 0 });
+
+      // The word's photographic letterforms expand to cover the viewport.
+      // Section two travels underneath, as if the whole experience emerges
+      // from inside the image held by the letters.
       const transition = gsap.timeline({
         scrollTrigger: {
-          trigger: motionSection,
-          start: "top bottom",
-          end: "top top",
-          scrub: 0.8,
+          trigger: hero,
+          start: "top top",
+          end: "bottom top",
+          scrub: 0.85,
           invalidateOnRefresh: true,
+          onRefreshInit: measureWord,
         },
       });
 
       transition
-        .to(heroScene, {
-          clipPath: "inset(0% 0% 0% 0%)",
-          opacity: 1,
+        .to(heroWord, { opacity: 0, ease: "none", duration: 0.015 }, 0)
+        .to(morphWord, { opacity: 1, ease: "none", duration: 0.025 }, 0)
+        .to(morphWord, {
+          scale: () => coverScale,
           ease: "none",
-          duration: 0.68,
-        }, 0)
-        .to(heroScene, {
-          opacity: 0,
-          ease: "none",
-          duration: 0.32,
-        }, 0.68);
+          duration: 0.82,
+        }, 0.025)
+        .to(morphWord, { opacity: 0, ease: "none", duration: 0.155 }, 0.845);
     }, root);
 
     const refresh = () => ScrollTrigger.refresh();
@@ -209,6 +227,12 @@ export default function PortfolioExperience() {
   return (
     <>
       <main ref={root} inert={isPreloading}>
+        <div className="portal-morph-overlay" aria-hidden="true">
+          <span
+            className="portal-morph-word"
+            style={{ backgroundImage: "url(" + portfolioMedia.portal.src + ")" }}
+          >VICENTE</span>
+        </div>
         <section className="hero-journey" id="top" aria-labelledby="hero-title">
           <div className="hero-stage">
             <header className="site-nav">
@@ -230,7 +254,6 @@ export default function PortfolioExperience() {
             </header>
 
             <div className="hero-background" style={{ backgroundImage: "url(" + portfolioMedia.hero.src + ")" }} />
-            <div className="hero-portal-scene" style={{ backgroundImage: "url(" + portfolioMedia.portal.src + ")" }} aria-hidden="true" />
             <div className="hero-shade" />
             <div className="hero-content">
               <div className="hero-copy">

@@ -4,7 +4,7 @@ import PortalPrototype from "@/components/portal-prototype";
 
 const archivo = Archivo({
   subsets: ["latin", "latin-ext"],
-  weight: "100 900",
+  weight: "variable",
   axes: ["wdth"],
   variable: "--font-archivo",
   display: "swap",

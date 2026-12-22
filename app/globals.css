@@ -101,7 +101,8 @@ html.rv-is-loading, html.rv-is-loading body { overflow: hidden !important; }
 .motion-section { position: relative; z-index: 40; height: 190svh; min-height: 190svh; padding: 0; background: transparent; color: var(--paper); overflow: clip; }
 .motion-heading-line { display: block; }
 .motion-topline { position: absolute; z-index: 3; top: 30px; left: 8.5vw; right: 8.5vw; display: flex; justify-content: space-between; gap: 16px; color: rgba(255,255,255,.72); margin: 0; text-shadow: 0 1px 18px rgba(0,0,0,.3); }
-.motion-stage { position: sticky; z-index: 40; top: 0; height: 100svh; min-height: 640px; overflow: hidden; background: transparent; }
+.motion-stage { position: sticky; z-index: 40; top: 0; height: 100svh; min-height: 640px; overflow: hidden; background: #171716; }
+.motion-background { position: absolute; z-index: 0; inset: 0; background-position: center 48%; background-size: cover; background-repeat: no-repeat; opacity: 0; will-change: opacity; }
 .motion-image-shade { position: absolute; z-index: 1; inset: 0; opacity: 1; background: linear-gradient(90deg, rgba(5,6,6,.68), rgba(5,6,6,.08) 80%), linear-gradient(0deg, rgba(5,6,6,.36), transparent 45%); }
 .motion-copy { position: absolute; z-index: 2; left: 8.5%; bottom: 17%; color: var(--paper); }
 .motion-copy > p, .motion-caption { color: rgba(233,230,223,.7); font: 8px var(--mono); letter-spacing: .17em; }

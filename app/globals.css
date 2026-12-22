@@ -75,8 +75,8 @@ html.rv-is-loading, html.rv-is-loading body { overflow: hidden !important; }
   display: block;
   width: 100vw;
   height: 100svh;
-  overflow: visible;
-  opacity: 0;
+  overflow: hidden;
+  opacity: 1;
   pointer-events: none;
 }
 .portal-morph-glyph { transform-box: fill-box; transform-origin: 50% 50%; will-change: transform; }

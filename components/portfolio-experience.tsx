@@ -412,6 +412,7 @@ export default function PortfolioExperience() {
 
     const rootElement = root.current;
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const mobile = window.matchMedia("(max-width: 760px)").matches;
     const section = rootElement.querySelector<HTMLElement>(".contact-section");
     const topline = rootElement.querySelector<HTMLElement>(".contact-topline");
     const kicker = rootElement.querySelector<HTMLElement>(".cta-content > p");
@@ -424,13 +425,13 @@ export default function PortfolioExperience() {
     const context = gsap.context(() => {
       if (reducedMotion) return;
 
-      gsap.set([topline, kicker, ...techLines, bottom, footer], { autoAlpha: 0, y: 22 });
+      gsap.set([topline, kicker, ...techLines, bottom, footer], { autoAlpha: 0, y: mobile ? 12 : 22 });
       const reveal = gsap.timeline({
         scrollTrigger: {
           trigger: section,
-          start: "top 85%",
-          end: "bottom bottom",
-          scrub: 0.35,
+          start: mobile ? "top 92%" : "top 85%",
+          end: mobile ? "bottom 82%" : "bottom bottom",
+          scrub: mobile ? 0.2 : 0.35,
           invalidateOnRefresh: true,
         },
       });
@@ -566,7 +567,7 @@ export default function PortfolioExperience() {
             {portfolioMedia.gallery.map((item, index) => (
               <figure className={"gallery-card gallery-card-" + (index + 1)} key={item.src}>
                 <div className="gallery-image-wrap">
-                  <img className="gallery-image" src={item.src} alt={item.alt} loading="lazy" />
+                  <img className="gallery-image" src={item.src} alt={item.alt} loading="lazy" decoding="async" />
                   <span className="gallery-image-number">0{index + 1}</span>
                 </div>
                 <figcaption>

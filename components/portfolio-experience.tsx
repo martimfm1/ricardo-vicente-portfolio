@@ -4,128 +4,20 @@ import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { portfolioMedia } from "../config/portfolio-media";
-import InfiniteGallery from "./infinite-gallery";
 import PortfolioPreloader from "./portfolio-preloader";
 
-const morphWords = ["TRABALHOS", "PERCURSO", "CONTACTO"];
-const morphTargets = ["#work", "#about", "#contact"];
-
-function ScrollMorphStrip() {
-  const [wordIndex, setWordIndex] = useState(0);
-  const wordRef = useRef<HTMLSpanElement | null>(null);
-  const word = morphWords[wordIndex];
-
-  useEffect(() => {
-    gsap.registerPlugin(ScrollTrigger);
-    const triggers = morphTargets.map((selector, index) =>
-      ScrollTrigger.create({
-        trigger: selector,
-        start: "top 58%",
-        onEnter: () => setWordIndex(index),
-        onEnterBack: () => setWordIndex(index),
-      }),
-    );
-
-    return () => triggers.forEach((trigger) => trigger.kill());
-  }, []);
-
-  useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const letters = wordRef.current?.querySelectorAll<HTMLElement>(".morph-letter");
-    if (!letters?.length) return;
-
-    const tween = gsap.fromTo(
-      letters,
-      { yPercent: 115, opacity: 0, filter: "blur(9px)", rotateX: -45 },
-      {
-        yPercent: 0,
-        opacity: 1,
-        filter: "blur(0px)",
-        rotateX: 0,
-        duration: 0.72,
-        stagger: 0.027,
-        ease: "power3.out",
-      },
-    );
-
-    return () => {
-      tween.kill();
-    };
-  }, [wordIndex]);
-
-  return (
-    <div className="section-morph-bar" aria-label={"Secção actual: " + word}>
-      <span className="morph-brand">RICARDO VICENTE<span>.</span></span>
-      <span className="morph-current">
-        <span className="morph-current-label">A EXPLORAR</span>
-        <span className="morph-word" ref={wordRef} aria-live="polite" aria-label={word}>
-          {Array.from(word).map((letter, index) => (
-            <span className="morph-letter" key={word + "-" + index}>
-              {letter}
-            </span>
-          ))}
-        </span>
-      </span>
-    </div>
-  );
-}
-
-
 function PortalWord() {
-  const [active, setActive] = useState(false);
-
   return (
-    <button
-      className={"hero-word hero-portal-word" + (active ? " is-engaged" : "")}
-      type="button"
-      data-portal-text="VICENTE"
-      aria-label="VICENTE — explorar o portal fotográfico"
-      aria-pressed={active}
-      onPointerEnter={(event) => {
-        if (event.pointerType !== "touch") setActive(true);
-      }}
-      onPointerLeave={(event) => {
-        if (event.pointerType !== "touch") setActive(false);
-      }}
-      onFocus={(event) => {
-        if (event.currentTarget.matches(":focus-visible")) setActive(true);
-      }}
-      onBlur={() => setActive(false)}
-      onClick={() => {
-        if (window.matchMedia("(hover: none)").matches) {
-          setActive((current) => !current);
-        }
-      }}
-    >
-      VICENTE
+    <span className="hero-portal-word" aria-label="VICENTE">
+      <span className="portal-word-base" aria-hidden="true">VICENTE</span>
       <span
-        className="portal-photo-layer portal-photo-primary"
+        className="portal-photo-primary"
         aria-hidden="true"
         style={{ backgroundImage: "url(" + portfolioMedia.portal.src + ")" }}
       >
         VICENTE
       </span>
-      {active ? (
-        <>
-          <span
-            className="portal-photo-layer portal-photo-refraction"
-            aria-hidden="true"
-            style={{ backgroundImage: "url(" + portfolioMedia.gallery[2].src + ")" }}
-          >
-            VICENTE
-          </span>
-          <span
-            className="portal-photo-layer portal-photo-depth"
-            aria-hidden="true"
-            style={{ backgroundImage: "url(" + portfolioMedia.portal.src + ")" }}
-          >
-            VICENTE
-          </span>
-        </>
-      ) : null}
-      <span className="portal-energy-layer" aria-hidden="true">VICENTE</span>
-      <span className="portal-light-layer" aria-hidden="true">VICENTE</span>
-    </button>
+    </span>
   );
 }
 
@@ -138,59 +30,76 @@ export default function PortfolioExperience() {
     if (!root.current) return;
 
     gsap.registerPlugin(ScrollTrigger);
-    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const mobile = window.matchMedia("(max-width: 760px)").matches;
 
     const context = gsap.context(() => {
-      const heroStage = root.current?.querySelector<HTMLElement>(".hero-stage");
-      const portalWord = root.current?.querySelector<HTMLElement>(".hero-line-second .hero-portal-word");
-      const portalImage = root.current?.querySelector<HTMLElement>(".portal-photo-primary");
-
-      if (prefersReducedMotion) {
-        gsap.set(".js-reveal, .reveal-up, .reveal-line", { clearProps: "all" });
-        if (portalImage) gsap.set(portalImage, { opacity: 0.36 });
+      if (reducedMotion) {
+        gsap.set(".motion-image, .gallery-image, .cta-image", { clearProps: "all" });
         return;
       }
 
-      const intro = gsap.timeline({ defaults: { ease: "power3.out" } });
-      intro
-        .fromTo(".hero-overline", { y: 20, opacity: 0, filter: "blur(8px)" }, { y: 0, opacity: 1, filter: "blur(0px)", duration: 0.8 })
-        .fromTo(
-          ".hero-word",
-          { yPercent: 112, rotate: 2, opacity: 0, filter: "blur(12px)" },
-          { yPercent: 0, rotate: 0, opacity: 1, filter: "blur(0px)", duration: 1.15, stagger: 0.13 },
-          "-=0.4",
-        )
-        .fromTo(".hero-foot", { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8 }, "-=0.5");
+      const hero = root.current?.querySelector<HTMLElement>(".hero-stage");
+      const portal = root.current?.querySelector<HTMLElement>(".portal-photo-primary");
+      const baseWord = root.current?.querySelector<HTMLElement>(".portal-word-base");
+      const heroCopy = root.current?.querySelector<HTMLElement>(".hero-copy");
 
-      if (heroStage && portalWord && portalImage) {
-        gsap.fromTo(
-          portalWord,
-          { "--portal-scroll-opacity": 0.2 },
-          {
-            "--portal-scroll-opacity": 0.64,
-            ease: "none",
-            scrollTrigger: {
-              trigger: heroStage,
-              start: "top top",
-              end: "bottom top",
-              scrub: 0.7,
-              invalidateOnRefresh: true,
-            },
+      if (hero && portal && baseWord && !mobile) {
+        const portalTimeline = gsap.timeline({
+          scrollTrigger: {
+            trigger: hero,
+            start: "top top",
+            end: "+=145%",
+            pin: true,
+            scrub: 0.85,
+            anticipatePin: 1,
+            invalidateOnRefresh: true,
           },
-        );
+        });
 
+        portalTimeline
+          .to(heroCopy, { opacity: 0.12, y: -24, duration: 0.25 }, 0)
+          .to(baseWord, { opacity: 0, duration: 0.12 }, 0)
+          .to(portal, { opacity: 1, scale: 17, duration: 1, ease: "none" }, 0)
+          .to(".hero-shade", { opacity: 0.08, duration: 0.8, ease: "none" }, 0.12);
+      } else if (hero && portal && baseWord) {
+        gsap.to(portal, {
+          opacity: 1,
+          scale: 1.14,
+          ease: "none",
+          scrollTrigger: {
+            trigger: hero,
+            start: "top top",
+            end: "bottom top",
+            scrub: 0.7,
+          },
+        });
+        gsap.to(baseWord, {
+          opacity: 0,
+          ease: "none",
+          scrollTrigger: {
+            trigger: hero,
+            start: "center center",
+            end: "bottom top",
+            scrub: 0.7,
+          },
+        });
+      }
+
+      const motionImage = root.current?.querySelector<HTMLElement>(".motion-image");
+      if (motionImage) {
         gsap.fromTo(
-          portalImage,
-          { backgroundPosition: "50% 44%", scale: 1.045 },
+          motionImage,
+          { xPercent: mobile ? -2 : -7, scale: 1.16 },
           {
-            backgroundPosition: "50% 58%",
-            scale: 1,
+            xPercent: mobile ? 2 : 7,
+            scale: 1.06,
             ease: "none",
             scrollTrigger: {
-              trigger: heroStage,
-              start: "top top",
+              trigger: ".motion-section",
+              start: "top bottom",
               end: "bottom top",
-              scrub: 0.7,
+              scrub: 0.8,
               invalidateOnRefresh: true,
             },
           },
@@ -198,44 +107,93 @@ export default function PortfolioExperience() {
       }
 
       gsap.fromTo(
-        ".about-image-frame",
-        { clipPath: "inset(16% 12% 16% 12%)", scale: 0.95 },
+        ".motion-copy > *",
+        { y: 32, opacity: 0 },
         {
-          clipPath: "inset(0% 0% 0% 0%)",
-          scale: 1,
-          duration: 1.25,
-          ease: "power3.inOut",
-          scrollTrigger: { trigger: ".about-section", start: "top 68%" },
+          y: 0,
+          opacity: 1,
+          duration: 0.8,
+          stagger: 0.1,
+          ease: "power3.out",
+          scrollTrigger: { trigger: ".motion-copy", start: "top 78%" },
         },
       );
 
-      gsap.from(".about-copy > *", {
-        y: 34,
-        opacity: 0,
-        filter: "blur(6px)",
-        duration: 0.8,
-        stagger: 0.09,
-        ease: "power3.out",
-        scrollTrigger: { trigger: ".about-copy", start: "top 76%" },
+      gsap.utils.toArray<HTMLElement>(".gallery-card").forEach((card, index) => {
+        const image = card.querySelector<HTMLElement>(".gallery-image");
+        if (!image) return;
+        const distance = mobile ? 7 + (index % 2) * 3 : 13 + (index % 3) * 6;
+
+        gsap.fromTo(
+          image,
+          { yPercent: -distance, scale: 1.12 },
+          {
+            yPercent: distance,
+            scale: 1.04,
+            ease: "none",
+            scrollTrigger: {
+              trigger: card,
+              start: "top bottom",
+              end: "bottom top",
+              scrub: 0.72,
+              invalidateOnRefresh: true,
+            },
+          },
+        );
+
+        gsap.fromTo(
+          card,
+          { y: 42, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.75,
+            ease: "power3.out",
+            scrollTrigger: { trigger: card, start: "top 88%" },
+          },
+        );
       });
 
-      gsap.from(".contact-main > *", {
-        y: 42,
-        opacity: 0,
-        filter: "blur(8px)",
-        duration: 0.9,
-        stagger: 0.11,
-        ease: "power3.out",
-        scrollTrigger: { trigger: ".contact-section", start: "top 72%" },
-      });
+      gsap.fromTo(
+        ".cta-content > *",
+        { y: 36, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.8,
+          stagger: 0.1,
+          ease: "power3.out",
+          scrollTrigger: { trigger: ".contact-section", start: "top 72%" },
+        },
+      );
+
+      const ctaImage = root.current?.querySelector<HTMLElement>(".cta-image");
+      if (ctaImage) {
+        gsap.fromTo(
+          ctaImage,
+          { scale: 1.16, yPercent: -3 },
+          {
+            scale: 1.04,
+            yPercent: 3,
+            ease: "none",
+            scrollTrigger: {
+              trigger: ".contact-section",
+              start: "top bottom",
+              end: "bottom top",
+              scrub: 0.9,
+            },
+          },
+        );
+      }
     }, root);
 
     const refresh = () => ScrollTrigger.refresh();
     document.fonts?.ready.then(refresh).catch(() => undefined);
-    window.addEventListener("resize", refresh, { passive: true });
+    const resizeObserver = new ResizeObserver(() => ScrollTrigger.refresh());
+    if (root.current) resizeObserver.observe(root.current);
 
     return () => {
-      window.removeEventListener("resize", refresh);
+      resizeObserver.disconnect();
       context.revert();
     };
   }, []);
@@ -244,115 +202,113 @@ export default function PortfolioExperience() {
 
   return (
     <>
-    <main ref={root} inert={isPreloading}>
-      <section className="hero-journey" id="top" aria-labelledby="hero-title">
-        <div className="hero-stage">
-          <header className="site-nav">
-            <a className="brand-mark" href="#top" aria-label="Ricardo Vicente — início" onClick={closeMenu}>
-              RV<span>.</span>
-            </a>
-            <nav className={menuOpen ? "nav-links is-open" : "nav-links"} aria-label="Navegação principal">
-              <a href="#work" onClick={closeMenu}>TRABALHOS</a>
-              <a href="#about" onClick={closeMenu}>PERCURSO</a>
-              <a href="#contact" onClick={closeMenu}>CONTACTO</a>
-            </nav>
-            <button
-              className="menu-toggle"
-              type="button"
-              aria-label={menuOpen ? "Fechar menu" : "Abrir menu"}
-              aria-expanded={menuOpen}
-              onClick={() => setMenuOpen((open) => !open)}
-            >
-              <span />
-              <span />
-            </button>
-          </header>
+      <main ref={root} inert={isPreloading}>
+        <section className="hero-journey" id="top" aria-labelledby="hero-title">
+          <div className="hero-stage">
+            <header className="site-nav">
+              <a className="brand-mark" href="#top" aria-label="Ricardo Vicente — início" onClick={closeMenu}>RV<span>.</span></a>
+              <nav className={menuOpen ? "nav-links is-open" : "nav-links"} aria-label="Navegação principal">
+                <a href="#work" onClick={closeMenu}>TRABALHOS</a>
+                <a href="#motion" onClick={closeMenu}>MOVIMENTO</a>
+                <a href="#contact" onClick={closeMenu}>CONTACTO</a>
+              </nav>
+              <button
+                className="menu-toggle"
+                type="button"
+                aria-label={menuOpen ? "Fechar menu" : "Abrir menu"}
+                aria-expanded={menuOpen}
+                onClick={() => setMenuOpen((open) => !open)}
+              >
+                <span /><span />
+              </button>
+            </header>
 
-          <div className="hero-background" style={{ backgroundImage: "url(" + portfolioMedia.hero.src + ")" }} />
-          <div className="hero-shade" />
-          <div className="hero-grain" />
-          <div className="hero-content">
-            <div className="hero-overline js-reveal">
-              <span>1.º ASSISTENTE DE CÂMARA</span>
-              <span>FOQUISTA · FOTOGRAFIA</span>
+            <div className="hero-background" style={{ backgroundImage: "url(" + portfolioMedia.hero.src + ")" }} />
+            <div className="hero-shade" />
+            <div className="hero-content">
+              <div className="hero-copy">
+                <div className="hero-overline">
+                  <span>1.º ASSISTENTE DE CÂMARA</span>
+                  <span>FOQUISTA · FOTOGRAFIA</span>
+                </div>
+                <h1 className="hero-title" id="hero-title">
+                  <span className="hero-line">RICARDO</span>
+                  <span className="hero-line hero-line-second"><PortalWord /><span className="hero-period">.</span></span>
+                </h1>
+                <div className="hero-foot">
+                  <span>PORTO / LISBOA</span>
+                  <a href="#motion" className="scroll-link"><span>ENTRAR NO UNIVERSO</span><span className="scroll-arrow">↓</span></a>
+                </div>
+              </div>
             </div>
-            <h1 className="hero-title" id="hero-title">
-              <span className="hero-line"><span className="hero-word">RICARDO</span></span>
-              <span className="hero-line hero-line-second">
-                <PortalWord /><span className="hero-period">.</span>
-              </span>
-            </h1>
-            <div className="hero-foot js-reveal">
-              <p>PORTO / LISBOA</p>
-              <a href="#work" className="scroll-link">
-                <span>ENTRAR NO PORTFÓLIO</span>
-                <span className="scroll-arrow">↓</span>
+            <div className="hero-index" aria-hidden="true"><span>RV — 001</span><span>IMAGEM EM MOVIMENTO</span></div>
+          </div>
+        </section>
+
+        <section className="motion-section" id="motion">
+          <div className="motion-topline"><span>01 / MOVIMENTO</span><span>OBSERVAR · ANTECIPAR · CAPTAR</span></div>
+          <div className="motion-stage">
+            <img className="motion-image" src={portfolioMedia.gallery[1].src} alt={portfolioMedia.gallery[1].alt} loading="lazy" />
+            <div className="motion-image-shade" />
+            <div className="motion-copy">
+              <p>MAIS DO QUE UMA IMAGEM</p>
+              <h2>O instante<br /><em>em movimento.</em></h2>
+              <span className="motion-caption">CÂMARA · FOCO · NARRATIVA</span>
+            </div>
+            <span className="motion-frame-index">FRAME 001 / 024</span>
+          </div>
+          <div className="motion-bottomline">
+            <p>O movimento está nos detalhes.<br />A imagem, na forma como os vemos.</p>
+            <span>RICARDO VICENTE — DIRECÇÃO DE IMAGEM</span>
+          </div>
+        </section>
+
+        <section className="work-section" id="work">
+          <div className="work-intro">
+            <div className="section-topline"><span>02 / TRABALHOS SELECCIONADOS</span><span>PORTFÓLIO VISUAL</span></div>
+            <h2 className="section-heading">Cada imagem<br /><em>conta uma história.</em></h2>
+            <p>Uma selecção de imagens, projectos e momentos captados entre diferentes olhares.</p>
+          </div>
+
+          <div className="gallery-grid">
+            {portfolioMedia.gallery.map((item, index) => (
+              <figure className={"gallery-card gallery-card-" + (index + 1)} key={item.src}>
+                <div className="gallery-image-wrap">
+                  <img className="gallery-image" src={item.src} alt={item.alt} loading="lazy" />
+                  <span className="gallery-image-number">0{index + 1}</span>
+                </div>
+                <figcaption>
+                  <span>{item.category}</span>
+                  <strong>{item.title}</strong>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+          <div className="gallery-endline"><span>FIM DA SELECÇÃO</span><span>CONTINUA A EXPLORAR ↓</span></div>
+        </section>
+
+        <section className="contact-section" id="contact">
+          <div className="cta-image" style={{ backgroundImage: "url(" + portfolioMedia.gallery[4].src + ")" }} />
+          <div className="cta-image-shade" />
+          <div className="contact-topline"><span>03 / PRÓXIMO PROJECTO</span><span>PORTO / LISBOA · PORTUGAL</span></div>
+          <div className="cta-content">
+            <p>UMA IDEIA. UMA EQUIPA. UMA NOVA IMAGEM.</p>
+            <h2 className="contact-title">A próxima<br /><em>imagem é tua.</em></h2>
+            <div className="cta-bottom">
+              <span>DISPONÍVEL PARA NOVOS PROJECTOS<br />E COLABORAÇÕES.</span>
+              <a className="contact-action" href={"mailto:" + portfolioMedia.contact.email}>
+                <span>VAMOS CONVERSAR</span><span className="contact-action-arrow">↗</span>
               </a>
             </div>
           </div>
-
-        </div>
-      </section>
-
-      <ScrollMorphStrip />
-
-      <section className="work-section" id="work">
-        <div className="section-topline">
-          <span>TRABALHOS SELECCIONADOS</span>
-          <span>01 — 06</span>
-        </div>
-        <div className="work-heading-wrap">
-          <h2 className="section-heading">Imagem.<br /><em>Em movimento.</em></h2>
-        </div>
-        <InfiniteGallery items={portfolioMedia.gallery} />
-      </section>
-
-      <section className="about-section" id="about">
-        <div className="section-topline about-topline">
-          <span>PERCURSO</span>
-          <span>{portfolioMedia.profile.location}</span>
-        </div>
-        <div className="about-grid">
-          <div className="about-image-column">
-            <div className="about-image-frame">
-              <img src={portfolioMedia.about.src} alt={portfolioMedia.about.alt} loading="lazy" />
-            </div>
-          </div>
-          <div className="about-copy">
-            <p className="about-kicker">{portfolioMedia.profile.role}</p>
-            <h2>Por trás<br /><em>da câmara.</em></h2>
-            <p>{portfolioMedia.profile.bio}</p>
-            <div className="about-specialisms">
-              <span>1.º ASSISTENTE DE CÂMARA</span>
-              <span>FOQUISTA</span>
-              <span>REALIZAÇÃO</span>
-              <span>EDIÇÃO</span>
-              <span>FOTOGRAFIA</span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="contact-section" id="contact">
-        <div className="contact-topline">
-          <span>CONTACTO</span>
-          <span>PORTO / LISBOA · PORTUGAL</span>
-        </div>
-        <div className="contact-main">
-          <p>PROJECTOS E COLABORAÇÕES</p>
-          <h2 className="contact-title">Vamos trabalhar<br /><em>juntos.</em></h2>
-          <div className="contact-links">
-            <a href={"mailto:" + portfolioMedia.contact.email}>EMAIL <span>↗</span></a>
-            <a href={portfolioMedia.contact.instagram} target="_blank" rel="noreferrer">INSTAGRAM <span>↗</span></a>
-          </div>
-        </div>
-        <footer className="site-footer">
-          <span>RICARDO VICENTE<span className="footer-dot">.</span></span>
-          <span>© {new Date().getFullYear()}</span>
-        </footer>
-      </section>
-    </main>
-    {isPreloading ? <PortfolioPreloader onComplete={() => setIsPreloading(false)} /> : null}
+          <footer className="site-footer">
+            <a href="#top">RICARDO VICENTE<span className="footer-dot">.</span></a>
+            <a href={portfolioMedia.contact.instagram} target="_blank" rel="noreferrer">INSTAGRAM ↗</a>
+            <span>© {new Date().getFullYear()}</span>
+          </footer>
+        </section>
+      </main>
+      {isPreloading ? <PortfolioPreloader onComplete={() => setIsPreloading(false)} /> : null}
     </>
   );
 }

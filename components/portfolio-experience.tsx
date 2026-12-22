@@ -134,19 +134,6 @@ export default function PortfolioExperience() {
         );
       });
 
-      gsap.fromTo(
-        ".cta-content > *",
-        { y: 36, opacity: 0 },
-        {
-          y: 0,
-          opacity: 1,
-          duration: 0.8,
-          stagger: 0.1,
-          ease: "power3.out",
-          scrollTrigger: { trigger: ".contact-section", start: "top 72%" },
-        },
-      );
-
       const ctaImage = root.current?.querySelector<HTMLElement>(".cta-image");
       if (ctaImage) {
         gsap.fromTo(
@@ -411,6 +398,54 @@ export default function PortfolioExperience() {
     };
   }, [isPreloading]);
 
+  useEffect(() => {
+    if (isPreloading || !root.current) return;
+
+    const rootElement = root.current;
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reducedMotion) return;
+
+    const section = rootElement.querySelector<HTMLElement>(".contact-section");
+    const rotor = rootElement.querySelector<HTMLElement>(".cta-drum-rotor");
+    const topline = rootElement.querySelector<HTMLElement>(".contact-topline");
+    const kicker = rootElement.querySelector<HTMLElement>(".cta-content > p");
+    const bottom = rootElement.querySelector<HTMLElement>(".cta-bottom");
+    const footer = rootElement.querySelector<HTMLElement>(".site-footer");
+
+    if (!section || !rotor || !topline || !kicker || !bottom || !footer) return;
+
+    const context = gsap.context(() => {
+      gsap.set([topline, kicker, bottom, footer], { autoAlpha: 0, y: 24 });
+
+      const reveal = gsap.timeline({
+        scrollTrigger: {
+          trigger: section,
+          start: "top top",
+          end: "bottom bottom",
+          scrub: 0.8,
+          invalidateOnRefresh: true,
+        },
+      });
+
+      reveal
+        .fromTo(
+          rotor,
+          { rotationX: -60 },
+          { rotationX: 300, ease: "none", duration: 1 },
+          0,
+        )
+        .to(topline, { autoAlpha: 1, y: 0, duration: 0.08, ease: "none" }, 0.08)
+        .to(kicker, { autoAlpha: 1, y: 0, duration: 0.1, ease: "none" }, 0.16)
+        .to(bottom, { autoAlpha: 1, y: 0, duration: 0.12, ease: "none" }, 0.82)
+        .to(footer, { autoAlpha: 1, y: 0, duration: 0.08, ease: "none" }, 0.95);
+    }, rootElement);
+
+    const refresh = () => ScrollTrigger.refresh();
+    document.fonts?.ready.then(refresh).catch(() => undefined);
+
+    return () => context.revert();
+  }, [isPreloading]);
+
   const closeMenu = () => setMenuOpen(false);
 
   return (
@@ -526,14 +561,23 @@ export default function PortfolioExperience() {
           <div className="cta-image" style={{ backgroundImage: "url(" + portfolioMedia.gallery[4].src + ")" }} />
           <div className="cta-image-shade" />
           <div className="contact-topline"><span>03 / PRÓXIMO PROJECTO</span><span>PORTO / LISBOA · PORTUGAL</span></div>
-          <div className="cta-content">
-            <p>UMA IDEIA. UMA EQUIPA. UMA NOVA IMAGEM.</p>
-            <h2 className="contact-title">A próxima<br /><em>imagem é tua.</em></h2>
-            <div className="cta-bottom">
-              <span>DISPONÍVEL PARA NOVOS PROJECTOS<br />E COLABORAÇÕES.</span>
-              <a className="contact-action" href={"mailto:" + portfolioMedia.contact.email}>
-                <span>VAMOS CONVERSAR</span><span className="contact-action-arrow">↗</span>
-              </a>
+          <div className="cta-stage">
+            <div className="cta-content">
+              <p>UMA IDEIA. UMA EQUIPA. UMA NOVA IMAGEM.</p>
+              <h2 className="contact-title contact-title-static">A próxima imagem é tua.</h2>
+              <div className="cta-drum" aria-hidden="true">
+                <div className="cta-drum-rotor">
+                  <span className="cta-drum-word">A PRÓXIMA</span>
+                  <span className="cta-drum-word">IMAGEM</span>
+                  <span className="cta-drum-word">É TUA.</span>
+                </div>
+              </div>
+              <div className="cta-bottom">
+                <span>DISPONÍVEL PARA NOVOS PROJECTOS<br />E COLABORAÇÕES.</span>
+                <a className="contact-action" href={"mailto:" + portfolioMedia.contact.email}>
+                  <span>VAMOS CONVERSAR</span><span className="contact-action-arrow">↗</span>
+                </a>
+              </div>
             </div>
           </div>
           <footer className="site-footer">

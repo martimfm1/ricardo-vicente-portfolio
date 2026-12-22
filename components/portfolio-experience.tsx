@@ -229,13 +229,13 @@ export default function PortfolioExperience() {
     const rootElement = root.current;
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const hero = rootElement.querySelector<HTMLElement>(".hero-stage");
-    const heroWords = Array.from(rootElement.querySelectorAll<HTMLElement>(".hero-portal-word"));
+    const heroWord = rootElement.querySelector<HTMLElement>(".hero-portal-word");
     const svg = rootElement.querySelector<SVGSVGElement>(".portal-mask-defs");
     const glyph = rootElement.querySelector<SVGGElement>(".portal-morph-glyph");
-    const texts = Array.from(rootElement.querySelectorAll<SVGTextElement>(".portal-morph-text"));
-    const motionStage = rootElement.querySelector<HTMLElement>(".motion-stage");
+    const text = rootElement.querySelector<SVGTextElement>(".portal-morph-text");
+    const overlay = rootElement.querySelector<HTMLElement>(".hero-shade");
 
-    if (!hero || heroWords.length !== 2 || !svg || !glyph || texts.length !== 2 || !motionStage) return;
+    if (!hero || !heroWord || !svg || !glyph || !text || !overlay) return;
 
     let coverScale = 1;
     let resizeFrame = 0;
@@ -244,55 +244,39 @@ export default function PortfolioExperience() {
       const width = Math.max(1, hero.clientWidth);
       const height = Math.max(1, hero.clientHeight);
       const heroRect = hero.getBoundingClientRect();
+      const rect = heroWord.getBoundingClientRect();
+      const style = window.getComputedStyle(heroWord);
 
-      // The SVG mask shares the hero's coordinate space. Measuring the two
-      // existing word elements keeps the mask aligned with the real typography.
       svg.setAttribute("viewBox", "0 0 " + width + " " + height);
       svg.setAttribute("width", String(width));
       svg.setAttribute("height", String(height));
 
-      heroWords.forEach((word, index) => {
-        const rect = word.getBoundingClientRect();
-        const style = window.getComputedStyle(word);
-        const text = texts[index];
-        const left = rect.left - heroRect.left;
-        const top = rect.top - heroRect.top;
+      text.textContent = heroWord.textContent?.trim() ?? "";
+      text.setAttribute("font-family", style.fontFamily);
+      text.setAttribute("font-size", style.fontSize);
+      text.setAttribute("font-weight", style.fontWeight);
+      text.setAttribute("letter-spacing", style.letterSpacing);
+      text.setAttribute("text-anchor", "start");
+      text.setAttribute("dominant-baseline", "hanging");
+      text.setAttribute("textLength", String(Math.max(1, rect.width)));
+      text.setAttribute("lengthAdjust", "spacingAndGlyphs");
 
-        text.textContent = word.textContent?.trim() ?? "";
-        text.setAttribute("font-family", style.fontFamily);
-        text.setAttribute("font-size", style.fontSize);
-        text.setAttribute("font-weight", style.fontWeight);
-        text.setAttribute("font-style", style.fontStyle);
-        text.setAttribute("letter-spacing", style.letterSpacing);
-        text.setAttribute("text-anchor", "start");
-        text.setAttribute("dominant-baseline", "hanging");
-        text.setAttribute("textLength", String(Math.max(1, rect.width)));
-        text.setAttribute("lengthAdjust", "spacingAndGlyphs");
-        text.setAttribute("x", "0");
-        text.setAttribute("y", "0");
+      const bounds = text.getBBox();
+      text.setAttribute("x", String(rect.left - heroRect.left - bounds.x));
+      text.setAttribute("y", String(rect.top - heroRect.top + (rect.height - bounds.height) * 0.5 - bounds.y));
 
-        const bounds = text.getBBox();
-        text.setAttribute("x", String(left - bounds.x));
-        text.setAttribute("y", String(top + (rect.height - bounds.height) * 0.5 - bounds.y));
-      });
-
-      const bounds = glyph.getBBox();
-      const centerX = bounds.x + bounds.width * 0.5;
-      const centerY = bounds.y + bounds.height * 0.5;
+      const glyphBounds = glyph.getBBox();
+      const centerX = glyphBounds.x + glyphBounds.width * 0.5;
+      const centerY = glyphBounds.y + glyphBounds.height * 0.5;
       const reachX = Math.max(centerX, width - centerX);
       const reachY = Math.max(centerY, height - centerY);
       coverScale = Math.max(
-        (reachX * 2.35) / Math.max(bounds.width, 1),
-        (reachY * 2.35) / Math.max(bounds.height, 1),
+        (reachX * 2.5) / Math.max(glyphBounds.width, 1),
+        (reachY * 2.5) / Math.max(glyphBounds.height, 1),
         1,
       );
-
       gsap.set(glyph, { svgOrigin: centerX + " " + centerY, force3D: true });
     };
-
-    // With reduced motion, keep the static cut-out: section two remains
-    // visible through both words, but the mask does not expand on scroll.
-    if (reducedMotion) return;
 
     measurePortal();
     const refreshOnViewportChange = () => {
@@ -306,19 +290,23 @@ export default function PortfolioExperience() {
     window.addEventListener("resize", refreshOnViewportChange, { passive: true });
     window.addEventListener("orientationchange", refreshOnViewportChange);
     window.visualViewport?.addEventListener("resize", refreshOnViewportChange);
-    const portalResizeObserver = new ResizeObserver(refreshOnViewportChange);
-    portalResizeObserver.observe(hero);
-    heroWords.forEach((word) => portalResizeObserver.observe(word));
-    portalResizeObserver.observe(motionStage);
+    const observer = new ResizeObserver(refreshOnViewportChange);
+    observer.observe(hero);
+    observer.observe(heroWord);
 
     const context = gsap.context(() => {
-      const transition = gsap.timeline({
+      if (reducedMotion) {
+        gsap.set(overlay, { autoAlpha: 0 });
+        return;
+      }
+
+      const reveal = gsap.timeline({
         scrollTrigger: {
           trigger: hero,
           start: "top top",
-          end: () => "+=" + Math.max(1, Math.round(window.innerHeight * 1.15)),
+          end: () => "+=" + Math.max(1, Math.round(window.innerHeight * 1.25)),
           pin: hero,
-          pinSpacing: false,
+          pinSpacing: true,
           anticipatePin: 1,
           scrub: true,
           invalidateOnRefresh: true,
@@ -326,13 +314,9 @@ export default function PortfolioExperience() {
         },
       });
 
-      // Expand the existing word-shaped cut-out with the scroll. The same
-      // section-two image stays fixed underneath, so the reveal becomes a morph.
-      transition.to(glyph, {
-        scale: () => coverScale,
-        ease: "none",
-        duration: 1,
-      });
+      reveal
+        .to(glyph, { scale: () => coverScale, ease: "none", duration: 1 }, 0)
+        .to(overlay, { autoAlpha: 0, ease: "none", duration: 0.82 }, 0.08);
     }, rootElement);
 
     document.fonts?.ready.then(refreshOnViewportChange).catch(() => undefined);
@@ -341,7 +325,7 @@ export default function PortfolioExperience() {
       window.removeEventListener("resize", refreshOnViewportChange);
       window.removeEventListener("orientationchange", refreshOnViewportChange);
       window.visualViewport?.removeEventListener("resize", refreshOnViewportChange);
-      portalResizeObserver.disconnect();
+      observer.disconnect();
       if (resizeFrame) window.cancelAnimationFrame(resizeFrame);
       context.revert();
     };
@@ -584,8 +568,7 @@ export default function PortfolioExperience() {
             <div className="hero-content">
               <div className="hero-copy">
                 <h1 className="hero-title" id="hero-title">
-                  <span className="hero-line"><PortalWord>RICARDO</PortalWord></span>
-                  <span className="hero-line hero-line-second"><PortalWord>VICENTE</PortalWord></span>
+                  <span className="hero-line"><PortalWord>RICARDO VICENTE</PortalWord></span>
                 </h1>
                 <p className="hero-tagline">{portfolioMedia.profile.role}</p>
                 <div className="hero-foot">
@@ -600,11 +583,10 @@ export default function PortfolioExperience() {
 
         <svg className="portal-mask-defs" aria-hidden="true" focusable="false">
           <defs>
-            <mask id="portal-hero-mask" maskUnits="userSpaceOnUse" mask-type="alpha" x="0" y="0" width="100%" height="100%">
+            <mask id="portal-hero-mask" maskUnits="userSpaceOnUse" mask-type="luminance" x="0" y="0" width="100%" height="100%">
               <rect x="0" y="0" width="100%" height="100%" fill="white" />
               <g className="portal-morph-glyph">
-                <text className="portal-morph-text portal-morph-text-first" fill="transparent">RICARDO</text>
-                <text className="portal-morph-text portal-morph-text-second" fill="transparent">VICENTE</text>
+                <text className="portal-morph-text" fill="black">RICARDO VICENTE</text>
               </g>
             </mask>
           </defs>

@@ -5,7 +5,7 @@ import type { CSSProperties } from 'react';
 
 type Box = { x1: number; y1: number; x2: number; y2: number };
 type Art = { image: HTMLCanvasElement; left: number; top: number };
-type Shape = { char: string; x: number; box: Box };
+type Shape = { char: string; x: number; baseline: number; box: Box };
 type Cell = { x: number; y: number; size: number; dx: number; dy: number; start: number; land: number };
 type Glyph = Shape & {
   offset: { x: number; y: number };
@@ -247,11 +247,11 @@ const TechText = ({
         c.lineCap = 'butt';
         c.strokeStyle = ink;
         if (s.lineStyle !== 'solid') c.setLineDash([Math.max(1, s.dashLength), Math.max(1, s.dashGap)]);
-        c.strokeText(glyph.char, glyph.x, view.baseline);
+        c.strokeText(glyph.char, glyph.x, glyph.baseline);
         c.setLineDash([]);
         c.globalCompositeOperation = 'destination-out';
         c.fillStyle = '#000000';
-        c.fillText(glyph.char, glyph.x, view.baseline);
+        c.fillText(glyph.char, glyph.x, glyph.baseline);
         c.globalCompositeOperation = 'source-over';
       } else {
         c.fillStyle = ink;
@@ -286,88 +286,115 @@ const TechText = ({
       }
 
       const probe = scratchCtx;
+      const textLines = s.text.split("\n");
       setFont(probe, s, s.fontSize);
-      let m = probe.measureText(s.text);
+      const initialMetrics = textLines.map(line => probe.measureText(line || " "));
+      const maxInitialWidth = Math.max(1, ...initialMetrics.map(metric => metric.width));
+      const initialAscent = Math.max(1, ...initialMetrics.map(metric => metric.actualBoundingBoxAscent));
+      const initialDescent = Math.max(0, ...initialMetrics.map(metric => metric.actualBoundingBoxDescent));
+      const lineAdvanceRatio = 0.84;
       const fit = Math.min(
         1,
-        (width * 0.9) / Math.max(m.actualBoundingBoxLeft + m.actualBoundingBoxRight, 1),
-        (height * 0.66) / Math.max(m.actualBoundingBoxAscent + m.actualBoundingBoxDescent, 1)
+        (width * 0.9) / maxInitialWidth,
+        (height * 0.9) / Math.max(1, s.fontSize * (1 + (textLines.length - 1) * lineAdvanceRatio))
       );
       const size = s.fontSize * fit;
       setFont(probe, s, size);
-      m = probe.measureText(s.text);
-      const inkWidth = m.actualBoundingBoxLeft + m.actualBoundingBoxRight;
-      const inkHeight = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent;
+      const metrics = textLines.map(line => probe.measureText(line || " "));
+      const inkHeight = Math.max(1, ...metrics.map(metric => metric.actualBoundingBoxAscent + metric.actualBoundingBoxDescent));
+      const lineAdvance = size * lineAdvanceRatio;
+      const totalHeight = inkHeight + Math.max(0, textLines.length - 1) * lineAdvance;
+      const firstBaseline = (height - totalHeight) / 2 + Math.max(...metrics.map(metric => metric.actualBoundingBoxAscent));
       const margin = width * 0.05;
-      const start =
-        s.align === 'left' ? margin : s.align === 'right' ? width - margin - inkWidth : (width - inkWidth) / 2;
-      const x = start + m.actualBoundingBoxLeft;
-      const baseline = (height - inkHeight) / 2 + m.actualBoundingBoxAscent;
-      const xHeight = baseline - probe.measureText('x').actualBoundingBoxAscent;
-      const capHeight = baseline - probe.measureText('H').actualBoundingBoxAscent;
-      const ascender = baseline - probe.measureText('d').actualBoundingBoxAscent;
-      const descender = baseline + probe.measureText('p').actualBoundingBoxDescent;
-      const top = baseline - m.actualBoundingBoxAscent;
-      const bottom = baseline + m.actualBoundingBoxDescent;
-      const inkTop = Math.min(top, capHeight) - 2;
-      const inkBottom = Math.max(bottom, baseline) + 2;
-      const next: Word = {
-        size,
-        baseline,
-        left: x - m.actualBoundingBoxLeft,
-        right: x + m.actualBoundingBoxRight,
-        top,
-        bottom,
-        lines: [
+      const previous = glyphs;
+      glyphs = [];
+      const guideLines: Line[] = [];
+      const guideBands: Band[] = [];
+      let globalLeft = width;
+      let globalRight = 0;
+      let globalTop = height;
+      let globalBottom = 0;
+      let glyphIndex = 0;
+
+      textLines.forEach((line, lineIndex) => {
+        const metric = metrics[lineIndex];
+        const baseline = firstBaseline + lineIndex * lineAdvance;
+        const lineWidth = metric.width;
+        const lineStart =
+          s.align === 'left' ? margin : s.align === 'right' ? width - margin - lineWidth : (width - lineWidth) / 2;
+        const lineX = lineStart + metric.actualBoundingBoxLeft;
+        const lineTop = baseline - metric.actualBoundingBoxAscent;
+        const lineBottom = baseline + metric.actualBoundingBoxDescent;
+        const xHeight = baseline - probe.measureText('x').actualBoundingBoxAscent;
+        const capHeight = baseline - probe.measureText('H').actualBoundingBoxAscent;
+        const ascender = baseline - probe.measureText('d').actualBoundingBoxAscent;
+        const descender = baseline + probe.measureText('p').actualBoundingBoxDescent;
+        const inkTop = Math.min(lineTop, capHeight) - 2;
+        const inkBottom = Math.max(lineBottom, baseline) + 2;
+        guideLines.push(
           { y: baseline, label: 'baseline' },
           { y: xHeight, label: 'x-height' },
           { y: capHeight, label: 'cap height' },
           ...(capHeight - ascender > Math.max(11, size * 0.06) ? [{ y: ascender, label: 'ascender' }] : []),
           { y: descender, label: 'descender' }
-        ],
-        bands: [
+        );
+        guideBands.push(
           { y0: xHeight, y1: baseline, up: true, order: 0 },
           { y0: capHeight, y1: xHeight, up: true, order: 1 },
           { y0: inkTop, y1: capHeight, up: true, order: 2 },
           { y0: baseline, y1: inkBottom, up: false, order: 1 }
-        ].filter(band => band.y1 - band.y0 > 0.5)
-      };
-      word = next;
+        );
+        globalLeft = Math.min(globalLeft, lineX - metric.actualBoundingBoxLeft);
+        globalRight = Math.max(globalRight, lineX + metric.actualBoundingBoxRight);
+        globalTop = Math.min(globalTop, lineTop);
+        globalBottom = Math.max(globalBottom, lineBottom);
 
-      const chars = Array.from(s.text);
-      const previous = glyphs;
-      glyphs = [];
-      let prefix = '';
-      chars.forEach((char, i) => {
-        prefix += char;
-        const own = probe.measureText(char);
-        const gx = x + probe.measureText(prefix).width - own.width;
-        if (!char.trim()) return;
-        const base = {
-          char,
-          x: gx,
-          box: {
-            x1: gx - own.actualBoundingBoxLeft,
-            y1: baseline - own.actualBoundingBoxAscent,
-            x2: gx + own.actualBoundingBoxRight,
-            y2: baseline + own.actualBoundingBoxDescent
-          }
-        };
-        const kept = previous[glyphs.length];
-        const sameGlyph = kept?.char === char && kept.index === i;
-        glyphs.push({
-          ...base,
-          offset: sameGlyph ? kept.offset : { x: 0, y: 0 },
-          velocity: sameGlyph ? kept.velocity : { x: 0, y: 0 },
-          outline: sameGlyph ? kept.outline : 0,
-          shown: sameGlyph ? kept.shown : 1,
-          cells: null,
-          assembled: 0,
-          index: i,
-          fill: sprite(s, next, base, false, ink),
-          dashes: sprite(s, next, base, true, ink)
+        let prefix = '';
+        Array.from(line).forEach(char => {
+          const own = probe.measureText(char);
+          const gx = lineX + probe.measureText(prefix + char).width - own.width;
+          prefix += char;
+          if (!char.trim()) return;
+          const base: Shape = {
+            char,
+            x: gx,
+            baseline,
+            box: {
+              x1: gx - own.actualBoundingBoxLeft,
+              y1: baseline - own.actualBoundingBoxAscent,
+              x2: gx + own.actualBoundingBoxRight,
+              y2: baseline + own.actualBoundingBoxDescent
+            }
+          };
+          const kept = previous[glyphIndex];
+          const sameGlyph = kept?.char === char && kept.index === glyphIndex;
+          glyphs.push({
+            ...base,
+            offset: sameGlyph ? kept.offset : { x: 0, y: 0 },
+            velocity: sameGlyph ? kept.velocity : { x: 0, y: 0 },
+            outline: sameGlyph ? kept.outline : 0,
+            shown: sameGlyph ? kept.shown : 1,
+            cells: null,
+            assembled: 0,
+            index: glyphIndex,
+            fill: sprite(s, { size, baseline, left: lineX, right: lineX + lineWidth, top: lineTop, bottom: lineBottom, lines: [], bands: [] }, base, false, ink),
+            dashes: sprite(s, { size, baseline, left: lineX, right: lineX + lineWidth, top: lineTop, bottom: lineBottom, lines: [], bands: [] }, base, true, ink)
+          });
+          glyphIndex += 1;
         });
       });
+
+      const next: Word = {
+        size,
+        baseline: firstBaseline,
+        left: globalLeft,
+        right: globalRight,
+        top: globalTop,
+        bottom: globalBottom,
+        lines: guideLines,
+        bands: guideBands.filter(band => band.y1 - band.y0 > 0.5)
+      };
+      word = next;
       if (dragging >= 0 && glyphs[dragging]?.index !== previous[dragging]?.index) dragging = -1;
       if (frame.index >= 0 && glyphs[frame.index]?.char !== previous[frame.index]?.char) frame.index = -1;
       return next;

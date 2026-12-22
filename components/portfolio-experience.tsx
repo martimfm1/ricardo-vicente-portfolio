@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { portfolioMedia, type PortfolioGalleryItem } from "../config/portfolio-media";
@@ -68,271 +68,29 @@ function ScrollMorphStrip() {
   );
 }
 
-type SpinViewerProps = {
+type GalleryProps = {
   items: readonly PortfolioGalleryItem[];
 };
 
-type DragState = {
-  pointerId: number;
-  startX: number;
-  startRotation: number;
-  lastX: number;
-  lastTime: number;
-  velocity: number;
-  moved: boolean;
-};
-
-function wrapIndex(value: number, length: number) {
-  return ((value % length) + length) % length;
-}
-
-function SpinViewer({ items }: SpinViewerProps) {
-  const ringRef = useRef<HTMLDivElement | null>(null);
-  const motion = useRef({ rotation: 0 });
-  const drag = useRef<DragState | null>(null);
-  const suppressClick = useRef(false);
-  const autoplayTween = useRef<gsap.core.Tween | null>(null);
-  const snapTween = useRef<gsap.core.Tween | null>(null);
-  const resumeCall = useRef<gsap.core.Tween | null>(null);
-  const [activeIndex, setActiveIndex] = useState(0);
-
-  const step = 360 / Math.max(items.length, 1);
-
-  const applyRotation = useCallback(
-    (rotation: number) => {
-      motion.current.rotation = rotation;
-      if (ringRef.current) {
-        ringRef.current.style.transform = "rotateY(" + rotation + "deg)";
-      }
-
-      const nextIndex = wrapIndex(Math.round(-rotation / step), items.length);
-      setActiveIndex((current) => (current === nextIndex ? current : nextIndex));
-    },
-    [items.length, step],
-  );
-
-  const goTo = useCallback(
-    (index: number) => {
-      if (!items.length) return;
-      autoplayTween.current?.pause();
-      snapTween.current?.kill();
-      resumeCall.current?.kill();
-
-      const safeIndex = wrapIndex(index, items.length);
-      const baseAngle = -safeIndex * step;
-      const currentAngle = motion.current.rotation;
-      const targetAngle = baseAngle + 360 * Math.round((currentAngle - baseAngle) / 360);
-
-      snapTween.current = gsap.to(motion.current, {
-        rotation: targetAngle,
-        duration: 0.82,
-        ease: "power3.out",
-        onUpdate: () => applyRotation(motion.current.rotation),
-        onComplete: () => {
-          applyRotation(targetAngle);
-          if (autoplayTween.current) {
-            resumeCall.current = gsap.delayedCall(portfolioMedia.spinViewer.resumeDelayMs / 1000, () => {
-              autoplayTween.current?.resume();
-            });
-          }
-        },
-      });
-    },
-    [applyRotation, items.length, step],
-  );
-
-  useEffect(() => {
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const smallScreen = window.matchMedia("(max-width: 760px)").matches;
-
-    if (!reduceMotion && !smallScreen && portfolioMedia.spinViewer.autoplay && items.length > 1) {
-      autoplayTween.current = gsap.to(motion.current, {
-        rotation: -360,
-        duration: portfolioMedia.spinViewer.autoplaySeconds,
-        repeat: -1,
-        ease: "none",
-        onUpdate: () => applyRotation(motion.current.rotation),
-      });
-    }
-
-    return () => {
-      autoplayTween.current?.kill();
-      snapTween.current?.kill();
-      resumeCall.current?.kill();
-    };
-  }, [applyRotation, items.length]);
-
-  const handlePointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (event.pointerType === "mouse" && event.button !== 0) return;
-
-    autoplayTween.current?.pause();
-    snapTween.current?.kill();
-    resumeCall.current?.kill();
-
-    drag.current = {
-      pointerId: event.pointerId,
-      startX: event.clientX,
-      startRotation: motion.current.rotation,
-      lastX: event.clientX,
-      lastTime: performance.now(),
-      velocity: 0,
-      moved: false,
-    };
-
-    event.currentTarget.setPointerCapture(event.pointerId);
-  };
-
-  const handlePointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
-    const activeDrag = drag.current;
-    if (!activeDrag || activeDrag.pointerId !== event.pointerId) return;
-
-    const distance = event.clientX - activeDrag.startX;
-    if (Math.abs(distance) > 4) activeDrag.moved = true;
-
-    const now = performance.now();
-    const elapsed = Math.max(1, now - activeDrag.lastTime);
-    activeDrag.velocity = (event.clientX - activeDrag.lastX) / elapsed;
-    activeDrag.lastX = event.clientX;
-    activeDrag.lastTime = now;
-
-    applyRotation(activeDrag.startRotation + distance * portfolioMedia.spinViewer.sensitivity);
-  };
-
-  const handlePointerUp = (event: ReactPointerEvent<HTMLDivElement>) => {
-    const activeDrag = drag.current;
-    if (!activeDrag || activeDrag.pointerId !== event.pointerId) return;
-
-    suppressClick.current = activeDrag.moved;
-    const momentum = activeDrag.velocity * portfolioMedia.spinViewer.sensitivity * 190;
-    const projectedRotation = motion.current.rotation + momentum;
-    const nextIndex = wrapIndex(Math.round(-projectedRotation / step), items.length);
-
-    drag.current = null;
-    goTo(nextIndex);
-  };
-
-  const handleCardMove = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (event.pointerType !== "mouse") return;
-    const bounds = event.currentTarget.getBoundingClientRect();
-    const x = (event.clientX - bounds.left) / bounds.width - 0.5;
-    const y = (event.clientY - bounds.top) / bounds.height - 0.5;
-
-    event.currentTarget.style.setProperty("--tilt-x", (x * 11) + "deg");
-    event.currentTarget.style.setProperty("--tilt-y", (y * -9) + "deg");
-    event.currentTarget.style.setProperty("--image-shift-x", (x * -12) + "px");
-    event.currentTarget.style.setProperty("--image-shift-y", (y * -12) + "px");
-  };
-
-  const resetCardTilt = (event: ReactPointerEvent<HTMLDivElement>) => {
-    event.currentTarget.style.setProperty("--tilt-x", "0deg");
-    event.currentTarget.style.setProperty("--tilt-y", "0deg");
-    event.currentTarget.style.setProperty("--image-shift-x", "0px");
-    event.currentTarget.style.setProperty("--image-shift-y", "0px");
-  };
-
-  const activeItem = items[activeIndex];
-
+function PortfolioGallery({ items }: GalleryProps) {
   return (
-    <div className="showcase-layout">
-      <div className="spin-column">
-        <div
-          className="spin-stage"
-          role="region"
-          aria-label="Galeria interactiva. Arrasta na horizontal para rodar os trabalhos."
-          onPointerDown={handlePointerDown}
-          onPointerMove={handlePointerMove}
-          onPointerUp={handlePointerUp}
-          onPointerCancel={handlePointerUp}
-        >
-          <svg className="spin-orbit-guide" viewBox="0 0 760 640" fill="none" aria-hidden="true">
-            <ellipse cx="380" cy="320" rx="300" ry="118" />
-            <ellipse cx="380" cy="320" rx="230" ry="90" />
-          </svg>
-
-          <div className="spin-ring" ref={ringRef}>
-            {items.map((item, index) => (
-              <figure
-                className={"spin-card" + (index === activeIndex ? " is-active" : "")}
-                key={item.src + "-" + index}
-                style={{
-                  transform:
-                    "translate(-50%, -50%) rotateY(" +
-                    index * step +
-                    "deg) translateZ(var(--ring-depth, 0px))",
-                }}
-              >
-                <button
-                  className="spin-card-button"
-                  type="button"
-                  aria-label={"Mostrar " + item.title}
-                  aria-pressed={index === activeIndex}
-                  onClick={() => {
-                    if (suppressClick.current) {
-                      suppressClick.current = false;
-                      return;
-                    }
-                    goTo(index);
-                  }}
-                >
-                  <span
-                    className="spin-card-inner"
-                    onPointerMove={handleCardMove}
-                    onPointerLeave={resetCardTilt}
-                  >
-                    <img src={item.src} alt={item.alt} draggable={false} loading="lazy" />
-                    <span className="spin-card-index">{String(index + 1).padStart(2, "0")}</span>
-                  </span>
-                </button>
-              </figure>
-            ))}
-          </div>
-          <div className="spin-stage-vignette" aria-hidden="true" />
-        </div>
-
-        <div className="spin-caption">
-          <span>{portfolioMedia.spinViewer.hint}</span>
-          <span>{String(activeIndex + 1).padStart(2, "0")} / {String(items.length).padStart(2, "0")}</span>
-        </div>
-
-        <div className="spin-active-caption" aria-live="polite">
-          <span>{activeItem.category}</span>
-          <h3>{activeItem.title}</h3>
-        </div>
+    <div className="gallery-viewport" aria-label="Galeria de trabalhos">
+      <div className="gallery-track">
+        {items.map((item, index) => (
+          <figure className="gallery-slide" key={item.src + "-" + index}>
+            <div className="gallery-image-wrap">
+              <img src={item.src} alt={item.alt} loading={index < 2 ? "eager" : "lazy"} draggable={false} />
+              <span className="gallery-slide-number">{String(index + 1).padStart(2, "0")}</span>
+            </div>
+            <figcaption className="gallery-slide-caption">
+              <span>{item.category}</span>
+              <h3>{item.title}</h3>
+            </figcaption>
+          </figure>
+        ))}
       </div>
-
-      <aside className="arc-column" aria-label="Índice de trabalhos">
-        <div className="arc-list">
-          {items.map((item, index) => {
-            let distance = index - activeIndex;
-            if (distance > items.length / 2) distance -= items.length;
-            if (distance < -items.length / 2) distance += items.length;
-
-            const x = Math.sin(distance * 0.42) * 74;
-            const y = distance * 72;
-            const scale = 1 - Math.min(0.2, Math.abs(distance) * 0.055);
-            const opacity = Math.max(0.2, 1 - Math.abs(distance) * 0.22);
-
-            return (
-              <button
-                className={"arc-list-item" + (index === activeIndex ? " is-active" : "")}
-                key={item.src + "-arc-" + index}
-                type="button"
-                aria-pressed={index === activeIndex}
-                style={{
-                  transform: "translate(" + x + "px, " + y + "px) scale(" + scale + ")",
-                  opacity,
-                }}
-                onClick={() => goTo(index)}
-              >
-                <span>{String(index + 1).padStart(2, "0")}</span>
-                <strong>{item.title}</strong>
-                <small>{item.category}</small>
-              </button>
-            );
-          })}
-        </div>
-        <span className="arc-hint">SELECCIONA UM TRABALHO</span>
-      </aside>
+      <div className="gallery-progress" aria-hidden="true"><span className="gallery-progress-fill" /></div>
+      <span className="gallery-scroll-hint">CONTINUA A DESCER PARA EXPLORAR</span>
     </div>
   );
 }
@@ -496,35 +254,71 @@ export default function PortfolioExperience() {
         }).catch(() => undefined);
       }
 
-      const spinStage = root.current?.querySelector<HTMLElement>(".spin-stage");
-      const spinGuide = root.current?.querySelector<SVGElement>(".spin-orbit-guide");
-      const spinGuidePath = root.current?.querySelector<SVGPathElement>(".spin-orbit-guide ellipse:first-child");
+      const galleryViewport = root.current?.querySelector<HTMLElement>(".gallery-viewport");
+      const galleryTrack = root.current?.querySelector<HTMLElement>(".gallery-track");
+      const galleryProgress = root.current?.querySelector<HTMLElement>(".gallery-progress-fill");
 
-      if (spinStage && spinGuide && spinGuidePath) {
-        const spread = gsap.timeline({
+      if (galleryViewport && galleryTrack && !window.matchMedia("(max-width: 760px)").matches) {
+        const getTravel = () => Math.max(0, galleryTrack.scrollWidth - galleryViewport.clientWidth);
+        const galleryTimeline = gsap.timeline({
           scrollTrigger: {
-            trigger: spinStage,
-            start: "top 78%",
-            end: "top 18%",
-            scrub: 1,
+            trigger: galleryViewport,
+            start: "top top+=58",
+            end: () => "+=" + getTravel(),
+            scrub: 0.9,
+            pin: true,
+            anticipatePin: 1,
             invalidateOnRefresh: true,
           },
         });
 
-        spread
+        galleryTimeline
+          .to(galleryTrack, { x: () => -getTravel(), ease: "none", duration: 1 }, 0)
           .fromTo(
-            spinStage,
-            { "--ring-depth": "0px", scale: 0.76, autoAlpha: 0.45 },
-            { "--ring-depth": portfolioMedia.spinViewer.depth, scale: 1, autoAlpha: 1, ease: "none", duration: 1 },
+            galleryProgress,
+            { scaleX: 0 },
+            { scaleX: 1, ease: "none", duration: 1 },
             0,
-          )
-          .fromTo(
-            spinGuidePath,
-            { strokeDasharray: "1 18", strokeDashoffset: 560 },
-            { strokeDasharray: "4 9", strokeDashoffset: -560, ease: "none", duration: 1 },
-            0,
-          )
-          .to(spinGuide, { rotation: 180, ease: "none", duration: 1 }, 0);
+          );
+
+        galleryTrack.querySelectorAll<HTMLElement>(".gallery-slide").forEach((slide, index) => {
+          const image = slide.querySelector<HTMLElement>(".gallery-image-wrap img");
+          const caption = slide.querySelector<HTMLElement>(".gallery-slide-caption");
+          if (!image || !caption || index === 0) return;
+
+          gsap.fromTo(
+            image,
+            { scale: 1.12, clipPath: "inset(5% 5% 5% 5%)" },
+            {
+              scale: 1,
+              clipPath: "inset(0% 0% 0% 0%)",
+              ease: "none",
+              scrollTrigger: {
+                trigger: slide,
+                containerAnimation: galleryTimeline,
+                start: "left 88%",
+                end: "left 35%",
+                scrub: true,
+              },
+            },
+          );
+          gsap.fromTo(
+            caption,
+            { y: 22, autoAlpha: 0 },
+            {
+              y: 0,
+              autoAlpha: 1,
+              ease: "none",
+              scrollTrigger: {
+                trigger: slide,
+                containerAnimation: galleryTimeline,
+                start: "left 78%",
+                end: "left 48%",
+                scrub: true,
+              },
+            },
+          );
+        });
       }
 
       gsap.fromTo(
@@ -641,7 +435,7 @@ export default function PortfolioExperience() {
         <div className="work-heading-wrap">
           <h2 className="section-heading">Imagem.<br /><em>Em movimento.</em></h2>
         </div>
-        <SpinViewer items={portfolioMedia.gallery} />
+        <PortfolioGallery items={portfolioMedia.gallery} />
       </section>
 
       <section className="about-section" id="about">

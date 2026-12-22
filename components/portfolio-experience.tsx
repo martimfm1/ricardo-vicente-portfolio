@@ -42,6 +42,7 @@ export default function PortfolioExperience() {
       const motionSection = root.current?.querySelector<HTMLElement>(".motion-section");
       const motionStage = root.current?.querySelector<HTMLElement>(".motion-stage");
       const motionShade = motionStage?.querySelector<HTMLElement>(".motion-image-shade");
+      const sharedBackground = root.current?.querySelector<HTMLElement>(".hero-background");
       const motionTopline = root.current?.querySelector<HTMLElement>(".motion-topline");
       const motionCopy = root.current?.querySelector<HTMLElement>(".motion-copy");
       const motionIntro = motionCopy?.querySelector<HTMLElement>("p");
@@ -77,18 +78,20 @@ export default function PortfolioExperience() {
         ];
         gsap.set(revealTargets, { autoAlpha: 0, y: mobile ? 14 : 26 });
         gsap.set(motionShade, { autoAlpha: 0 });
+        if (sharedBackground) gsap.set(sharedBackground, { scale: 1.12, transformOrigin: "50% 50%" });
 
         const contentReveal = gsap.timeline({
           scrollTrigger: {
             trigger: motionSection,
             start: "top top",
             end: "bottom bottom",
-            scrub: mobile ? 0.28 : 0.7,
+            scrub: mobile ? 0.75 : 1.1,
             invalidateOnRefresh: true,
           },
         });
 
         contentReveal
+          .to(sharedBackground, { scale: 1, yPercent: -1.5, filter: "brightness(0.88)", ease: "none", duration: 0.72 }, 0)
           .to(motionTopline, { autoAlpha: 1, y: 0, duration: 0.1, ease: "none" }, mobile ? 0.04 : 0.2)
           .to(motionIntro, { autoAlpha: 1, y: 0, duration: 0.1, ease: "none" }, mobile ? 0.16 : 0.34)
           .to(motionHeadingLineOne, { autoAlpha: 1, y: 0, duration: 0.14, ease: "none" }, mobile ? 0.29 : 0.46)
@@ -137,12 +140,12 @@ export default function PortfolioExperience() {
         gsap.fromTo(
           glyphs,
           {
-            autoAlpha: 0.18,
-            yPercent: 38,
-            scaleX: 0.22,
-            scaleY: 0.78,
-            rotateX: -68,
-            filter: "blur(7px)",
+            autoAlpha: 0.5,
+            yPercent: 16,
+            scaleX: 0.78,
+            scaleY: 0.94,
+            rotateX: -18,
+            filter: "blur(2px)",
             transformOrigin: "50% 85%",
           },
           {
@@ -153,12 +156,12 @@ export default function PortfolioExperience() {
             rotateX: 0,
             filter: "blur(0px)",
             ease: "none",
-            stagger: { each: mobile ? 0.018 : 0.026, from: "start" },
+            stagger: { each: mobile ? 0.012 : 0.018, from: "start" },
             scrollTrigger: {
               trigger: heading,
               start: mobile ? "top 88%" : "top 82%",
               end: mobile ? "top 48%" : "top 42%",
-              scrub: mobile ? 0.3 : 0.55,
+              scrub: mobile ? 0.75 : 1,
               invalidateOnRefresh: true,
             },
           },
@@ -191,11 +194,11 @@ export default function PortfolioExperience() {
 
         gsap.fromTo(
           card,
-          { y: mobile ? 18 : 42, opacity: 0 },
+          { y: mobile ? 12 : 24, opacity: 0 },
           {
             y: 0,
             opacity: 1,
-            duration: mobile ? 0.45 : 0.75,
+            duration: mobile ? 0.6 : 0.9,
             ease: "power3.out",
             scrollTrigger: {
               trigger: card,
@@ -541,6 +544,7 @@ export default function PortfolioExperience() {
   return (
     <>
       <main ref={root} inert={isPreloading}>
+        <div className="hero-background" aria-hidden="true" />
         <section className="hero-journey" id="top" aria-labelledby="hero-title">
           <div className="hero-stage">
 
@@ -565,7 +569,6 @@ export default function PortfolioExperience() {
               </button>
             </header>
 
-            <div className="hero-background" aria-hidden="true" />
             <div className="hero-shade" />
             <div className="hero-content">
               <div className="hero-copy">
@@ -599,7 +602,6 @@ export default function PortfolioExperience() {
 
         <section className="motion-section" id="motion">
           <div className="motion-stage">
-            <div className="motion-background" style={{ backgroundImage: "url(" + portfolioMedia.portal.src + ")" }} />
             <div className="motion-image-shade" />
             <div className="motion-topline"><span>01 / MOVIMENTO</span><span>OBSERVAR · ANTECIPAR · CAPTAR</span></div>
             <div className="motion-copy">

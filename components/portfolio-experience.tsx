@@ -626,10 +626,10 @@ export default function PortfolioExperience() {
 
         <svg className="portal-mask-defs" aria-hidden="true" focusable="false">
           <defs>
-            <mask id="portal-hero-mask" maskUnits="userSpaceOnUse" mask-type="luminance" x="0" y="0" width="100%" height="100%">
+            <mask id="portal-hero-mask" maskUnits="userSpaceOnUse" mask-type="alpha" x="0" y="0" width="100%" height="100%">
               <rect x="0" y="0" width="100%" height="100%" fill="white" />
               <g className="portal-morph-glyph">
-                <text className="portal-morph-text" fill="black">VICENTE</text>
+                <text className="portal-morph-text" fill="transparent">VICENTE</text>
               </g>
             </mask>
           </defs>

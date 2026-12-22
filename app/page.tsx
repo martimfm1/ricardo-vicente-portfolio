@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
-import PortalPrototype from "@/components/portal-prototype";
-import SiteFooter from "@/components/site-footer";
-import SiteHeader from "@/components/site-header";
+import PortfolioExperience from "@/components/portfolio-experience";
 
 export const metadata: Metadata = {
-  title: "Ricardo Vicente, 1st AC and Focus Puller",
-  description: "Ricardo Vicente — First Assistant Camera / Focus Puller.",
+  title: "Ricardo Vicente — 1.º Assistente de Câmara e Foquista",
+  description:
+    "Portefólio de Ricardo Vicente. 1.º Assistente de Câmara e Foquista, entre Porto e Lisboa.",
   robots: {
     index: process.env.VERCEL_ENV === "production",
     follow: true,
@@ -13,11 +12,5 @@ export const metadata: Metadata = {
 };
 
 export default function Home() {
-  return (
-    <div className="rv-site-fonts">
-      <SiteHeader />
-      <PortalPrototype />
-      <SiteFooter />
-    </div>
-  );
+  return <PortfolioExperience />;
 }

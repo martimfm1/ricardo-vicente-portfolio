@@ -88,16 +88,16 @@ button { color: inherit; }
 .section-heading { font-size: clamp(65px, 8.2vw, 126px); line-height: .88; letter-spacing: -.075em; font-weight: 500; margin: 0; }
 .section-heading em, .metamorph-copy h2 em, .about-copy h2 em, .credits-title h2 em, .contact-title em { font-family: var(--serif); font-weight: 500; }
 .work-description { color: #99958c; font-size: 12px; line-height: 1.8; margin: 0 0 10px 24px; }
-.spiral-stage { width: min(100%, 1160px); height: 850px; margin: 10px auto 0; position: relative; transform-origin: 50% 50%; }
-.spiral-guide { position: absolute; width: 100%; height: 100%; inset: 0; opacity: .36; overflow: visible; }
+.spiral-stage { width: min(100%, 1160px); height: 850px; margin: 10px auto 0; position: relative; perspective: 1600px; transform-style: preserve-3d; transform-origin: 50% 50%; }
+.spiral-guide { position: absolute; width: 100%; height: 100%; inset: 0; opacity: .36; overflow: visible; transform-origin: 50% 50%; will-change: transform; }
 .spiral-guide path { stroke: rgba(198,167,122,.42); stroke-width: 1; stroke-dasharray: 4 9; }
 .spiral-center { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); width: 220px; text-align: center; z-index: 1; }
 .spiral-center span, .spiral-center small { font: 8px var(--mono); letter-spacing: .17em; color: var(--accent); }
 .spiral-center b { display: block; margin: 18px 0; font-size: 38px; letter-spacing: -.08em; line-height: .9; font-weight: 500; }
 .spiral-center em { font-family: var(--serif); font-weight: 500; }
 .spiral-center small { color: var(--muted); }
-.project-card { position: absolute; width: 210px; margin: 0; z-index: 2; transform: translate(-50%,-50%); }
-.project-image-wrap { width: 100%; height: 150px; overflow: hidden; position: relative; background: #292824; }
+.project-card { position: absolute; width: 210px; margin: 0; z-index: 2; transform: translate(-50%,-50%); transform-style: preserve-3d; backface-visibility: hidden; will-change: transform, opacity; }
+.project-image-wrap { width: 100%; height: 150px; overflow: hidden; position: relative; background: #292824; box-shadow: 0 24px 54px rgba(0,0,0,.28); transform: translateZ(0); }
 .project-card-2 .project-image-wrap, .project-card-5 .project-image-wrap { height: 190px; }
 .project-card-3 .project-image-wrap { height: 135px; }
 .project-card-4 .project-image-wrap { height: 190px; }
@@ -221,6 +221,8 @@ button { color: inherit; }
   .work-description { margin: 25px 0 0; font-size: 11px; }
   .spiral-stage { display: grid; grid-template-columns: 1fr 1fr; gap: 30px 12px; height: auto; margin: 40px auto 0; transform: none !important; }
   .spiral-guide, .spiral-center { display: none; }
+  .project-card { will-change: auto; backface-visibility: visible; }
+  .project-image-wrap { box-shadow: none; }
   .project-card { position: static; transform: none; width: 100%; }
   .project-card:nth-child(even) { margin-top: 35px; }
   .project-image-wrap, .project-card-2 .project-image-wrap, .project-card-4 .project-image-wrap, .project-card-5 .project-image-wrap { height: clamp(125px, 48vw, 220px); }

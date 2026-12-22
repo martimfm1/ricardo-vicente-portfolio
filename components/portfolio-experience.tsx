@@ -41,6 +41,8 @@ export default function PortfolioExperience() {
     gsap.registerPlugin(ScrollTrigger);
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+    const galleryMedia = gsap.matchMedia();
+
     const context = gsap.context(() => {
       const heroStage = root.current?.querySelector<HTMLElement>(".hero-stage");
       const heroJourney = root.current?.querySelector<HTMLElement>(".hero-journey");
@@ -210,37 +212,109 @@ export default function PortfolioExperience() {
         scrollTrigger: { trigger: "#work", start: "top 72%" },
       });
 
-      gsap.fromTo(
-        ".spiral-guide path",
-        { strokeDasharray: "1 15", strokeDashoffset: 170 },
-        {
-          strokeDasharray: "4 9",
-          strokeDashoffset: 0,
+      // Desktop gallery: photographs begin stacked, then unfold in a scroll-driven spiral.
+      galleryMedia.add("(min-width: 761px)", () => {
+        const spiralStage = root.current?.querySelector<HTMLElement>(".spiral-stage");
+        const guide = root.current?.querySelector<SVGSVGElement>(".spiral-guide");
+        const guidePath = root.current?.querySelector<SVGPathElement>(".spiral-guide path");
+        const center = root.current?.querySelector<HTMLElement>(".spiral-center");
+        const cards = gsap.utils.toArray<HTMLElement>(".project-card", root.current);
+
+        if (!spiralStage || !guide || !guidePath || !center || cards.length !== projects.length) return;
+
+        gsap.set(spiralStage, { transformPerspective: 1600, transformStyle: "preserve-3d" });
+        gsap.set(cards, {
+          x: (index) => -projects[index].position.x,
+          y: (index) => -projects[index].position.y,
+          z: (index) => 150 + index * 16,
+          rotationX: (index) => index % 2 === 0 ? -15 : 15,
+          rotationY: (index) => index % 2 === 0 ? 19 : -19,
+          rotation: (index) => (index - 2.5) * 7,
+          scale: 0.58,
+          autoAlpha: 0,
+          transformOrigin: "50% 50%",
+        });
+        gsap.set(center, { autoAlpha: 0, scale: 0.72, rotation: -18 });
+        gsap.set(guide, { rotation: -150, scale: 0.76, transformOrigin: "50% 50%" });
+
+        const spiralTimeline = gsap.timeline({
+          scrollTrigger: {
+            trigger: spiralStage,
+            start: "top 78%",
+            end: "bottom 14%",
+            scrub: 1.1,
+            invalidateOnRefresh: true,
+          },
+        });
+
+        cards.forEach((card, index) => {
+          const point = projects[index].position;
+          const angle = -Math.PI * 0.39;
+          const radius = 0.56;
+          const orbitX = (point.x * Math.cos(angle) - point.y * Math.sin(angle)) * radius;
+          const orbitY = (point.x * Math.sin(angle) + point.y * Math.cos(angle)) * radius;
+          const offset = index * 0.018;
+
+          // Phase 1: fan out from the centre into an exploded orbit.
+          spiralTimeline.to(card, {
+            x: orbitX - point.x,
+            y: orbitY - point.y,
+            z: (index - 2.5) * 34,
+            rotationX: index % 2 === 0 ? 5 : -5,
+            rotationY: index % 2 === 0 ? -7 : 7,
+            rotation: (index - 2.5) * 2.5,
+            scale: 0.82,
+            autoAlpha: 1,
+            duration: 0.42,
+            ease: "none",
+          }, offset);
+
+          // Phase 2: settle each photograph into its place along the spiral.
+          spiralTimeline.to(card, {
+            x: 0,
+            y: 0,
+            z: 0,
+            rotationX: 0,
+            rotationY: 0,
+            rotation: index % 2 === 0 ? -1.2 : 1.2,
+            scale: 1,
+            duration: 0.48,
+            ease: "none",
+          }, offset + 0.42);
+        });
+
+        // The guide makes one full turn while the photographs expand and settle.
+        spiralTimeline.to(guide, {
+          rotation: 210,
+          scale: 1.12,
+          duration: 1,
           ease: "none",
-          scrollTrigger: { trigger: ".spiral-stage", start: "top 85%", end: "bottom 30%", scrub: true },
-        },
-      );
-
-      gsap.fromTo(
-        ".project-card",
-        { y: 105, opacity: 0, rotate: (index) => (index % 2 === 0 ? -7 : 7), scale: 0.9 },
-        {
-          y: 0,
-          opacity: 1,
-          rotate: 0,
+        }, 0);
+        spiralTimeline.fromTo(
+          guidePath,
+          { strokeDasharray: "1 15", strokeDashoffset: 180 },
+          { strokeDasharray: "4 9", strokeDashoffset: -780, duration: 1, ease: "none" },
+          0,
+        );
+        spiralTimeline.to(center, {
+          autoAlpha: 1,
           scale: 1,
-          duration: 1.15,
-          stagger: 0.1,
-          ease: "power3.out",
-          scrollTrigger: { trigger: ".spiral-stage", start: "top 73%" },
-        },
-      );
+          rotation: 0,
+          duration: 0.44,
+          ease: "none",
+        }, 0.46);
+        spiralTimeline.to(spiralStage, {
+          rotation: 2.5,
+          yPercent: -2,
+          duration: 1,
+          ease: "none",
+        }, 0);
 
-      gsap.to(".spiral-stage", {
-        rotate: 3,
-        yPercent: -3,
-        ease: "none",
-        scrollTrigger: { trigger: ".work-section", start: "top bottom", end: "bottom top", scrub: true },
+        return () => {
+          gsap.set(cards, { clearProps: "transform,opacity,visibility" });
+          gsap.set([spiralStage, guide, center], { clearProps: "transform,opacity,visibility" });
+          gsap.set(guidePath, { clearProps: "strokeDasharray,strokeDashoffset" });
+        };
       });
 
       gsap.from(".metamorph-title > span, .metamorph-copy > *", {
@@ -317,6 +391,7 @@ export default function PortfolioExperience() {
 
     return () => {
       window.removeEventListener("resize", refresh);
+      galleryMedia.revert();
       context.revert();
     };
   }, []);

@@ -227,8 +227,9 @@ export default function PortfolioExperience() {
     const maskFill = rootElement.querySelector<SVGRectElement>(".portal-morph-mask-fill");
     const portalImage = rootElement.querySelector<SVGImageElement>(".portal-morph-image");
     const motionSection = rootElement.querySelector<HTMLElement>(".motion-section");
+    const motionBackground = rootElement.querySelector<HTMLElement>(".motion-background");
 
-    if (!hero || !heroWord || !overlay || !svg || !glyph || !text || !maskFill || !portalImage || !motionSection) {
+    if (!hero || !heroWord || !overlay || !svg || !glyph || !text || !maskFill || !portalImage || !motionSection || !motionBackground) {
       return;
     }
 
@@ -307,31 +308,12 @@ export default function PortfolioExperience() {
     // Reduced-motion users get the same single image as a normal section
     // background, without the word-mask expansion.
     if (reducedMotion) {
-      maskFill.setAttribute("fill", "white");
-      portalPhoto.onload = () => {
-        portalPhotoReady = true;
-        renderPortalImage();
-        overlay.style.opacity = "0";
-      };
-      portalPhoto.src = portfolioMedia.portal.src;
-
-      const sectionVisibility = ScrollTrigger.create({
-        trigger: motionSection,
-        start: "top top",
-        end: "bottom top",
-        onEnter: () => { overlay.style.opacity = "1"; },
-        onLeave: () => { overlay.style.opacity = "0"; },
-        onEnterBack: () => { overlay.style.opacity = "1"; },
-        onLeaveBack: () => { overlay.style.opacity = "0"; },
-      });
-
-      return () => {
-        portalPhoto.onload = null;
-        sectionVisibility.kill();
-      };
+      gsap.set(overlay, { autoAlpha: 0 });
+      return;
     }
 
     gsap.set(overlay, { autoAlpha: 0 });
+    gsap.set(motionBackground, { autoAlpha: 0 });
     portalPhoto.onload = () => {
       portalPhotoReady = true;
       const revealPortal = () => {
@@ -382,17 +364,11 @@ export default function PortfolioExperience() {
         duration: 0.12,
       }, 0.82)
       .to(elementsToFade, { opacity: 0, ease: "none", duration: 0.12 }, 0.88)
-      .to(hero, { backgroundColor: "rgba(23, 23, 22, 0)", ease: "none", duration: 0.12 }, 0.88);
-
-      // Keep the one SVG image visible for the complete second section.
-      // Hide it only after leaving the section; restore it on reverse scroll.
-      ScrollTrigger.create({
-        trigger: motionSection,
-        start: "top top",
-        end: "bottom top",
-        onLeave: () => gsap.set(overlay, { autoAlpha: 0 }),
-        onEnterBack: () => gsap.set(overlay, { autoAlpha: 1 }),
-      });
+      .to(hero, { backgroundColor: "rgba(23, 23, 22, 0)", ease: "none", duration: 0.12 }, 0.88)
+      // The portal image is handed off to section two's own background.
+      // The fixed SVG disappears as the section background fades in.
+      .to(motionBackground, { autoAlpha: 1, ease: "none", duration: 0.1 }, 0.9)
+      .to(overlay, { autoAlpha: 0, ease: "none", duration: 0.1 }, 0.9);
 
       document.fonts?.ready.then(refreshOnViewportChange).catch(() => undefined);
       window.visualViewport?.addEventListener("resize", refreshOnViewportChange);
@@ -551,6 +527,7 @@ export default function PortfolioExperience() {
         </div>
         <section className="motion-section" id="motion">
           <div className="motion-stage">
+            <div className="motion-background" style={{ backgroundImage: "url(" + portfolioMedia.portal.src + ")" }} />
             <div className="motion-image-shade" />
             <div className="motion-topline"><span>01 / MOVIMENTO</span><span>OBSERVAR · ANTECIPAR · CAPTAR</span></div>
             <div className="motion-copy">

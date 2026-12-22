@@ -5,14 +5,11 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { portfolioMedia } from "../config/portfolio-media";
 import PortfolioPreloader from "./portfolio-preloader";
+import TechText from "./tech-text";
 
 function PortalWord() {
   return (
-    <span
-      className="hero-portal-word"
-      aria-label="VICENTE"
-      style={{ backgroundImage: "url(" + portfolioMedia.portal.src + ")" }}
-    >
+    <span className="hero-portal-word" aria-label="VICENTE">
       VICENTE
     </span>
   );
@@ -32,92 +29,114 @@ export default function PortfolioExperience() {
 
     const context = gsap.context(() => {
       if (reducedMotion) {
-        gsap.set(".motion-image, .gallery-image, .cta-image", { clearProps: "all" });
+        gsap.set(".gallery-image, .cta-image", { clearProps: "all" });
         return;
       }
 
 
 
 
-      gsap.fromTo(
-        ".motion-copy > *",
-        { y: 32, opacity: 0 },
-        {
-          y: 0,
-          opacity: 1,
-          duration: 0.8,
-          stagger: 0.1,
-          ease: "power3.out",
-          scrollTrigger: { trigger: ".motion-copy", start: "top 78%" },
-        },
-      );
+      const motionSection = root.current?.querySelector<HTMLElement>(".motion-section");
+      const motionStage = root.current?.querySelector<HTMLElement>(".motion-stage");
+      const motionShade = motionStage?.querySelector<HTMLElement>(".motion-image-shade");
+      const motionTopline = root.current?.querySelector<HTMLElement>(".motion-topline");
+      const motionCopy = root.current?.querySelector<HTMLElement>(".motion-copy");
+      const motionIntro = motionCopy?.querySelector<HTMLElement>("p");
+      const motionHeadingLineOne = motionCopy?.querySelector<HTMLElement>(".motion-heading-line:first-child");
+      const motionHeadingLineTwo = motionCopy?.querySelector<HTMLElement>(".motion-heading-line:nth-child(2)");
+      const motionCaption = motionCopy?.querySelector<HTMLElement>(".motion-caption");
+      const motionBottomline = root.current?.querySelector<HTMLElement>(".motion-bottomline");
+      const motionBottomCopy = motionBottomline?.querySelector<HTMLElement>("p");
+      const motionBottomMeta = motionBottomline?.querySelector<HTMLElement>("span");
+
+      if (
+        motionSection &&
+        motionStage &&
+        motionShade &&
+        motionTopline &&
+        motionIntro &&
+        motionHeadingLineOne &&
+        motionHeadingLineTwo &&
+        motionCaption &&
+        motionBottomCopy &&
+        motionBottomMeta
+      ) {
+        // The image is visible as soon as section two arrives. All copy starts
+        // hidden and enters in scroll order over the sticky image stage.
+        const revealTargets: HTMLElement[] = [
+          motionTopline,
+          motionIntro,
+          motionHeadingLineOne,
+          motionHeadingLineTwo,
+          motionCaption,
+          motionBottomCopy,
+          motionBottomMeta,
+        ];
+        gsap.set(revealTargets, { autoAlpha: 0, y: mobile ? 14 : 26 });
+        gsap.set(motionShade, { autoAlpha: 0 });
+
+        const contentReveal = gsap.timeline({
+          scrollTrigger: {
+            trigger: motionSection,
+            start: "top top",
+            end: "bottom bottom",
+            scrub: mobile ? 0.28 : 0.7,
+            invalidateOnRefresh: true,
+          },
+        });
+
+        contentReveal
+          .to(motionTopline, { autoAlpha: 1, y: 0, duration: 0.1, ease: "none" }, mobile ? 0.04 : 0.2)
+          .to(motionIntro, { autoAlpha: 1, y: 0, duration: 0.1, ease: "none" }, mobile ? 0.16 : 0.34)
+          .to(motionHeadingLineOne, { autoAlpha: 1, y: 0, duration: 0.14, ease: "none" }, mobile ? 0.29 : 0.46)
+          .to(motionHeadingLineTwo, { autoAlpha: 1, y: 0, duration: 0.14, ease: "none" }, mobile ? 0.42 : 0.59)
+          .to(motionCaption, { autoAlpha: 1, y: 0, duration: 0.1, ease: "none" }, mobile ? 0.56 : 0.73)
+          .to(motionShade, { autoAlpha: 1, duration: 0.08, ease: "none" }, mobile ? 0.02 : 0.12)
+          .to(motionBottomCopy, { autoAlpha: 1, y: 0, duration: 0.12, ease: "none" }, mobile ? 0.72 : 0.84)
+          .to(motionBottomMeta, { autoAlpha: 1, y: 0, duration: 0.1, ease: "none" }, mobile ? 0.84 : 0.94);
+      }
 
       gsap.utils.toArray<HTMLElement>(".gallery-card").forEach((card, index) => {
         const image = card.querySelector<HTMLElement>(".gallery-image");
         if (!image) return;
         const distance = mobile ? 7 + (index % 2) * 3 : 13 + (index % 3) * 6;
 
-        gsap.fromTo(
-          image,
-          { yPercent: -distance, scale: 1.12 },
-          {
-            yPercent: distance,
-            scale: 1.04,
-            ease: "none",
-            scrollTrigger: {
-              trigger: card,
-              start: "top bottom",
-              end: "bottom top",
-              scrub: 0.72,
-              invalidateOnRefresh: true,
+        if (!mobile) {
+          gsap.fromTo(
+            image,
+            { yPercent: -distance, scale: 1.12 },
+            {
+              yPercent: distance,
+              scale: 1.04,
+              ease: "none",
+              scrollTrigger: {
+                trigger: card,
+                start: "top bottom",
+                end: "bottom top",
+                scrub: 0.72,
+                invalidateOnRefresh: true,
+              },
             },
-          },
-        );
+          );
+        }
 
         gsap.fromTo(
           card,
-          { y: 42, opacity: 0 },
+          { y: mobile ? 18 : 42, opacity: 0 },
           {
             y: 0,
             opacity: 1,
-            duration: 0.75,
+            duration: mobile ? 0.45 : 0.75,
             ease: "power3.out",
-            scrollTrigger: { trigger: card, start: "top 88%" },
+            scrollTrigger: {
+              trigger: card,
+              start: mobile ? "top 94%" : "top 88%",
+              once: mobile,
+            },
           },
         );
       });
 
-      gsap.fromTo(
-        ".cta-content > *",
-        { y: 36, opacity: 0 },
-        {
-          y: 0,
-          opacity: 1,
-          duration: 0.8,
-          stagger: 0.1,
-          ease: "power3.out",
-          scrollTrigger: { trigger: ".contact-section", start: "top 72%" },
-        },
-      );
-
-      const ctaImage = root.current?.querySelector<HTMLElement>(".cta-image");
-      if (ctaImage) {
-        gsap.fromTo(
-          ctaImage,
-          { scale: 1.16, yPercent: -3 },
-          {
-            scale: 1.04,
-            yPercent: 3,
-            ease: "none",
-            scrollTrigger: {
-              trigger: ".contact-section",
-              start: "top bottom",
-              end: "bottom top",
-              scrub: 0.9,
-            },
-          },
-        );
-      }
     }, root);
 
     const refresh = () => ScrollTrigger.refresh();
@@ -143,11 +162,7 @@ export default function PortfolioExperience() {
     const targets: Array<{ scope: HTMLElement; layer: HTMLElement; strength: number }> = [];
     const heroScope = rootElement.querySelector<HTMLElement>(".hero-stage");
     const heroImage = rootElement.querySelector<HTMLElement>(".hero-background");
-    const motionScope = rootElement.querySelector<HTMLElement>(".motion-stage");
-    const motionImage = rootElement.querySelector<HTMLElement>(".motion-image");
-
     if (heroScope && heroImage) targets.push({ scope: heroScope, layer: heroImage, strength: 11 });
-    if (motionScope && motionImage) targets.push({ scope: motionScope, layer: motionImage, strength: 17 });
 
     rootElement.querySelectorAll<HTMLElement>(".gallery-image-wrap").forEach((scope) => {
       const layer = scope.querySelector<HTMLElement>(".gallery-image");
@@ -201,125 +216,262 @@ export default function PortfolioExperience() {
     gsap.registerPlugin(ScrollTrigger);
     const rootElement = root.current;
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reducedMotion) return;
+    const mobile = window.matchMedia("(max-width: 760px)").matches;
+
+    const hero = rootElement.querySelector<HTMLElement>(".hero-stage");
+    const heroWord = rootElement.querySelector<HTMLElement>(".hero-portal-word");
+    const overlay = rootElement.querySelector<HTMLElement>(".portal-morph-overlay");
+    const svg = rootElement.querySelector<SVGSVGElement>(".portal-morph-svg");
+    const glyph = rootElement.querySelector<SVGGElement>(".portal-morph-glyph");
+    const text = rootElement.querySelector<SVGTextElement>(".portal-morph-text");
+    const maskFill = rootElement.querySelector<SVGRectElement>(".portal-morph-mask-fill");
+    const portalImage = rootElement.querySelector<SVGImageElement>(".portal-morph-image");
+    const motionSection = rootElement.querySelector<HTMLElement>(".motion-section");
+    const motionBackground = rootElement.querySelector<HTMLElement>(".motion-background");
+
+    if (!hero || !heroWord || !overlay || !svg || !glyph || !text || !maskFill || !portalImage || !motionSection || !motionBackground) {
+      return;
+    }
 
     const portalPhoto = new window.Image();
+    let coverScale = 1;
+    let portalPhotoReady = false;
 
-    const context = gsap.context(() => {
-      const hero = rootElement.querySelector<HTMLElement>(".hero-stage");
-      const heroWord = rootElement.querySelector<HTMLElement>(".hero-portal-word");
-      if (!hero || !heroWord) return;
+    const renderPortalImage = () => {
+      if (!portalPhotoReady) return;
 
-      let coverScale = 1;
-      let portalPhotoReady = false;
-      let portalAnchor: { left: number; top: number; width: number; height: number } | null = null;
+      const viewportWidth = window.innerWidth;
+      const viewportHeight = window.innerHeight;
+      // A small overscan keeps the viewport covered during subtle pointer parallax.
+      const imageScale = Math.max(
+        viewportWidth / portalPhoto.naturalWidth,
+        viewportHeight / portalPhoto.naturalHeight,
+      ) * 1.04;
+      const imageWidth = portalPhoto.naturalWidth * imageScale;
+      const imageHeight = portalPhoto.naturalHeight * imageScale;
+      const imageLeft = (viewportWidth - imageWidth) * 0.5;
+      const imageTop = (viewportHeight - imageHeight) * 0.48;
 
-      // Keep the photograph fixed to the viewport while the actual hero word
-      // scales. The visible word remains the original second line of the title.
-      const updatePhotoMapping = () => {
-        if (!portalPhotoReady || !portalAnchor) return;
+      svg.setAttribute("viewBox", "0 0 " + viewportWidth + " " + viewportHeight);
+      portalImage.setAttribute("x", String(imageLeft));
+      portalImage.setAttribute("y", String(imageTop));
+      portalImage.setAttribute("width", String(imageWidth));
+      portalImage.setAttribute("height", String(imageHeight));
+    };
 
-        const scale = Math.max(Number(gsap.getProperty(heroWord, "scale")) || 1, 0.001);
-        const viewportWidth = window.innerWidth;
-        const viewportHeight = window.innerHeight;
-        const imageScale = Math.max(
-          viewportWidth / portalPhoto.naturalWidth,
-          viewportHeight / portalPhoto.naturalHeight,
-        );
-        const imageWidth = portalPhoto.naturalWidth * imageScale;
-        const imageHeight = portalPhoto.naturalHeight * imageScale;
-        const imageLeft = (viewportWidth - imageWidth) * 0.5;
-        const imageTop = (viewportHeight - imageHeight) * 0.48;
-        const localLeft =
-          portalAnchor.width * 0.5 +
-          (imageLeft - (portalAnchor.left + portalAnchor.width * 0.5)) / scale;
-        const localTop =
-          portalAnchor.height * 0.5 +
-          (imageTop - (portalAnchor.top + portalAnchor.height * 0.5)) / scale;
+    const measurePortal = () => {
+      // Measure the word relative to its hero, not the current viewport scroll.
+      // This keeps the portal anchored when ScrollTrigger refreshes mid-scroll.
+      const heroRect = hero.getBoundingClientRect();
+      const rect = heroWord.getBoundingClientRect();
+      const wordStyle = window.getComputedStyle(heroWord);
+      const localLeft = rect.left - heroRect.left;
+      const localTop = rect.top - heroRect.top;
 
-        heroWord.style.backgroundSize =
-          String(imageWidth / scale) + "px " + String(imageHeight / scale) + "px";
-        heroWord.style.backgroundPosition =
-          String(localLeft) + "px " + String(localTop) + "px";
-      };
+      svg.setAttribute("viewBox", "0 0 " + window.innerWidth + " " + window.innerHeight);
+      text.setAttribute("font-family", wordStyle.fontFamily);
+      text.setAttribute("font-size", wordStyle.fontSize);
+      text.setAttribute("font-weight", wordStyle.fontWeight);
+      text.setAttribute("font-style", wordStyle.fontStyle);
+      text.setAttribute("letter-spacing", wordStyle.letterSpacing);
+      text.setAttribute("x", String(localLeft));
+      text.setAttribute("y", String(localTop));
+      text.setAttribute("text-anchor", "start");
+      text.setAttribute("dominant-baseline", "hanging");
+      text.setAttribute("textLength", String(rect.width));
+      text.setAttribute("lengthAdjust", "spacingAndGlyphs");
 
-      const measurePortal = () => {
-        const currentScale = Math.max(Number(gsap.getProperty(heroWord, "scale")) || 1, 0.001);
+      // getBBox() returns the glyph's untransformed geometry, so there is no
+      // need to reset its animated scale during a refresh.
+      const bounds = glyph.getBBox();
+      const centerX = bounds.x + bounds.width * 0.5;
+      const centerY = bounds.y + bounds.height * 0.5;
+      coverScale = Math.max(
+        (window.innerWidth * 1.18) / Math.max(bounds.width, 1),
+        (window.innerHeight * 1.18) / Math.max(bounds.height, 1),
+      );
 
-        // Measure the untransformed inline word so its anchor cannot drift as
-        // ScrollTrigger refreshes while the page is already part-way through.
-        gsap.set(heroWord, { scale: 1 });
-        const rect = heroWord.getBoundingClientRect();
-        portalAnchor = {
-          left: rect.left,
-          top: rect.top,
-          width: rect.width,
-          height: rect.height,
-        };
+      gsap.set(glyph, {
+        svgOrigin: centerX + " " + centerY,
+        force3D: true,
+      });
+      renderPortalImage();
+    };
 
-        coverScale = Math.max(
-          (window.innerWidth * 1.18) / Math.max(rect.width, 1),
-          (window.innerHeight * 1.18) / Math.max(rect.height, 1),
-        );
-        gsap.set(heroWord, { scale: currentScale });
-        updatePhotoMapping();
-      };
+    const elementsToFade = [
+      rootElement.querySelector<HTMLElement>(".site-nav"),
+      rootElement.querySelector<HTMLElement>(".hero-background"),
+      rootElement.querySelector<HTMLElement>(".hero-shade"),
+      rootElement.querySelector<HTMLElement>(".hero-line:not(.hero-line-second)"),
+      rootElement.querySelector<HTMLElement>(".hero-period"),
+      rootElement.querySelector<HTMLElement>(".hero-foot"),
+      rootElement.querySelector<HTMLElement>(".hero-index"),
+    ].filter((element): element is HTMLElement => element !== null);
 
-      const elementsToFade = [
-        rootElement.querySelector<HTMLElement>(".site-nav"),
-        rootElement.querySelector<HTMLElement>(".hero-background"),
-        rootElement.querySelector<HTMLElement>(".hero-shade"),
-        rootElement.querySelector<HTMLElement>(".hero-line:not(.hero-line-second)"),
-        rootElement.querySelector<HTMLElement>(".hero-period"),
-        rootElement.querySelector<HTMLElement>(".hero-foot"),
-        rootElement.querySelector<HTMLElement>(".hero-index"),
-      ].filter((element): element is HTMLElement => element !== null);
+    // Reduced-motion users get the same single image as a normal section
+    // background, without the word-mask expansion.
+    if (reducedMotion) {
+      gsap.set(overlay, { autoAlpha: 0 });
+      gsap.set(motionBackground, { autoAlpha: 1 });
+      return;
+    }
 
-      portalPhoto.onload = () => {
-        portalPhotoReady = true;
-        updatePhotoMapping();
+    gsap.set(overlay, { autoAlpha: 0 });
+    gsap.set(motionBackground, { autoAlpha: 0 });
+    portalPhoto.onload = () => {
+      portalPhotoReady = true;
+      const revealPortal = () => {
+        if (!rootElement.isConnected) return;
+        measurePortal();
+        renderPortalImage();
+        gsap.set(overlay, { autoAlpha: 1 });
         ScrollTrigger.refresh();
       };
-      portalPhoto.src = portfolioMedia.portal.src;
+      document.fonts?.ready.then(revealPortal).catch(revealPortal);
+    };
+    portalPhoto.src = portfolioMedia.portal.src;
 
-      measurePortal();
+    measurePortal();
+    const refreshOnViewportChange = () => ScrollTrigger.refresh();
 
-      const transition = gsap.timeline({
-        scrollTrigger: {
-          trigger: hero,
-          start: "top top",
-          end: () => "+=" + Math.round(hero.offsetHeight),
-          pin: hero,
-          pinSpacing: false,
-          anticipatePin: 1,
-          scrub: 0.65,
-          invalidateOnRefresh: true,
-          onRefreshInit: measurePortal,
-          onRefresh: updatePhotoMapping,
-        },
-      });
+    const context = gsap.context(() => {
+      // The portal starts as photographic lettering. As the letters grow past
+    // the viewport, a white mask plate takes over so section two contains only
+    // the same full-frame photograph — never oversized, readable lettering.
+    maskFill.setAttribute("fill", "white");
+    gsap.set(maskFill, { opacity: 0 });
 
-      transition
-        .to(heroWord, {
-          scale: () => coverScale,
-          ease: "none",
-          duration: 0.94,
-          onUpdate: updatePhotoMapping,
-        }, 0)
-        .to(elementsToFade, { opacity: 0, ease: "none", duration: 0.12 }, 0.88)
-        .to(hero, { backgroundColor: "rgba(23, 23, 22, 0)", ease: "none", duration: 0.12 }, 0.88)
-        .to(heroWord, { opacity: 0, ease: "none", duration: 0.06 }, 0.94);
+    const transition = gsap.timeline({
+      scrollTrigger: {
+        trigger: hero,
+        start: "top top",
+        end: () => "+=" + Math.round((document.documentElement.clientHeight || window.innerHeight) * (mobile ? 0.98 : 1.08)),
+        pin: hero,
+        pinSpacing: false,
+        anticipatePin: 1,
+        scrub: true,
+        invalidateOnRefresh: true,
+        onRefreshInit: measurePortal,
+        onRefresh: renderPortalImage,
+      },
+    });
+
+    transition
+      .to(glyph, {
+        scale: () => coverScale,
+        ease: "none",
+        duration: 0.9,
+      }, 0)
+      .to(maskFill, {
+        opacity: 1,
+        ease: "none",
+        duration: 0.12,
+      }, 0.82)
+      .to(elementsToFade, { opacity: 0, ease: "none", duration: 0.12 }, 0.88)
+      .to(hero, { backgroundColor: "rgba(23, 23, 22, 0)", ease: "none", duration: 0.12 }, 0.88)
+      // The portal image is handed off to section two's own background.
+      // The fixed SVG disappears as the section background fades in.
+      .to(motionBackground, { autoAlpha: 1, ease: "none", duration: 0.1 }, 0.9)
+      .to(overlay, { autoAlpha: 0, ease: "none", duration: 0.1 }, 0.9);
+
+      document.fonts?.ready.then(refreshOnViewportChange).catch(() => undefined);
+      window.visualViewport?.addEventListener("resize", refreshOnViewportChange);
     }, rootElement);
-
-    const refresh = () => ScrollTrigger.refresh();
-    document.fonts?.ready.then(refresh).catch(() => undefined);
 
     return () => {
       portalPhoto.onload = null;
       portalPhoto.onerror = null;
+      window.visualViewport?.removeEventListener("resize", refreshOnViewportChange);
       context.revert();
     };
   }, [isPreloading]);
+
+  useEffect(() => {
+    if (isPreloading || !root.current) return;
+
+    gsap.registerPlugin(ScrollTrigger);
+    const rootElement = root.current;
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const section = rootElement.querySelector<HTMLElement>(".contact-section");
+    const image = rootElement.querySelector<HTMLElement>(".cta-image");
+    const imageShade = rootElement.querySelector<HTMLElement>(".cta-image-shade");
+    const topline = rootElement.querySelector<HTMLElement>(".contact-topline");
+    const kicker = rootElement.querySelector<HTMLElement>(".cta-content > p");
+    const techLines = Array.from(rootElement.querySelectorAll<HTMLElement>(".cta-tech-line"));
+    const bottom = rootElement.querySelector<HTMLElement>(".cta-bottom");
+    const footer = rootElement.querySelector<HTMLElement>(".site-footer");
+
+    if (!section || !image || !imageShade || !topline || !kicker || techLines.length !== 3 || !bottom || !footer) return;
+    if (reducedMotion) return;
+
+    const targets = [topline, kicker, ...techLines, bottom, footer];
+    const media = gsap.matchMedia(rootElement);
+
+    const buildReveal = (mobile: boolean) => {
+      gsap.set(targets, { autoAlpha: 0, y: mobile ? 14 : 26 });
+      gsap.set(image, { scale: mobile ? 1.07 : 1.16, yPercent: mobile ? -0.5 : -3 });
+      gsap.set(imageShade, { autoAlpha: mobile ? 0.78 : 0.68 });
+
+      const reveal = gsap.timeline({
+        scrollTrigger: {
+          trigger: section,
+          start: mobile ? "top 82%" : "top top",
+          end: mobile ? "bottom 78%" : "bottom bottom",
+          scrub: mobile ? 0.42 : 0.8,
+          invalidateOnRefresh: true,
+        },
+      });
+
+      reveal
+        .to(image, { scale: mobile ? 1.025 : 1.04, yPercent: mobile ? 0.5 : 3, duration: 1, ease: "none" }, 0)
+        .to(imageShade, { autoAlpha: 1, duration: 0.5, ease: "none" }, 0.08)
+        .to(topline, { autoAlpha: 1, y: 0, duration: 0.12, ease: "none" }, 0.02)
+        .to(kicker, { autoAlpha: 1, y: 0, duration: 0.14, ease: "none" }, 0.14)
+        .to(techLines[0], { autoAlpha: 1, y: 0, duration: 0.16, ease: "none" }, 0.28)
+        .to(techLines[1], { autoAlpha: 1, y: 0, duration: 0.16, ease: "none" }, 0.41)
+        .to(techLines[2], { autoAlpha: 1, y: 0, duration: 0.16, ease: "none" }, 0.54)
+        .to(bottom, { autoAlpha: 1, y: 0, duration: 0.18, ease: "none" }, 0.72)
+        .to(footer, { autoAlpha: 1, y: 0, duration: 0.12, ease: "none" }, 0.88);
+
+      return () => {
+        reveal.scrollTrigger?.kill();
+        reveal.kill();
+      };
+    };
+
+    media.add("(max-width: 760px)", () => buildReveal(true));
+    media.add("(min-width: 761px)", () => buildReveal(false));
+
+    const refresh = () => ScrollTrigger.refresh();
+    document.fonts?.ready.then(refresh).catch(() => undefined);
+    const resizeObserver = new ResizeObserver(refresh);
+    resizeObserver.observe(section);
+
+    return () => {
+      resizeObserver.disconnect();
+      media.revert();
+    };
+  }, [isPreloading]);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+
+    const previousBodyOverflow = document.body.style.overflow;
+    const previousHtmlOverflow = document.documentElement.style.overflow;
+    document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMenuOpen(false);
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.body.style.overflow = previousBodyOverflow;
+      document.documentElement.style.overflow = previousHtmlOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [menuOpen]);
 
   const closeMenu = () => setMenuOpen(false);
 
@@ -330,7 +482,7 @@ export default function PortfolioExperience() {
           <div className="hero-stage">
             <header className="site-nav">
               <a className="brand-mark" href="#top" aria-label="Ricardo Vicente — início" onClick={closeMenu}>RV<span>.</span></a>
-              <nav className={menuOpen ? "nav-links is-open" : "nav-links"} aria-label="Navegação principal">
+              <nav id="mobile-menu" className={menuOpen ? "nav-links is-open" : "nav-links"} aria-label="Navegação principal">
                 <a href="#work" onClick={closeMenu}>TRABALHOS</a>
                 <a href="#motion" onClick={closeMenu}>MOVIMENTO</a>
                 <a href="#contact" onClick={closeMenu}>CONTACTO</a>
@@ -340,6 +492,7 @@ export default function PortfolioExperience() {
                 type="button"
                 aria-label={menuOpen ? "Fechar menu" : "Abrir menu"}
                 aria-expanded={menuOpen}
+                aria-controls="mobile-menu"
                 onClick={() => setMenuOpen((open) => !open)}
               >
                 <span /><span />
@@ -355,7 +508,7 @@ export default function PortfolioExperience() {
                   <span className="hero-line hero-line-second"><PortalWord /><span className="hero-period">.</span></span>
                 </h1>
                 <div className="hero-foot">
-                  <span>PORTO / LISBOA</span>
+                  <span className="hero-location">PORTO / LISBOA</span>
                   <a href="#motion" className="scroll-link"><span>ENTRAR NO UNIVERSO</span><span className="scroll-arrow">↓</span></a>
                 </div>
               </div>
@@ -364,14 +517,42 @@ export default function PortfolioExperience() {
           </div>
         </section>
 
+        <div className="portal-morph-overlay">
+          <svg
+            className="portal-morph-svg"
+            viewBox="0 0 100 100"
+            preserveAspectRatio="none"
+            role="img"
+            aria-label={portfolioMedia.gallery[1].alt}
+          >
+            <defs>
+              <mask id="portal-morph-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%">
+                <rect className="portal-morph-mask-fill" x="0" y="0" width="100%" height="100%" fill="black" />
+                <g className="portal-morph-glyph">
+                  <text className="portal-morph-text" fill="white">VICENTE</text>
+                </g>
+              </mask>
+            </defs>
+            <image
+              className="portal-morph-image"
+              href={portfolioMedia.portal.src}
+              x="0"
+              y="0"
+              width="100%"
+              height="100%"
+              preserveAspectRatio="none"
+              mask="url(#portal-morph-mask)"
+            />
+          </svg>
+        </div>
         <section className="motion-section" id="motion">
-          <div className="motion-topline"><span>01 / MOVIMENTO</span><span>OBSERVAR · ANTECIPAR · CAPTAR</span></div>
           <div className="motion-stage">
-            <img className="motion-image" src={portfolioMedia.portal.src} alt={portfolioMedia.gallery[1].alt} loading="eager" fetchPriority="high" />
+            <div className="motion-background" style={{ backgroundImage: "url(" + portfolioMedia.portal.src + ")" }} />
             <div className="motion-image-shade" />
+            <div className="motion-topline"><span>01 / MOVIMENTO</span><span>OBSERVAR · ANTECIPAR · CAPTAR</span></div>
             <div className="motion-copy">
               <p>MAIS DO QUE UMA IMAGEM</p>
-              <h2>O instante<br /><em>em movimento.</em></h2>
+              <h2><span className="motion-heading-line">O instante</span><span className="motion-heading-line"><em>em movimento.</em></span></h2>
               <span className="motion-caption">CÂMARA · FOCO · NARRATIVA</span>
             </div>
             <div className="motion-bottomline">
@@ -392,7 +573,7 @@ export default function PortfolioExperience() {
             {portfolioMedia.gallery.map((item, index) => (
               <figure className={"gallery-card gallery-card-" + (index + 1)} key={item.src}>
                 <div className="gallery-image-wrap">
-                  <img className="gallery-image" src={item.src} alt={item.alt} loading="lazy" />
+                  <img className="gallery-image" src={item.src} alt={item.alt} loading="lazy" decoding="async" />
                   <span className="gallery-image-number">0{index + 1}</span>
                 </div>
                 <figcaption>
@@ -409,14 +590,39 @@ export default function PortfolioExperience() {
           <div className="cta-image" style={{ backgroundImage: "url(" + portfolioMedia.gallery[4].src + ")" }} />
           <div className="cta-image-shade" />
           <div className="contact-topline"><span>03 / PRÓXIMO PROJECTO</span><span>PORTO / LISBOA · PORTUGAL</span></div>
-          <div className="cta-content">
-            <p>UMA IDEIA. UMA EQUIPA. UMA NOVA IMAGEM.</p>
-            <h2 className="contact-title">A próxima<br /><em>imagem é tua.</em></h2>
-            <div className="cta-bottom">
-              <span>DISPONÍVEL PARA NOVOS PROJECTOS<br />E COLABORAÇÕES.</span>
-              <a className="contact-action" href={"mailto:" + portfolioMedia.contact.email}>
-                <span>VAMOS CONVERSAR</span><span className="contact-action-arrow">↗</span>
-              </a>
+          <div className="cta-stage">
+            <div className="cta-content">
+              <p>UMA IDEIA. UMA EQUIPA. UMA NOVA IMAGEM.</p>
+              <h2 className="contact-title tech-heading" aria-label="A próxima imagem é tua.">
+                <TechText className="cta-tech-line" text={"A PRÓXIMA\nIMAGEM\nÉ TUA."} fontFamily='"Geist Mono", monospace'
+                  fontWeight={500}
+                  letterSpacing={-0.02}
+                  accentColor="#c6a77a"
+                  reveal="area"
+                  reach={200}
+                  softness={0.7}
+                  dashLength={2}
+                  dashGap={2}
+                  strokeWidth={1}
+                  specks={32}
+                  selection={true}
+                  labels={true}
+                  draggable={true}
+                  bounce={0.4}
+                  sweep={true}
+                  speed={1}
+                  clickKick={false}
+                  intro="assemble"
+                  introDuration={2.2}
+                  guides={false}
+                  style={{ height: "2.52em" }} />
+              </h2>
+              <div className="cta-bottom">
+                <span>DISPONÍVEL PARA NOVOS PROJECTOS<br />E COLABORAÇÕES.</span>
+                <a className="contact-action" href={"mailto:" + portfolioMedia.contact.email}>
+                  <span>VAMOS CONVERSAR</span><span className="contact-action-arrow">↗</span>
+                </a>
+              </div>
             </div>
           </div>
           <footer className="site-footer">

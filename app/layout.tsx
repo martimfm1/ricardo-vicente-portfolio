@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Archivo } from "next/font/google";
+import { portfolioContent } from "@/config/portfolio-content";
+import { validatePortfolioContent } from "@/lib/content/validate-portfolio";
 import "./globals.css";
 
 const archivo = Archivo({
@@ -11,10 +13,11 @@ const archivo = Archivo({
 });
 
 const siteUrl = "https://ricardo-vicente-portfolio.vercel.app";
-const siteName = "Ricardo Vicente";
-const pageTitle = "Ricardo Vicente — 1.º Assistente de Câmara & Foquista";
-const pageDescription =
-  "Portfólio de Ricardo Vicente, 1.º assistente de câmara e foquista. Descobre trabalhos em cinema, videoclipes, televisão, realização, edição e fotografia. Porto e Lisboa, Portugal.";
+const siteName = portfolioContent.identity.name;
+
+validatePortfolioContent(portfolioContent);
+const pageTitle = `${portfolioContent.identity.name} — ${portfolioContent.identity.role}`;
+const pageDescription = portfolioContent.profile.biography;
 const ogImage = "/og-image.png";
 
 export const metadata: Metadata = {
@@ -115,8 +118,8 @@ const structuredData = {
       image: `${siteUrl}${ogImage}`,
       jobTitle: ["1.º Assistente de Câmara", "Foquista", "Focus Puller"],
       description: pageDescription,
-      email: "mailto:ricardoviiicente@gmail.com",
-      sameAs: ["https://www.instagram.com/ricardoviiicente/"],
+      email: `mailto:${portfolioContent.contact.email}`,
+      sameAs: [portfolioContent.contact.instagram],
       knowsAbout: [
         "Assistência de câmara",
         "Focus pulling",

@@ -14,14 +14,12 @@ export default function SiteHeader() {
   const menuButtonRef = useRef<HTMLButtonElement | null>(null);
   const dialogRef = useRef<HTMLDialogElement | null>(null);
 
-  const [enhanced, setEnhanced] = useState(false);
   const [pastPortal, setPastPortal] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeHref, setActiveHref] = useState<string | null>(null);
 
   useEffect(() => {
-    setEnhanced(true);
-    setActiveHref(window.location.hash || null);
+    headerRef.current?.setAttribute("data-enhanced", "true");
 
     const syncHash = () => setActiveHref(window.location.hash || null);
     window.addEventListener("hashchange", syncHash);
@@ -160,7 +158,7 @@ export default function SiteHeader() {
       className="rv-site-header"
       ref={headerRef}
       data-theme={pastPortal ? "solid" : "portal"}
-      data-enhanced={enhanced ? "true" : "false"}
+      data-enhanced="false"
     >
       <div className="rv-page-shell rv-site-header__inner">
         <a className="rv-site-header__brand" href="#top" aria-label="Ricardo Vicente — Home">

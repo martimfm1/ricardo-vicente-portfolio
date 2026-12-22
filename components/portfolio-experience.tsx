@@ -161,41 +161,42 @@ export default function PortfolioExperience() {
     if (reducedMotion) return;
 
     const context = gsap.context(() => {
-      const hero = root.current?.querySelector<HTMLElement>(".hero-stage");
-      const portal = root.current?.querySelector<HTMLElement>(".portal-photo-primary");
-      const baseWord = root.current?.querySelector<HTMLElement>(".portal-word-base");
-      const heroCopy = root.current?.querySelector<HTMLElement>(".hero-copy");
       const heroScene = root.current?.querySelector<HTMLElement>(".hero-portal-scene");
+      const motionSection = root.current?.querySelector<HTMLElement>(".motion-section");
 
-      if (!hero || !portal || !baseWord || !heroCopy || !heroScene) return;
+      if (!heroScene || !motionSection) return;
 
+      // Keep the hero completely intact. The portal becomes a separate,
+      // fixed cinematic layer that bridges the natural scroll into section 2.
       gsap.set(heroScene, {
+        position: "fixed",
+        inset: 0,
         clipPath: "inset(48% 42% 48% 42%)",
         opacity: 0,
       });
-      gsap.set(portal, { transformOrigin: "50% 50%", scale: 1, opacity: 1 });
 
-      // The scroll itself drives the portal expansion. Pinning the hero gives
-      // the transition enough distance before the second section enters.
       const transition = gsap.timeline({
         scrollTrigger: {
-          trigger: hero,
-          start: "top top",
-          end: "+=100%",
-          pin: true,
+          trigger: motionSection,
+          start: "top bottom",
+          end: "top top",
           scrub: 0.8,
-          anticipatePin: 1,
           invalidateOnRefresh: true,
         },
       });
 
       transition
-        .to(heroCopy, { opacity: 0, y: mobile ? -18 : -30, ease: "none" }, 0)
-        .to(baseWord, { opacity: 0, ease: "none" }, 0)
-        .to(portal, { scale: mobile ? 15 : 21, opacity: 0, ease: "none" }, 0)
-        .to(heroScene, { clipPath: "inset(0% 0% 0% 0%)", opacity: 1, ease: "none" }, 0.12)
-        .to(".hero-shade", { opacity: 0, ease: "none" }, 0.42)
-        .to(".hero-index", { opacity: 0, ease: "none" }, 0.28);
+        .to(heroScene, {
+          clipPath: "inset(0% 0% 0% 0%)",
+          opacity: 1,
+          ease: "none",
+          duration: 0.68,
+        }, 0)
+        .to(heroScene, {
+          opacity: 0,
+          ease: "none",
+          duration: 0.32,
+        }, 0.68);
     }, root);
 
     const refresh = () => ScrollTrigger.refresh();

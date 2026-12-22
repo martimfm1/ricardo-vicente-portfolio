@@ -28,8 +28,6 @@ export default function PortfolioPreloader({ onComplete }: PortfolioPreloaderPro
     let cancelled = false;
     let completionStarted = false;
     let minimumHoldTimeout: number | undefined;
-    let fallbackTimeout: number | undefined;
-    let progressTween: gsap.core.Tween | undefined;
     let revealTween: gsap.core.Tween | undefined;
 
     document.documentElement.classList.add("rv-is-loading");
@@ -46,7 +44,7 @@ export default function PortfolioPreloader({ onComplete }: PortfolioPreloaderPro
       }
     };
 
-    progressTween = gsap.to(progress, {
+    const progressTween = gsap.to(progress, {
       value: 92,
       duration: 1.6,
       ease: "power2.out",
@@ -118,7 +116,7 @@ export default function PortfolioPreloader({ onComplete }: PortfolioPreloaderPro
       }, remaining);
     };
 
-    fallbackTimeout = window.setTimeout(finishLoading, 2200);
+    const fallbackTimeout = window.setTimeout(finishLoading, 2200);
     void resourcesReady.then(finishLoading);
 
     return () => {

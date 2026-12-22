@@ -5,7 +5,6 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { portfolioMedia } from "../config/portfolio-media";
 import PortfolioPreloader from "./portfolio-preloader";
-import TechText from "./tech-text";
 
 function PortalWord() {
   return (
@@ -439,14 +438,14 @@ export default function PortfolioExperience() {
     const imageShade = rootElement.querySelector<HTMLElement>(".cta-image-shade");
     const topline = rootElement.querySelector<HTMLElement>(".contact-topline");
     const kicker = rootElement.querySelector<HTMLElement>(".cta-content > p");
-    const techLines = Array.from(rootElement.querySelectorAll<HTMLElement>(".cta-tech-line"));
+    const contactTitle = rootElement.querySelector<HTMLElement>(".contact-title");
     const bottom = rootElement.querySelector<HTMLElement>(".cta-bottom");
     const footer = rootElement.querySelector<HTMLElement>(".site-footer");
 
-    if (!section || !image || !imageShade || !topline || !kicker || techLines.length !== 1 || !bottom || !footer) return;
+    if (!section || !image || !imageShade || !topline || !kicker || !contactTitle || !bottom || !footer) return;
     if (reducedMotion) return;
 
-    const targets = [topline, kicker, ...techLines, bottom, footer];
+    const targets = [topline, kicker, contactTitle, bottom, footer];
     const media = gsap.matchMedia(rootElement);
 
     const buildReveal = (mobile: boolean) => {
@@ -469,7 +468,7 @@ export default function PortfolioExperience() {
         .to(imageShade, { autoAlpha: 1, duration: 0.5, ease: "none" }, 0.08)
         .to(topline, { autoAlpha: 1, y: 0, duration: 0.12, ease: "none" }, 0.02)
         .to(kicker, { autoAlpha: 1, y: 0, duration: 0.14, ease: "none" }, 0.14)
-        .to(techLines[0], { autoAlpha: 1, y: 0, duration: 0.28, ease: "none" }, 0.3)
+        .to(contactTitle, { autoAlpha: 1, y: 0, duration: 0.28, ease: "none" }, 0.3)
         .to(bottom, { autoAlpha: 1, y: 0, duration: 0.18, ease: "none" }, 0.72)
         .to(footer, { autoAlpha: 1, y: 0, duration: 0.12, ease: "none" }, 0.88);
 
@@ -679,29 +678,8 @@ export default function PortfolioExperience() {
           <div className="cta-stage">
             <div className="cta-content">
               <p>UMA IDEIA. UMA EQUIPA. UMA NOVA IMAGEM.</p>
-              <h2 className="contact-title tech-heading" aria-label="A próxima imagem é tua.">
-                <TechText className="cta-tech-line" text={"A PRÓXIMA\nIMAGEM\nÉ TUA."} fontFamily='"DM Mono", monospace'
-                  fontWeight={500}
-                  letterSpacing={-0.02}
-                  accentColor="#c6a77a"
-                  reveal="area"
-                  reach={200}
-                  softness={0.7}
-                  dashLength={2}
-                  dashGap={2}
-                  strokeWidth={1}
-                  specks={32}
-                  selection={true}
-                  labels={true}
-                  draggable={true}
-                  bounce={0.4}
-                  sweep={true}
-                  speed={1}
-                  clickKick={false}
-                  intro="assemble"
-                  introDuration={2.2}
-                  guides={false}
-                  style={{ height: "2.52em" }} />
+              <h2 className="contact-title">
+                TENS UMA HISTÓRIA.<br /><em>VAMOS DAR-LHE IMAGEM.</em>
               </h2>
               <div className="cta-bottom">
                 <span>DISPONÍVEL PARA NOVOS PROJECTOS<br />E COLABORAÇÕES.</span>
@@ -712,9 +690,13 @@ export default function PortfolioExperience() {
             </div>
           </div>
           <footer className="site-footer">
-            <a href="#top">RICARDO VICENTE<span className="footer-dot">.</span></a>
-            <a href={portfolioMedia.contact.instagram} target="_blank" rel="noreferrer">INSTAGRAM ↗</a>
-            <span>© {new Date().getFullYear()}</span>
+            <a className="footer-word" href="#top" aria-label="Ricardo Vicente — voltar ao início">VICENTE<span>.</span></a>
+            <div className="footer-meta">
+              <a href="#top">RICARDO VICENTE</a>
+              <a href={portfolioMedia.contact.instagram} target="_blank" rel="noreferrer">INSTAGRAM ↗</a>
+              <a href={"mailto:" + portfolioMedia.contact.email}>EMAIL ↗</a>
+              <span>© {new Date().getFullYear()}</span>
+            </div>
           </footer>
         </section>
       </main>

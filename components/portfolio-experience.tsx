@@ -240,27 +240,23 @@ export default function PortfolioExperience() {
     let coverScale = 1;
     let resizeFrame = 0;
 
-    const getViewport = () => ({
-      width: Math.max(1, hero.clientWidth),
-      height: Math.max(1, hero.clientHeight),
-    });
-
     const measurePortal = () => {
-      const viewport = getViewport();
+      const width = Math.max(1, hero.clientWidth);
+      const height = Math.max(1, hero.clientHeight);
       const heroRect = hero.getBoundingClientRect();
-      svg.setAttribute("viewBox", "0 0 " + viewport.width + " " + viewport.height);
-      svg.setAttribute("width", String(viewport.width));
-      svg.setAttribute("height", String(viewport.height));
+
+      // The SVG mask shares the hero's coordinate space. Measuring the two
+      // existing word elements keeps the mask aligned with the real typography.
+      svg.setAttribute("viewBox", "0 0 " + width + " " + height);
+      svg.setAttribute("width", String(width));
+      svg.setAttribute("height", String(height));
 
       heroWords.forEach((word, index) => {
         const rect = word.getBoundingClientRect();
         const style = window.getComputedStyle(word);
-        const currentScale = Math.max(0.0001, Number(gsap.getProperty(word, "scale")) || 1);
-        const width = rect.width / currentScale;
-        const height = rect.height / currentScale;
-        const left = rect.left + rect.width * 0.5 - width * 0.5 - heroRect.left;
-        const top = rect.top + rect.height * 0.5 - height * 0.5 - heroRect.top;
         const text = texts[index];
+        const left = rect.left - heroRect.left;
+        const top = rect.top - heroRect.top;
 
         text.textContent = word.textContent?.trim() ?? "";
         text.setAttribute("font-family", style.fontFamily);
@@ -270,24 +266,24 @@ export default function PortfolioExperience() {
         text.setAttribute("letter-spacing", style.letterSpacing);
         text.setAttribute("text-anchor", "start");
         text.setAttribute("dominant-baseline", "hanging");
-        text.setAttribute("textLength", String(Math.max(1, width)));
+        text.setAttribute("textLength", String(Math.max(1, rect.width)));
         text.setAttribute("lengthAdjust", "spacingAndGlyphs");
         text.setAttribute("x", "0");
         text.setAttribute("y", "0");
 
         const bounds = text.getBBox();
         text.setAttribute("x", String(left - bounds.x));
-        text.setAttribute("y", String(top + (height - bounds.height) * 0.5 - bounds.y));
+        text.setAttribute("y", String(top + (rect.height - bounds.height) * 0.5 - bounds.y));
       });
 
       const bounds = glyph.getBBox();
       const centerX = bounds.x + bounds.width * 0.5;
       const centerY = bounds.y + bounds.height * 0.5;
-      const horizontalReach = Math.max(centerX, viewport.width - centerX);
-      const verticalReach = Math.max(centerY, viewport.height - centerY);
+      const reachX = Math.max(centerX, width - centerX);
+      const reachY = Math.max(centerY, height - centerY);
       coverScale = Math.max(
-        (horizontalReach * 2.12) / Math.max(bounds.width, 1),
-        (verticalReach * 2.12) / Math.max(bounds.height, 1),
+        (reachX * 2.35) / Math.max(bounds.width, 1),
+        (reachY * 2.35) / Math.max(bounds.height, 1),
         1,
       );
 
@@ -320,18 +316,18 @@ export default function PortfolioExperience() {
         scrollTrigger: {
           trigger: hero,
           start: "top top",
-          end: () => "+=" + Math.max(1, Math.round(hero.getBoundingClientRect().height)),
+          end: () => "+=" + Math.max(1, Math.round(window.innerHeight * 1.15)),
           pin: hero,
           pinSpacing: false,
           anticipatePin: 1,
-          scrub: true,
+          scrub: 0.15,
           invalidateOnRefresh: true,
           onRefreshInit: measurePortal,
         },
       });
 
-      // The hero is the foreground layer. Its inverted text mask expands
-      // with scroll, revealing the already-rendered second section underneath.
+      // Expand the existing word-shaped cut-out with the scroll. The same
+      // section-two image stays fixed underneath, so the reveal becomes a morph.
       transition.to(glyph, {
         scale: () => coverScale,
         ease: "none",

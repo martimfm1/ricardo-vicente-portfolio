@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { portfolioMedia, type PortfolioGalleryItem } from "../config/portfolio-media";
+import PortfolioPreloader from "./portfolio-preloader";
 
 const morphWords = ["TRABALHOS", "PERCURSO", "CONTACTO"];
 const morphTargets = ["#work", "#about", "#contact"];
@@ -156,6 +157,7 @@ function PortalWord() {
 export default function PortfolioExperience() {
   const root = useRef<HTMLElement | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [isPreloading, setIsPreloading] = useState(true);
 
   useEffect(() => {
     if (!root.current) return;
@@ -425,7 +427,8 @@ export default function PortfolioExperience() {
   const closeMenu = () => setMenuOpen(false);
 
   return (
-    <main ref={root}>
+    <>
+    <main ref={root} inert={isPreloading}>
       <section className="hero-journey" id="top" aria-labelledby="hero-title">
         <div className="hero-stage">
           <header className="site-nav">
@@ -541,5 +544,7 @@ export default function PortfolioExperience() {
         </footer>
       </section>
     </main>
+    {isPreloading ? <PortfolioPreloader onComplete={() => setIsPreloading(false)} /> : null}
+    </>
   );
 }

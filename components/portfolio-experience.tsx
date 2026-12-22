@@ -524,6 +524,7 @@ export default function PortfolioExperience() {
               <nav id="mobile-menu" className={menuOpen ? "nav-links is-open" : "nav-links"} aria-label="Navegação principal">
                 <a href="#work" onClick={closeMenu}>TRABALHOS</a>
                 <a href="#motion" onClick={closeMenu}>MOVIMENTO</a>
+                <a href="#about" onClick={closeMenu}>SOBRE</a>
                 <a href="#contact" onClick={closeMenu}>CONTACTO</a>
               </nav>
               <button
@@ -546,6 +547,7 @@ export default function PortfolioExperience() {
                   <span className="hero-line">RICARDO</span>
                   <span className="hero-line hero-line-second"><PortalWord /><span className="hero-period">.</span></span>
                 </h1>
+                <p className="hero-tagline">{portfolioMedia.profile.role}</p>
                 <div className="hero-foot">
                   <span className="hero-location">PORTO / LISBOA</span>
                   <a href="#motion" className="scroll-link"><span>ENTRAR NO UNIVERSO</span><span className="scroll-arrow">↓</span></a>
@@ -625,15 +627,25 @@ export default function PortfolioExperience() {
           <div className="gallery-endline"><span>FIM DA SELECÇÃO</span><span>CONTINUA A EXPLORAR ↓</span></div>
         </section>
 
+        <section className="about-section" id="about" aria-labelledby="about-title">
+          <div className="about-topline"><span>03 / SOBRE</span><span>PORTO / LISBOA</span></div>
+          <div className="about-content">
+            <p className="about-kicker">POR TRÁS DA CÂMARA</p>
+            <h2 id="about-title">O olhar<br /><em>por detrás da imagem.</em></h2>
+            <p className="about-bio">{portfolioMedia.profile.bio}</p>
+            <a className="about-contact" href={"mailto:" + portfolioMedia.contact.email}>FALAR SOBRE UM PROJECTO <span aria-hidden="true">↗</span></a>
+          </div>
+        </section>
+
         <section className="contact-section" id="contact">
           <div className="cta-image" style={{ backgroundImage: "url(" + portfolioMedia.gallery[4].src + ")" }} />
           <div className="cta-image-shade" />
-          <div className="contact-topline"><span>03 / PRÓXIMO PROJECTO</span><span>PORTO / LISBOA · PORTUGAL</span></div>
+          <div className="contact-topline"><span>04 / PRÓXIMO PROJECTO</span><span>PORTO / LISBOA · PORTUGAL</span></div>
           <div className="cta-stage">
             <div className="cta-content">
               <p>UMA IDEIA. UMA EQUIPA. UMA NOVA IMAGEM.</p>
               <h2 className="contact-title tech-heading" aria-label="A próxima imagem é tua.">
-                <TechText className="cta-tech-line" text={"A PRÓXIMA\nIMAGEM\nÉ TUA."} fontFamily='"Geist Mono", monospace'
+                <TechText className="cta-tech-line" text={"A PRÓXIMA\nIMAGEM\nÉ TUA."} fontFamily='"DM Mono", monospace'
                   fontWeight={500}
                   letterSpacing={-0.02}
                   accentColor="#c6a77a"

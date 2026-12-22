@@ -160,10 +160,6 @@ html.rv-is-loading, html.rv-is-loading body { overflow: hidden !important; }
 .cta-stage { position: sticky; top: 0; height: 100svh; min-height: 680px; display: flex; align-items: center; }
 .cta-content { position: relative; z-index: 1; width: 100%; height: 100%; }
 .cta-content > p { position: absolute; top: 21%; left: 0; color: var(--accent); margin: 0; }
-.tech-heading { position: absolute; top: 31%; left: 0; right: 0; display: flex; flex-direction: column; gap: .035em; margin: 0; color: var(--paper); font: 600 clamp(3.2rem, 10.5vw, 10rem)/.84 var(--sans); letter-spacing: -.095em; text-align: center; }
-.cta-tech-line { display: block; width: 100%; height: 2.52em; }
-.tech-heading .tech-text { min-height: 0; touch-action: pan-y; }
-.tech-heading .tech-text canvas { display: block; width: 100%; height: 100%; }
 .tech-text { position: relative; display: block; width: 100%; min-height: .84em; --tech-x: -1000px; --tech-y: -1000px; }
 .tech-text-solid { display: block; }
 .tech-text-vector { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; -webkit-mask-image: radial-gradient(circle 145px at var(--tech-x) var(--tech-y), #000 0%, transparent 100%); mask-image: radial-gradient(circle 145px at var(--tech-x) var(--tech-y), #000 0%, transparent 100%); }
@@ -173,8 +169,11 @@ html.rv-is-loading, html.rv-is-loading body { overflow: hidden !important; }
 .contact-action { display: inline-flex; align-items: center; gap: 26px; padding: 16px 0; border-bottom: 1px solid rgba(233,230,223,.56); color: var(--paper); transition: color .2s ease, gap .2s ease; }
 .contact-action:hover { color: var(--accent); gap: 38px; }
 .contact-action-arrow { font-size: 23px; }
-.site-footer { position: absolute; z-index: 2; left: 8.5vw; right: 8.5vw; bottom: 28px; display: flex; justify-content: space-between; align-items: center; min-height: 62px; padding-top: 18px; border-top: 1px solid rgba(233,230,223,.25); color: rgba(233,230,223,.6); font-size: 8px; }
-.site-footer a:first-child { color: var(--paper); font: 600 14px var(--sans); letter-spacing: -.06em; }
+.site-footer { position: absolute; z-index: 2; left: 5vw; right: 5vw; bottom: 22px; display: flex; flex-direction: column; gap: 12px; color: rgba(233,230,223,.62); }
+.footer-word { display: block; width: 100%; color: var(--paper); font: 600 clamp(8rem, 25.5vw, 29rem)/.68 var(--sans); letter-spacing: -.115em; text-align: center; white-space: nowrap; overflow: hidden; }
+.footer-word span { color: var(--accent); }
+.footer-meta { display: flex; justify-content: space-between; align-items: center; gap: 18px; padding-top: 15px; border-top: 1px solid rgba(233,230,223,.25); font: 8px var(--mono); letter-spacing: .12em; }
+.footer-meta a:first-child { color: var(--paper); }
 
 @media (max-width: 1100px) {
   .hero-content { padding-left: 7vw; padding-right: 7vw; }
@@ -297,16 +296,8 @@ html.rv-is-loading, html.rv-is-loading body { overflow: hidden !important; }
     font-size: 7px;
     line-height: 1.7;
   }
-  .tech-heading {
-    position: relative;
-    top: auto;
-    left: auto;
-    right: auto;
-    font-size: clamp(2.65rem, 12.8vw, 5.6rem);
-    line-height: .9;
-    letter-spacing: -.075em;
-  }
-  .cta-tech-line { height: 2.52em; }
+  .contact-title { position: relative; margin: 0; color: var(--paper); font: 600 clamp(2.65rem, 12.8vw, 5.6rem)/.9 var(--sans); letter-spacing: -.075em; text-align: left; }
+  .contact-title em { color: var(--accent); font-family: var(--serif); font-weight: 500; }
   .cta-bottom {
     position: relative;
     left: auto;
@@ -319,17 +310,9 @@ html.rv-is-loading, html.rv-is-loading body { overflow: hidden !important; }
     font-size: 7px;
   }
   .contact-action { gap: 20px; font-size: 8px; }
-  .site-footer {
-    position: relative;
-    left: auto;
-    right: auto;
-    bottom: auto;
-    min-height: 55px;
-    margin-top: 54px;
-    font-size: 7px;
-    gap: 12px;
-  }
-  .site-footer a:first-child { font-size: 11px; }
+  .site-footer { position: relative; left: auto; right: auto; bottom: auto; margin: 64px -22px 0; padding: 0 0 4px; gap: 14px; }
+  .footer-word { font-size: clamp(5.2rem, 25vw, 10rem); line-height: .72; letter-spacing: -.12em; }
+  .footer-meta { margin: 0 22px; flex-wrap: wrap; font-size: 6px; gap: 12px; }
   .menu-toggle, .nav-links a, .contact-action, .site-footer a { touch-action: manipulation; }
   .nav-links a:focus-visible, .menu-toggle:focus-visible, .contact-action:focus-visible, .site-footer a:focus-visible { outline: 1px solid var(--accent); outline-offset: 5px; }
   .contact-action:hover { color: var(--paper); gap: 20px; }
@@ -362,7 +345,7 @@ html.rv-is-loading, html.rv-is-loading body { overflow: hidden !important; }
   .cta-stage { position: relative; top: auto; height: auto; min-height: 500px; }
   .cta-content { height: auto; min-height: 500px; display: flex; flex-direction: column; justify-content: center; padding: 90px 0 65px; }
   .cta-content > p { position: relative; top: auto; margin: 0 0 30px; }
-  .tech-heading { position: relative; top: auto; left: auto; right: auto; margin: 0; font-size: clamp(58px, 12vw, 106px); }
+  .contact-title { position: relative; margin: 0; font-size: clamp(48px, 11vw, 88px); line-height: .92; }
   .cta-bottom { position: relative; left: auto; right: auto; bottom: auto; align-items: start; flex-direction: column; gap: 24px; margin-top: 48px; }
   .site-footer { position: relative; left: auto; right: auto; bottom: auto; }
 }

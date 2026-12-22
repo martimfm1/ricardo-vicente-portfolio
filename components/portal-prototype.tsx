@@ -203,7 +203,7 @@ export default function PortalPrototype() {
           </svg>
 
           <div className="rv-portal__captions" aria-hidden="true">
-            <span className="rv-portal__name">Ricardo</span>
+            <span className="rv-portal__name">{portfolioContent.identity.name.split(" ")[0]}</span>
             <span className="rv-portal__role">
               {portfolioContent.identity.role}
             </span>

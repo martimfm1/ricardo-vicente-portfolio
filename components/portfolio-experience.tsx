@@ -43,26 +43,34 @@ export default function PortfolioExperience() {
       const motionTopline = root.current?.querySelector<HTMLElement>(".motion-topline");
       const motionCopy = root.current?.querySelector<HTMLElement>(".motion-copy");
       const motionIntro = motionCopy?.querySelector<HTMLElement>("p");
-      const motionHeadingLines = motionCopy
-        ? Array.from(motionCopy.querySelectorAll<HTMLElement>(".motion-heading-line"))
-        : [];
+      const motionHeadingLineOne = motionCopy?.querySelector<HTMLElement>(".motion-heading-line:first-child");
+      const motionHeadingLineTwo = motionCopy?.querySelector<HTMLElement>(".motion-heading-line:nth-child(2)");
       const motionCaption = motionCopy?.querySelector<HTMLElement>(".motion-caption");
       const motionBottomline = root.current?.querySelector<HTMLElement>(".motion-bottomline");
       const motionBottomCopy = motionBottomline?.querySelector<HTMLElement>("p");
       const motionBottomMeta = motionBottomline?.querySelector<HTMLElement>("span");
 
-      const revealTargets = [
-        motionTopline,
-        motionIntro,
-        ...motionHeadingLines,
-        motionCaption,
-        motionBottomCopy,
-        motionBottomMeta,
-      ].filter((element): element is HTMLElement => element !== null && element !== undefined);
-
-      if (motionSection && revealTargets.length) {
+      if (
+        motionSection &&
+        motionTopline &&
+        motionIntro &&
+        motionHeadingLineOne &&
+        motionHeadingLineTwo &&
+        motionCaption &&
+        motionBottomCopy &&
+        motionBottomMeta
+      ) {
         // The image is visible as soon as section two arrives. All copy starts
         // hidden and enters in scroll order over the sticky image stage.
+        const revealTargets: HTMLElement[] = [
+          motionTopline,
+          motionIntro,
+          motionHeadingLineOne,
+          motionHeadingLineTwo,
+          motionCaption,
+          motionBottomCopy,
+          motionBottomMeta,
+        ];
         gsap.set(revealTargets, { autoAlpha: 0, y: 26 });
 
         const contentReveal = gsap.timeline({
@@ -78,8 +86,8 @@ export default function PortfolioExperience() {
         contentReveal
           .to(motionTopline, { autoAlpha: 1, y: 0, duration: 0.1, ease: "none" }, 0.2)
           .to(motionIntro, { autoAlpha: 1, y: 0, duration: 0.1, ease: "none" }, 0.34)
-          .to(motionHeadingLines[0], { autoAlpha: 1, y: 0, duration: 0.14, ease: "none" }, 0.46)
-          .to(motionHeadingLines[1], { autoAlpha: 1, y: 0, duration: 0.14, ease: "none" }, 0.59)
+          .to(motionHeadingLineOne, { autoAlpha: 1, y: 0, duration: 0.14, ease: "none" }, 0.46)
+          .to(motionHeadingLineTwo, { autoAlpha: 1, y: 0, duration: 0.14, ease: "none" }, 0.59)
           .to(motionCaption, { autoAlpha: 1, y: 0, duration: 0.1, ease: "none" }, 0.73)
           .to(motionBottomCopy, { autoAlpha: 1, y: 0, duration: 0.12, ease: "none" }, 0.84)
           .to(motionBottomMeta, { autoAlpha: 1, y: 0, duration: 0.1, ease: "none" }, 0.94);

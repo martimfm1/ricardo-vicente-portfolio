@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -562,6 +563,34 @@ export default function PortfolioExperience() {
   }, [isPreloading]);
 
   useEffect(() => {
+    if (isPreloading || !root.current) return;
+
+    const section = root.current.querySelector<HTMLElement>(".contact-section");
+    const image = root.current.querySelector<HTMLElement>(".cta-image");
+    if (!section || !image) return;
+
+    const loadImage = () => {
+      const source = image.dataset.imageSource;
+      if (source) image.style.backgroundImage = 'url("' + source + '")';
+    };
+
+    if (!("IntersectionObserver" in window)) {
+      loadImage();
+      return;
+    }
+
+    const observer = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) {
+        loadImage();
+        observer.disconnect();
+      }
+    }, { rootMargin: "500px 0px" });
+
+    observer.observe(section);
+    return () => observer.disconnect();
+  }, [isPreloading]);
+
+  useEffect(() => {
     if (!menuOpen) return;
 
     const previousBodyOverflow = document.body.style.overflow;
@@ -717,7 +746,15 @@ export default function PortfolioExperience() {
                 aria-label={item.title + " — " + item.category}
               >
                 <div className="gallery-image-wrap">
-                  <img className="gallery-image" src={item.src} alt={item.alt} loading="lazy" decoding="async" />
+                  <Image
+                    className="gallery-image"
+                    src={item.src}
+                    alt={item.alt}
+                    fill
+                    sizes="(max-width: 760px) 90vw, (max-width: 1100px) 48vw, 42vw"
+                    loading="lazy"
+                    decoding="async"
+                  />
                   <span className="gallery-image-number">0{index + 1}</span>
                 </div>
                 <figcaption>
@@ -741,7 +778,7 @@ export default function PortfolioExperience() {
         </section>
 
         <section className="contact-section" id="contact">
-          <div className="cta-image" style={{ backgroundImage: "url(" + portfolioMedia.gallery[4].src + ")" }} />
+          <div className="cta-image" data-image-source={portfolioMedia.gallery[4].src} />
           <div className="cta-image-shade" />
           <div className="contact-topline"><span>04 / PRÓXIMO PROJECTO</span><span>PORTO / LISBOA · PORTUGAL</span></div>
           <div className="cta-stage">

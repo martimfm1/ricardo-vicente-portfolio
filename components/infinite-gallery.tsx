@@ -194,7 +194,6 @@ export default function InfiniteGallery({ items }: GalleryProps) {
 
       // The gallery is below the fold: don't compete with hero assets during initial load.
       texture.image.dataset.source = item.src;
-      texture.image.dataset.markLoaded = String(Boolean(counted));
       return texture;
     });
 
@@ -436,19 +435,28 @@ export default function InfiniteGallery({ items }: GalleryProps) {
       lastFrameTime = 0;
     };
 
-    const intersectionObserver = new IntersectionObserver(
-      ([entry]) => {
-        isInViewport = entry.isIntersecting;
-        if (isInViewport) {
-          startTextureLoading();
-          startRendering();
-        } else {
-          stopRendering();
-        }
-      },
-      { rootMargin: "180px 0px", threshold: 0 },
-    );
-    intersectionObserver.observe(canvas);
+    const intersectionObserver = typeof IntersectionObserver !== "undefined"
+      ? new IntersectionObserver(
+          ([entry]) => {
+            isInViewport = entry.isIntersecting;
+            if (isInViewport) {
+              startTextureLoading();
+              startRendering();
+            } else {
+              stopRendering();
+            }
+          },
+          { rootMargin: "180px 0px", threshold: 0 },
+        )
+      : null;
+
+    if (intersectionObserver) {
+      intersectionObserver.observe(canvas);
+    } else {
+      isInViewport = true;
+      startTextureLoading();
+      startRendering();
+    }
 
     const handleVisibilityChange = () => {
       pageVisible = !document.hidden;
@@ -457,17 +465,10 @@ export default function InfiniteGallery({ items }: GalleryProps) {
     };
     document.addEventListener("visibilitychange", handleVisibilityChange);
 
-    // Fallback for browsers without IntersectionObserver.
-    if (!("IntersectionObserver" in window)) {
-      isInViewport = true;
-      startTextureLoading();
-      startRendering();
-    }
-
     return () => {
       disposed = true;
       stopRendering();
-      intersectionObserver.disconnect();
+      intersectionObserver?.disconnect();
       document.removeEventListener("visibilitychange", handleVisibilityChange);
       resizeObserver.disconnect();
       textures.forEach((texture) => {

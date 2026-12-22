@@ -442,7 +442,7 @@ export default function PortfolioExperience() {
     const bottom = rootElement.querySelector<HTMLElement>(".cta-bottom");
     const footer = rootElement.querySelector<HTMLElement>(".site-footer");
 
-    if (!section || !image || !imageShade || !topline || !kicker || techLines.length !== 3 || !bottom || !footer) return;
+    if (!section || !image || !imageShade || !topline || !kicker || techLines.length !== 1 || !bottom || !footer) return;
     if (reducedMotion) return;
 
     const targets = [topline, kicker, ...techLines, bottom, footer];
@@ -468,9 +468,7 @@ export default function PortfolioExperience() {
         .to(imageShade, { autoAlpha: 1, duration: 0.5, ease: "none" }, 0.08)
         .to(topline, { autoAlpha: 1, y: 0, duration: 0.12, ease: "none" }, 0.02)
         .to(kicker, { autoAlpha: 1, y: 0, duration: 0.14, ease: "none" }, 0.14)
-        .to(techLines[0], { autoAlpha: 1, y: 0, duration: 0.16, ease: "none" }, 0.28)
-        .to(techLines[1], { autoAlpha: 1, y: 0, duration: 0.16, ease: "none" }, 0.41)
-        .to(techLines[2], { autoAlpha: 1, y: 0, duration: 0.16, ease: "none" }, 0.54)
+        .to(techLines[0], { autoAlpha: 1, y: 0, duration: 0.28, ease: "none" }, 0.3)
         .to(bottom, { autoAlpha: 1, y: 0, duration: 0.18, ease: "none" }, 0.72)
         .to(footer, { autoAlpha: 1, y: 0, duration: 0.12, ease: "none" }, 0.88);
 

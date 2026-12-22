@@ -39,18 +39,51 @@ export default function PortfolioExperience() {
 
 
 
-      gsap.fromTo(
-        ".motion-copy > *",
-        { y: 32, opacity: 0 },
-        {
-          y: 0,
-          opacity: 1,
-          duration: 0.8,
-          stagger: 0.1,
-          ease: "power3.out",
-          scrollTrigger: { trigger: ".motion-copy", start: "top 78%" },
-        },
-      );
+      const motionSection = root.current?.querySelector<HTMLElement>(".motion-section");
+      const motionTopline = root.current?.querySelector<HTMLElement>(".motion-topline");
+      const motionCopy = root.current?.querySelector<HTMLElement>(".motion-copy");
+      const motionIntro = motionCopy?.querySelector<HTMLElement>("p");
+      const motionHeadingLines = motionCopy
+        ? Array.from(motionCopy.querySelectorAll<HTMLElement>(".motion-heading-line"))
+        : [];
+      const motionCaption = motionCopy?.querySelector<HTMLElement>(".motion-caption");
+      const motionBottomline = root.current?.querySelector<HTMLElement>(".motion-bottomline");
+      const motionBottomCopy = motionBottomline?.querySelector<HTMLElement>("p");
+      const motionBottomMeta = motionBottomline?.querySelector<HTMLElement>("span");
+
+      const revealTargets = [
+        motionTopline,
+        motionIntro,
+        ...motionHeadingLines,
+        motionCaption,
+        motionBottomCopy,
+        motionBottomMeta,
+      ].filter((element): element is HTMLElement => element !== null && element !== undefined);
+
+      if (motionSection && revealTargets.length) {
+        // The image is visible as soon as section two arrives. All copy starts
+        // hidden and enters in scroll order over the sticky image stage.
+        gsap.set(revealTargets, { autoAlpha: 0, y: 26 });
+
+        const contentReveal = gsap.timeline({
+          scrollTrigger: {
+            trigger: motionSection,
+            start: "top top",
+            end: "bottom bottom",
+            scrub: 0.7,
+            invalidateOnRefresh: true,
+          },
+        });
+
+        contentReveal
+          .to(motionTopline, { autoAlpha: 1, y: 0, duration: 0.1, ease: "none" }, 0.2)
+          .to(motionIntro, { autoAlpha: 1, y: 0, duration: 0.1, ease: "none" }, 0.34)
+          .to(motionHeadingLines[0], { autoAlpha: 1, y: 0, duration: 0.14, ease: "none" }, 0.46)
+          .to(motionHeadingLines[1], { autoAlpha: 1, y: 0, duration: 0.14, ease: "none" }, 0.59)
+          .to(motionCaption, { autoAlpha: 1, y: 0, duration: 0.1, ease: "none" }, 0.73)
+          .to(motionBottomCopy, { autoAlpha: 1, y: 0, duration: 0.12, ease: "none" }, 0.84)
+          .to(motionBottomMeta, { autoAlpha: 1, y: 0, duration: 0.1, ease: "none" }, 0.94);
+      }
 
       gsap.utils.toArray<HTMLElement>(".gallery-card").forEach((card, index) => {
         const image = card.querySelector<HTMLElement>(".gallery-image");
@@ -365,13 +398,13 @@ export default function PortfolioExperience() {
         </section>
 
         <section className="motion-section" id="motion">
-          <div className="motion-topline"><span>01 / MOVIMENTO</span><span>OBSERVAR · ANTECIPAR · CAPTAR</span></div>
           <div className="motion-stage">
             <img className="motion-image" src={portfolioMedia.portal.src} alt={portfolioMedia.gallery[1].alt} loading="eager" fetchPriority="high" />
             <div className="motion-image-shade" />
+            <div className="motion-topline"><span>01 / MOVIMENTO</span><span>OBSERVAR · ANTECIPAR · CAPTAR</span></div>
             <div className="motion-copy">
               <p>MAIS DO QUE UMA IMAGEM</p>
-              <h2>O instante<br /><em>em movimento.</em></h2>
+              <h2><span className="motion-heading-line">O instante</span><span className="motion-heading-line"><em>em movimento.</em></span></h2>
               <span className="motion-caption">CÂMARA · FOCO · NARRATIVA</span>
             </div>
             <div className="motion-bottomline">

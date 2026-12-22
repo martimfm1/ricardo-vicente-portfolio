@@ -39,15 +39,12 @@ export default function PortfolioExperience() {
         return;
       }
 
-      const journey = root.current?.querySelector<HTMLElement>(".hero-journey");
       const hero = root.current?.querySelector<HTMLElement>(".hero-stage");
-      const motionSection = root.current?.querySelector<HTMLElement>(".motion-section");
-      const motionStage = root.current?.querySelector<HTMLElement>(".motion-stage");
       const portal = root.current?.querySelector<HTMLElement>(".portal-photo-primary");
       const baseWord = root.current?.querySelector<HTMLElement>(".portal-word-base");
       const heroCopy = root.current?.querySelector<HTMLElement>(".hero-copy");
 
-      if (journey && hero && portal && baseWord && heroCopy && motionSection && motionStage) {
+      if (hero && portal && baseWord && heroCopy) {
         const portalTimeline = gsap.timeline({
           scrollTrigger: {
             trigger: journey,
@@ -63,13 +60,10 @@ export default function PortfolioExperience() {
         portalTimeline
           .to(heroCopy, { opacity: 0.1, y: mobile ? -10 : -24, duration: 0.25 }, 0)
           .to(baseWord, { opacity: 0, duration: 0.12 }, 0)
-          .to(portal, { opacity: 1, scale: mobile ? 13 : 18, duration: 0.78, ease: "none" }, 0)
-          .to(motionSection, { clipPath: "circle(150% at 50% 50%)", duration: 0.9, ease: "none" }, 0.12)
-          .fromTo(motionStage, { scale: mobile ? 1.16 : 1.22 }, { scale: 1, duration: 0.72, ease: "none" }, 0.25)
-          .to(".motion-copy", { opacity: 1, y: 0, duration: 0.25, ease: "none" }, 0.7)
-          .to(heroCopy, { opacity: 0, duration: 0.16, ease: "none" }, 0.76)
-          .to(hero, { opacity: 0, duration: 0.18, ease: "none" }, 0.84)
-          .to(".hero-shade", { opacity: 0, duration: 0.45, ease: "none" }, 0.4);
+          .to(portal, { opacity: 1, scale: mobile ? 14 : 19, duration: 0.86, ease: "none" }, 0)
+                    .to(heroCopy, { opacity: 0, duration: 0.2, ease: "none" }, 0.68)
+          .to(hero, { opacity: 0, duration: 0.2, ease: "none" }, 0.82)
+          .to(".hero-shade", { opacity: 0, duration: 0.55, ease: "none" }, 0.35);
       }
 
       const motionImage = root.current?.querySelector<HTMLElement>(".motion-image");

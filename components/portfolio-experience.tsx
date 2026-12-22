@@ -44,14 +44,14 @@ export default function PortfolioExperience() {
       if (motionImage) {
         gsap.fromTo(
           motionImage,
-          { xPercent: mobile ? -2 : -7, scale: 1.16 },
+          { xPercent: 0, scale: 1 },
           {
-            xPercent: mobile ? 2 : 7,
-            scale: 1.06,
+            xPercent: mobile ? 2 : 3,
+            scale: 1.08,
             ease: "none",
             scrollTrigger: {
               trigger: ".motion-section",
-              start: "top bottom",
+              start: "top top",
               end: "bottom top",
               scrub: 0.8,
               invalidateOnRefresh: true,
@@ -199,6 +199,7 @@ export default function PortfolioExperience() {
       };
 
       const measureWord = () => {
+        const currentScale = Math.max(Number(gsap.getProperty(morphWord, "scale")) || 1, 0.001);
         const rect = heroWord.getBoundingClientRect();
         const wordStyle = window.getComputedStyle(heroWord);
         gsap.set(morphWord, {
@@ -225,6 +226,7 @@ export default function PortfolioExperience() {
           (window.innerWidth * 1.12) / Math.max(morphRect.width, 1),
           (window.innerHeight * 1.12) / Math.max(morphRect.height, 1),
         );
+        gsap.set(morphWord, { scale: currentScale });
         updatePhotoMapping();
       };
 
@@ -244,9 +246,11 @@ export default function PortfolioExperience() {
         scrollTrigger: {
           trigger: hero,
           start: "top top",
-          end: () => "+=" + Math.round(window.innerHeight * 1.5),
+          end: () => "+=" + Math.round(window.innerHeight),
           pin: hero,
-          pinSpacing: true,
+          // Let the motion section travel underneath the pinned hero. This
+          // removes the artificial spacer and makes the hand-off continuous.
+          pinSpacing: false,
           anticipatePin: 1,
           scrub: 0.65,
           invalidateOnRefresh: true,
@@ -263,13 +267,18 @@ export default function PortfolioExperience() {
           duration: 0.94,
           onUpdate: updatePhotoMapping,
         }, 0)
+        .to(hero, { opacity: 0, ease: "none", duration: 0.12 }, 0.88)
         .to(morphWord, { opacity: 0, ease: "none", duration: 0.06 }, 0.94);
     }, root);
 
     const refresh = () => ScrollTrigger.refresh();
     document.fonts?.ready.then(refresh).catch(() => undefined);
 
-    return () => context.revert();
+    return () => {
+      portalPhoto.onload = null;
+      portalPhoto.onerror = null;
+      context.revert();
+    };
   }, [isPreloading]);
 
   const closeMenu = () => setMenuOpen(false);
@@ -328,7 +337,7 @@ export default function PortfolioExperience() {
         <section className="motion-section" id="motion">
           <div className="motion-topline"><span>01 / MOVIMENTO</span><span>OBSERVAR · ANTECIPAR · CAPTAR</span></div>
           <div className="motion-stage">
-            <img className="motion-image" src={portfolioMedia.portal.src} alt={portfolioMedia.gallery[1].alt} loading="lazy" />
+            <img className="motion-image" src={portfolioMedia.portal.src} alt={portfolioMedia.gallery[1].alt} loading="eager" fetchPriority="high" />
             <div className="motion-image-shade" />
             <div className="motion-copy">
               <p>MAIS DO QUE UMA IMAGEM</p>

@@ -159,6 +159,7 @@ export default function PortfolioExperience() {
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reducedMotion) return;
 
+    const portalPhoto = new window.Image();
     const context = gsap.context(() => {
       const hero = root.current?.querySelector<HTMLElement>(".hero-stage");
       const heroWord = root.current?.querySelector<HTMLElement>(".hero-portal-word");
@@ -172,7 +173,6 @@ export default function PortfolioExperience() {
 
       // The letters are the aperture. Keep the photograph mapped to the
       // viewport while the aperture grows, instead of scaling the photo too.
-      const portalPhoto = new window.Image();
       const updatePhotoMapping = () => {
         if (!portalPhotoReady || !portalAnchor) return;
 

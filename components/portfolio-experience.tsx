@@ -49,7 +49,7 @@ export default function PortfolioExperience() {
           scrollTrigger: {
             trigger: hero,
             start: "top top",
-            end: mobile ? "+=105%" : "+=145%",
+            end: mobile ? "+=125%" : "+=165%",
             pin: true,
             scrub: mobile ? 0.65 : 0.85,
             anticipatePin: 1,
@@ -60,7 +60,8 @@ export default function PortfolioExperience() {
         portalTimeline
           .to(heroCopy, { opacity: 0.1, y: mobile ? -10 : -24, duration: 0.25 }, 0)
           .to(baseWord, { opacity: 0, duration: 0.12 }, 0)
-          .to(portal, { opacity: 1, scale: mobile ? 12 : 17, duration: 1, ease: "none" }, 0)
+          .to(portal, { opacity: 1, scale: mobile ? 13 : 18, duration: 0.82, ease: "none" }, 0)
+          .to(hero, { opacity: 0, duration: 0.18, ease: "none" }, 0.82)
           .to(".hero-shade", { opacity: 0.06, duration: 0.8, ease: "none" }, 0.12);
       }
 
@@ -226,7 +227,7 @@ export default function PortfolioExperience() {
         <section className="motion-section" id="motion">
           <div className="motion-topline"><span>01 / MOVIMENTO</span><span>OBSERVAR · ANTECIPAR · CAPTAR</span></div>
           <div className="motion-stage">
-            <img className="motion-image" src={portfolioMedia.gallery[1].src} alt={portfolioMedia.gallery[1].alt} loading="lazy" />
+            <img className="motion-image" src={portfolioMedia.portal.src} alt={portfolioMedia.gallery[1].alt} loading="lazy" />
             <div className="motion-image-shade" />
             <div className="motion-copy">
               <p>MAIS DO QUE UMA IMAGEM</p>

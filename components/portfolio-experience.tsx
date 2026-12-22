@@ -246,7 +246,7 @@ export default function PortfolioExperience() {
         scrollTrigger: {
           trigger: hero,
           start: "top top",
-          end: () => "+=" + Math.round(window.innerHeight),
+          end: () => "+=" + Math.round(hero.offsetHeight),
           pin: hero,
           // Let the motion section travel underneath the pinned hero. This
           // removes the artificial spacer and makes the hand-off continuous.

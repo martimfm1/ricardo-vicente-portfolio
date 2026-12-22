@@ -32,7 +32,6 @@ export default function PortfolioExperience() {
 
       const motionSection = root.current?.querySelector<HTMLElement>(".motion-section");
       const motionStage = root.current?.querySelector<HTMLElement>(".motion-stage");
-      const motionBackground = motionStage?.querySelector<HTMLElement>(".motion-background");
       const motionShade = motionStage?.querySelector<HTMLElement>(".motion-image-shade");
       const motionTopline = root.current?.querySelector<HTMLElement>(".motion-topline");
       const motionCopy = root.current?.querySelector<HTMLElement>(".motion-copy");
@@ -224,6 +223,15 @@ export default function PortfolioExperience() {
     const section = rootElement.querySelector<HTMLElement>(".motion-section");
 
     if (!hero || !word || !svg || !glyph || !maskText || !section) return;
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      hero.style.setProperty("-webkit-mask", "none");
+      hero.style.setProperty("mask", "none");
+      section.style.marginTop = "0";
+      section.style.height = "190svh";
+      section.style.minHeight = "190svh";
+      return;
+    }
 
     let resizeFrame = 0;
     let coverScale = 1;

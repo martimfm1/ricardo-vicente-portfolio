@@ -64,7 +64,7 @@ html.rv-is-loading, html.rv-is-loading body { overflow: hidden !important; }
 .nav-links a:hover::after { transform: scaleX(1); transform-origin: left; }
 .menu-toggle { display: none; }
 
-.hero-stage { height: 100svh; min-height: min(100svh, 640px); max-height: none; position: relative; z-index: 10; overflow: hidden; display: flex; align-items: center; isolation: isolate; background: #171716; }
+.hero-stage { height: 100svh; min-height: min(100svh, 640px); max-height: none; position: relative; z-index: 10; overflow: hidden; display: flex; align-items: center; isolation: isolate; background: #171716; -webkit-mask: url(#portal-hero-mask) center / 100% 100% no-repeat; mask: url(#portal-hero-mask) center / 100% 100% no-repeat; mask-mode: luminance; }
 .hero-background, .hero-shade { position: absolute; inset: 0; }
 .hero-background { z-index: 0; background-position: center 46%; background-size: cover; filter: saturate(.62) contrast(1.05); transform: scale(1.025); }
 .portal-mask-defs {
@@ -101,13 +101,7 @@ html.rv-is-loading, html.rv-is-loading body { overflow: hidden !important; }
   white-space: nowrap;
   color: transparent;
   -webkit-text-fill-color: transparent;
-  background-image: url("/portal.webp");
-  background-repeat: no-repeat;
-  background-size: cover;
-  background-position: center 48%;
-  background-attachment: fixed;
-  background-clip: text;
-  -webkit-background-clip: text;
+  background: none;
   opacity: 1;
 }
 .hero-foot { display: flex; align-items: end; justify-content: space-between; margin-top: 75px; color: rgba(233,230,223,.76); line-height: 1.9; }
@@ -116,7 +110,7 @@ html.rv-is-loading, html.rv-is-loading body { overflow: hidden !important; }
 .scroll-arrow { color: var(--accent); font-size: 19px; }
 .hero-index { position: absolute; z-index: 5; left: 4.7vw; right: 4.7vw; bottom: 28px; display: flex; justify-content: space-between; color: rgba(233,230,223,.45); font: 8px var(--mono); letter-spacing: .14em; pointer-events: none; }
 
-.motion-section { position: relative; z-index: 20; height: 190svh; min-height: 190svh; padding: 0; background: transparent; color: var(--paper); overflow: clip; }
+.motion-section { position: relative; z-index: 1; height: 190svh; min-height: 190svh; margin-top: -100svh; padding: 0; background: transparent; color: var(--paper); overflow: clip; }
 .motion-heading-line { display: block; }
 .motion-topline { position: absolute; z-index: 3; top: 30px; left: 8.5vw; right: 8.5vw; display: flex; justify-content: space-between; gap: 16px; color: rgba(255,255,255,.72); margin: 0; text-shadow: 0 1px 18px rgba(0,0,0,.3); }
 .motion-stage {
@@ -127,9 +121,6 @@ html.rv-is-loading, html.rv-is-loading body { overflow: hidden !important; }
   min-height: min(100svh, 640px);
   overflow: hidden;
   background: transparent;
-  -webkit-mask: url(#portal-morph-mask) center / 100% 100% no-repeat;
-  mask: url(#portal-morph-mask) center / 100% 100% no-repeat;
-  mask-mode: alpha;
 }
 .motion-background { position: absolute; z-index: 0; inset: 0; background-position: center 48%; background-size: cover; background-repeat: no-repeat; opacity: 1; }
 .motion-image-shade { position: absolute; z-index: 1; inset: 0; opacity: 1; background: linear-gradient(90deg, rgba(5,6,6,.68), rgba(5,6,6,.08) 80%), linear-gradient(0deg, rgba(5,6,6,.36), transparent 45%); }

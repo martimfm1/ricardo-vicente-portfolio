@@ -121,7 +121,7 @@ html.rv-is-loading body { overflow: hidden !important; }
 .hero-shade { z-index: 1; background: linear-gradient(90deg, rgba(6,7,7,.82) 0%, rgba(7,8,8,.48) 45%, rgba(5,6,6,.22) 100%), linear-gradient(0deg, rgba(6,6,6,.72), transparent 42%, rgba(6,7,7,.36)); }
 .hero-grain { z-index: 2; opacity: .14; pointer-events: none; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.32'/%3E%3C/svg%3E"); mix-blend-mode: soft-light; }
 .hero-content { width: 100%; position: relative; z-index: 4; padding: 112px 10.1vw 55px; }
-.hero-overline, .hero-foot, .section-topline, .portal-reveal-hint, .spin-caption, .spin-active-caption > span, .arc-hint, .about-kicker, .about-specialisms, .contact-topline, .contact-main > p, .site-footer, .section-morph-bar { font: 9px var(--mono); letter-spacing: .14em; }
+.hero-overline, .hero-foot, .section-topline, .portal-reveal-hint, .about-kicker, .about-specialisms, .contact-topline, .contact-main > p, .site-footer, .section-morph-bar { font: 9px var(--mono); letter-spacing: .14em; }
 .hero-overline { display: flex; justify-content: space-between; width: min(760px, 76vw); color: rgba(233,230,223,.72); margin-bottom: 38px; }
 .hero-title { margin: 0; font-size: clamp(100px, 17.4vw, 264px); letter-spacing: -.105em; line-height: .72; font-weight: 600; }
 .hero-line { display: block; overflow: visible; padding: 0 .11em .13em 0; }
@@ -361,9 +361,6 @@ html.rv-is-loading body { overflow: hidden !important; }
 @media (max-width: 1100px) {
   .hero-content { padding-left: 7vw; padding-right: 7vw; }
   .work-section { padding-left: 6vw; padding-right: 6vw; }
-  .showcase-layout { grid-template-columns: minmax(0, 1.25fr) minmax(225px, .6fr); gap: 35px; }
-  .spin-stage { height: 610px; }
-  .spin-card { width: clamp(220px, 31vw, 320px); height: 410px; }
   .about-grid { gap: 7vw; }
   .about-image-frame { height: 500px; }
 }

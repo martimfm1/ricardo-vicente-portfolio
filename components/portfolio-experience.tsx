@@ -101,7 +101,7 @@ function PortalWord() {
       <span
         className="portal-photo-layer portal-photo-primary"
         aria-hidden="true"
-        style={{ backgroundImage: "url(" + portfolioMedia.gallery[0].src + ")" }}
+        style={{ backgroundImage: "url(" + portfolioMedia.portal.src + ")" }}
       >
         VICENTE
       </span>
@@ -142,14 +142,12 @@ export default function PortfolioExperience() {
 
     const context = gsap.context(() => {
       const heroStage = root.current?.querySelector<HTMLElement>(".hero-stage");
-      const heroJourney = root.current?.querySelector<HTMLElement>(".hero-journey");
-      const portalWord = root.current?.querySelector<HTMLElement>(".hero-line-second .hero-word");
-      const portalReveal = root.current?.querySelector<HTMLElement>(".scroll-portal");
-      const heroTitle = root.current?.querySelector<HTMLElement>(".hero-title");
+      const portalWord = root.current?.querySelector<HTMLElement>(".hero-line-second .hero-portal-word");
+      const portalImage = root.current?.querySelector<HTMLElement>(".portal-photo-primary");
 
       if (prefersReducedMotion) {
         gsap.set(".js-reveal, .reveal-up, .reveal-line", { clearProps: "all" });
-        if (portalReveal) gsap.set(portalReveal, { autoAlpha: 0 });
+        if (portalImage) gsap.set(portalImage, { opacity: 0.36 });
         return;
       }
 
@@ -164,131 +162,40 @@ export default function PortfolioExperience() {
         )
         .fromTo(".hero-foot", { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8 }, "-=0.5");
 
-      if (heroStage && heroJourney && portalWord && portalReveal && heroTitle) {
-        type PortalGeometry = {
-          collapsed: string;
-          vertical: string;
-          open: string;
-          titleOrigin: string;
-        };
-
-        const measurePortalGeometry = (): PortalGeometry | null => {
-          const textNode = Array.from(portalWord.childNodes).find(
-            (node): node is Text =>
-              node.nodeType === Node.TEXT_NODE && Boolean(node.textContent?.includes("VICENTE")),
-          );
-          if (!textNode) return null;
-
-          const eIndex = textNode.textContent?.indexOf("E") ?? -1;
-          if (eIndex < 0) return null;
-
-          const glyphRange = document.createRange();
-          glyphRange.setStart(textNode, eIndex);
-          glyphRange.setEnd(textNode, eIndex + 1);
-          const glyphRect = glyphRange.getBoundingClientRect();
-          const stageRect = heroStage.getBoundingClientRect();
-          const titleRect = heroTitle.getBoundingClientRect();
-
-          if (!stageRect.width || !stageRect.height || !glyphRect.width || !glyphRect.height) return null;
-
-          const stemX = glyphRect.left - stageRect.left + glyphRect.width * 0.12;
-          const stemY = glyphRect.top - stageRect.top + glyphRect.height / 2;
-          const x = Math.min(99.5, Math.max(0.5, (stemX / stageRect.width) * 100));
-          const y = Math.min(99.5, Math.max(0.5, (stemY / stageRect.height) * 100));
-          const halfStem = Math.max(0.08, (Math.max(3, glyphRect.width * 0.1) / stageRect.width) * 50);
-          const left = Math.max(0, x - halfStem);
-          const right = Math.min(100, x + halfStem);
-
-          return {
-            collapsed: "polygon(" + x + "% " + y + "%, " + x + "% " + y + "%, " + x + "% " + y + "%, " + x + "% " + y + "%)",
-            vertical: "polygon(" + left + "% 0%, " + right + "% 0%, " + right + "% 100%, " + left + "% 100%)",
-            open: "polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)",
-            titleOrigin:
-              (glyphRect.left - titleRect.left + glyphRect.width * 0.12) +
-              "px " +
-              (glyphRect.top - titleRect.top + glyphRect.height / 2) +
-              "px",
-          };
-        };
-
-        let portalGeometry = measurePortalGeometry();
-        let portalTimelineCreated = false;
-
-        const createPortalTimeline = () => {
-          if (portalTimelineCreated) return;
-          portalGeometry = measurePortalGeometry() ?? portalGeometry;
-          if (!portalGeometry) return;
-
-          portalTimelineCreated = true;
-          gsap.set(portalReveal, { clipPath: portalGeometry.collapsed });
-          gsap.set(heroTitle, { transformOrigin: portalGeometry.titleOrigin });
-
-          const getGeometry = () => {
-            portalGeometry = measurePortalGeometry() ?? portalGeometry;
-            return portalGeometry;
-          };
-
-          const portalTimeline = gsap.timeline({
+      if (heroStage && portalWord && portalImage) {
+        gsap.fromTo(
+          portalWord,
+          { "--portal-scroll-opacity": 0.2 },
+          {
+            "--portal-scroll-opacity": 0.64,
+            ease: "none",
             scrollTrigger: {
-              trigger: heroJourney,
+              trigger: heroStage,
               start: "top top",
-              end: () => "+=" + Math.round(window.innerHeight * 1.72),
-              scrub: 0.85,
-              pin: heroStage,
-              anticipatePin: 1,
+              end: "bottom top",
+              scrub: 0.7,
               invalidateOnRefresh: true,
-              onRefreshInit: () => {
-                const nextGeometry = measurePortalGeometry();
-                if (nextGeometry) {
-                  portalGeometry = nextGeometry;
-                  gsap.set(heroTitle, { transformOrigin: nextGeometry.titleOrigin });
-                }
-              },
             },
-          });
+          },
+        );
 
-          portalTimeline
-            .to(".hero-background", { scale: 1.22, yPercent: 8, duration: 1, ease: "none" }, 0)
-            .to(".site-nav, .hero-overline, .hero-foot", {
-              y: -18,
-              autoAlpha: 0,
-              duration: 0.2,
-              ease: "power2.in",
-            }, 0)
-            .to(heroTitle, { scale: 4.6, autoAlpha: 0, duration: 0.36, ease: "none" }, 0.02)
-            .fromTo(
-              portalReveal,
-              { clipPath: () => getGeometry()?.collapsed ?? "polygon(50% 50%, 50% 50%, 50% 50%, 50% 50%)" },
-              { clipPath: () => getGeometry()?.vertical ?? "polygon(49.8% 0%, 50.2% 0%, 50.2% 100%, 49.8% 100%)", duration: 0.3, ease: "power2.inOut" },
-              0.16,
-            )
-            .to(
-              portalReveal,
-              { clipPath: () => getGeometry()?.open ?? "polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)", duration: 0.42, ease: "power3.inOut" },
-              0.46,
-            )
-            .to(".scroll-portal", { backgroundPosition: "center 55%", duration: 0.72, ease: "none" }, 0.16)
-            .fromTo(
-              ".portal-reveal-copy > *",
-              { y: 34, opacity: 0, filter: "blur(8px)" },
-              { y: 0, opacity: 1, filter: "blur(0px)", duration: 0.18, stagger: 0.045, ease: "power2.out" },
-              0.7,
-            )
-            .fromTo(".portal-progress-fill", { scaleX: 0 }, { scaleX: 1, duration: 1, ease: "none" }, 0);
-        };
-
-        intro.eventCallback("onComplete", () => {
-          portalGeometry = measurePortalGeometry() ?? portalGeometry;
-          createPortalTimeline();
-          ScrollTrigger.refresh();
-        });
-
-        document.fonts?.ready.then(() => {
-          if (intro.progress() === 1) createPortalTimeline();
-          ScrollTrigger.refresh();
-        }).catch(() => undefined);
+        gsap.fromTo(
+          portalImage,
+          { backgroundPosition: "50% 44%", scale: 1.045 },
+          {
+            backgroundPosition: "50% 58%",
+            scale: 1,
+            ease: "none",
+            scrollTrigger: {
+              trigger: heroStage,
+              start: "top top",
+              end: "bottom top",
+              scrub: 0.7,
+              invalidateOnRefresh: true,
+            },
+          },
+        );
       }
-
 
       gsap.fromTo(
         ".about-image-frame",
@@ -384,14 +291,6 @@ export default function PortfolioExperience() {
             </div>
           </div>
 
-          <div className="scroll-portal" aria-hidden="true" style={{ backgroundImage: "url(" + portfolioMedia.portal.src + ")" }}>
-            <div className="scroll-portal-shade" />
-            <div className="portal-reveal-copy">
-              <h2>O OLHAR<br /><em>EM MOVIMENTO.</em></h2>
-              <span className="portal-reveal-hint">CONTINUA A DESCER ↓</span>
-            </div>
-            <div className="portal-progress"><span className="portal-progress-fill" /></div>
-          </div>
         </div>
       </section>
 

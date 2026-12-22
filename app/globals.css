@@ -73,10 +73,9 @@ html.rv-is-loading, html.rv-is-loading body { overflow: hidden !important; }
 .hero-period { margin-left: .015em; }
 .hero-portal-word { display: inline-block; position: relative; isolation: isolate; white-space: nowrap; }
 .portal-word-base, .portal-photo-primary { display: block; white-space: nowrap; }
-.portal-word-base { position: relative; z-index: 1; color: transparent; -webkit-text-fill-color: transparent; }
-/* The HTML word is a layout anchor only; the aligned SVG mask is the single visible portal. */
-.hero-portal-word .portal-photo-primary { opacity: 0 !important; }
-.portal-photo-primary { position: absolute; inset: 0; z-index: 2; color: transparent; -webkit-text-fill-color: transparent; -webkit-background-clip: text; background-clip: text; background-repeat: no-repeat; background-size: cover; background-position: center; opacity: 1; transform: scale(1); transform-origin: 50% 50%; will-change: transform, opacity; pointer-events: none; }
+.portal-word-base { display: block; position: relative; z-index: 1; color: transparent; -webkit-text-fill-color: transparent; }
+/* Keep the original hero word as a layout anchor. The SVG mask is the only visible VICENTE. */
+.hero-portal-word { visibility: hidden; }
 .hero-foot { display: flex; align-items: end; justify-content: space-between; margin-top: 75px; color: rgba(233,230,223,.76); line-height: 1.9; }
 .scroll-link { display: flex; flex-direction: column; align-items: center; gap: 12px; }
 .scroll-link > span:first-child { font-size: 8px; }

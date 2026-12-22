@@ -353,18 +353,9 @@ export default function PortfolioExperience() {
       });
     };
 
-    const showStaticFallback = () => {
-      motionStage.style.mask = "none";
-      motionStage.style.webkitMask = "none";
-      heroWord.style.opacity = "1";
-      heroWord.style.color = "transparent";
-      heroWord.style.webkitTextFillColor = "transparent";
-    };
-
-    if (reducedMotion) {
-      showStaticFallback();
-      return;
-    }
+    // With reduced motion, keep the static cut-out: section two remains
+    // visible through VICENTE, but the mask does not expand on scroll.
+    if (reducedMotion) return;
 
     measurePortal();
     const refreshOnViewportChange = () => {
@@ -398,11 +389,9 @@ export default function PortfolioExperience() {
         },
       });
 
-      // Keep the hero word and its SVG mask on the exact same scroll progress.
-      // The pinned hero acts as the viewport while section two stays underneath;
-      // by the end, the enlarged glyphs cover the frame and reveal its full image.
-      gsap.set(heroWord, { transformOrigin: "50% 50%", force3D: true });
-      transition.to([glyph, heroWord], {
+      // The hero is the foreground layer. Its inverted text mask expands
+      // with scroll, revealing the already-rendered second section underneath.
+      transition.to(glyph, {
         scale: () => coverScale,
         ease: "none",
         duration: 1,
@@ -612,10 +601,10 @@ export default function PortfolioExperience() {
 
         <svg className="portal-mask-defs" aria-hidden="true" focusable="false">
           <defs>
-            <mask id="portal-morph-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%">
-              <rect x="0" y="0" width="100%" height="100%" fill="black" />
+            <mask id="portal-hero-mask" maskUnits="userSpaceOnUse" mask-type="luminance" x="0" y="0" width="100%" height="100%">
+              <rect x="0" y="0" width="100%" height="100%" fill="white" />
               <g className="portal-morph-glyph">
-                <text className="portal-morph-text" fill="white">VICENTE</text>
+                <text className="portal-morph-text" fill="black">VICENTE</text>
               </g>
             </mask>
           </defs>

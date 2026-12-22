@@ -157,26 +157,50 @@ export default function PortfolioExperience() {
 
     gsap.registerPlugin(ScrollTrigger);
     const mobile = window.matchMedia("(max-width: 760px)").matches;
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reducedMotion) return;
+
     const context = gsap.context(() => {
-      const hero = root.current?.querySelector<HTMLElement>(".hero-stage");
       const portal = root.current?.querySelector<HTMLElement>(".portal-photo-primary");
-      const baseWord = root.current?.querySelector<HTMLElement>(".portal-word-base");
-      const heroCopy = root.current?.querySelector<HTMLElement>(".hero-copy");
       const heroScene = root.current?.querySelector<HTMLElement>(".hero-portal-scene");
+      const motionStage = root.current?.querySelector<HTMLElement>(".motion-stage");
 
-      if (!hero || !portal || !baseWord || !heroCopy || !heroScene) return;
+      if (!portal || !heroScene || !motionStage) return;
 
-      gsap.set(heroScene, { clipPath: "inset(48% 42% 48% 42%)", opacity: 0 });
+      // The portal is a bridge into section two, not a replacement for the hero.
+      gsap.set(heroScene, {
+        position: "fixed",
+        inset: 0,
+        width: "100vw",
+        height: "100svh",
+        zIndex: 50,
+        clipPath: "inset(48% 42% 48% 42%)",
+        opacity: 0,
+      });
       gsap.set(portal, { transformOrigin: "50% 50%", scale: 1, opacity: 1 });
 
-      const transition = gsap.timeline({ delay: 0.22, defaults: { ease: "power3.inOut" } });
+      const transition = gsap.timeline({
+        delay: 0.22,
+        defaults: { ease: "power3.inOut" },
+        onComplete: () => {
+          // Restore the word in the hero while the expanded image carries the
+          // transition down to its permanent home in the second section.
+          gsap.set(portal, { scale: 1, opacity: 1 });
+          const destination = motionStage.getBoundingClientRect().top + window.scrollY;
+          window.scrollTo({ top: destination, behavior: "smooth" });
+          gsap.to(heroScene, {
+            opacity: 0,
+            duration: 0.85,
+            delay: 0.75,
+            ease: "power2.out",
+            onComplete: () => gsap.set(heroScene, { clearProps: "all" }),
+          });
+        },
+      });
+
       transition
-        .to(heroCopy, { opacity: 0, y: mobile ? -18 : -30, duration: 0.55 }, 0)
-        .to(baseWord, { opacity: 0, duration: 0.25 }, 0)
-        .to(portal, { scale: mobile ? 15 : 21, opacity: 0, duration: 1.65, ease: "power2.in" }, 0.12)
-        .to(heroScene, { clipPath: "inset(0% 0% 0% 0%)", opacity: 1, duration: 1.55, ease: "power3.inOut" }, 0.48)
-        .to(".hero-shade", { opacity: 0, duration: 0.9 }, 0.72)
-        .to(".hero-index", { opacity: 0, duration: 0.35 }, 0.65);
+        .to(portal, { scale: mobile ? 15 : 21, opacity: 0, duration: 1.65, ease: "power2.in" }, 0)
+        .to(heroScene, { clipPath: "inset(0% 0% 0% 0%)", opacity: 1, duration: 1.55, ease: "power3.inOut" }, 0.32);
     }, root);
 
     return () => context.revert();

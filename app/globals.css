@@ -61,7 +61,7 @@ html.rv-is-loading, html.rv-is-loading body { overflow: hidden !important; }
 .preloader-progress-track { position: absolute; z-index: 4; left: 0; right: 0; bottom: 0; height: 2px; background: rgba(233,230,223,.12); }
 .preloader-progress-track > span { display: block; width: 100%; height: 100%; background: var(--accent); transform: scaleX(0); transform-origin: left center; will-change: transform; }
 
-.hero-journey { position: relative; z-index: 20; }
+.hero-journey { position: relative; z-index: auto; }
 .site-nav { position: absolute; z-index: 100; top: 0; left: 0; width: 100%; height: 88px; display: flex; align-items: center; justify-content: space-between; padding: 0 4.7vw; border-bottom: 1px solid rgba(255,255,255,.13); color: var(--paper); }
 .brand-mark { font-size: 24px; font-weight: 700; letter-spacing: -.09em; }
 .brand-mark span, .hero-period, .footer-dot { color: var(--accent); }
@@ -72,7 +72,7 @@ html.rv-is-loading, html.rv-is-loading body { overflow: hidden !important; }
 .nav-links a:hover::after { transform: scaleX(1); transform-origin: left; }
 .menu-toggle { display: none; }
 
-.hero-stage { height: 100svh; min-height: min(100svh, 640px); max-height: none; position: relative; z-index: 1; overflow: hidden; display: flex; align-items: center; isolation: isolate; background: #111210; -webkit-mask: url(#portal-hero-mask) center / 100% 100% no-repeat; mask: url(#portal-hero-mask) center / 100% 100% no-repeat; mask-mode: alpha; }
+.hero-stage { height: 100svh; min-height: min(100svh, 640px); max-height: none; position: relative; z-index: 20; overflow: hidden; display: flex; align-items: center; isolation: isolate; background: #111210; -webkit-mask: url(#portal-hero-mask) center / 100% 100% no-repeat; mask: url(#portal-hero-mask) center / 100% 100% no-repeat; mask-mode: alpha; }
 .hero-background, .hero-shade { position: absolute; inset: 0; }
 .hero-background { z-index: 0; background: #111210; }
 .portal-mask-defs {
@@ -94,11 +94,12 @@ html.rv-is-loading, html.rv-is-loading body { overflow: hidden !important; }
   will-change: transform, translate;
 }
 .hero-shade { z-index: 2; background: linear-gradient(135deg, rgba(17,18,16,.22), rgba(8,9,8,.56)), linear-gradient(0deg, rgba(6,6,6,.46), transparent 58%, rgba(6,7,7,.24)); }
-.hero-content { width: 100%; position: relative; z-index: 4; padding: 159px 6vw 55px; }
+.hero-content { width: 100%; position: relative; z-index: 4; padding: 159px clamp(24px, 4vw, 72px) 55px; }
+.hero-copy { width: min(100%, 1680px); margin-inline: auto; }
 .hero-foot, .section-topline, .motion-topline, .motion-bottomline, .contact-topline, .cta-content > p, .cta-bottom, .site-footer, .gallery-endline { font: 9px var(--mono); letter-spacing: .14em; }
-.hero-title { width: 100%; margin: 0; font-size: clamp(76px, 14.2vw, 216px); letter-spacing: -.105em; line-height: .9; font-weight: 600; }
+.hero-title { display: block; width: 100%; margin: 0; font-size: clamp(76px, 15.2vw, 240px); letter-spacing: -.085em; line-height: .94; font-weight: 600; }
 .hero-tagline { margin: clamp(24px, 4vh, 42px) 0 0 13.2vw; color: var(--accent); font: 10px var(--mono); letter-spacing: .16em; text-transform: uppercase; }
-.hero-line { display: block; overflow: visible; padding: 0 .11em .08em 0; white-space: nowrap; }
+.hero-line { display: block; width: fit-content; max-width: 100%; overflow: visible; padding: .025em .16em .14em .035em; white-space: nowrap; }
 .hero-line + .hero-line { margin-top: .08em; }
 .hero-line-second { margin-left: 8vw; }
 .hero-period { margin-left: .015em; }
@@ -252,7 +253,9 @@ html.rv-is-loading, html.rv-is-loading body { overflow: hidden !important; }
   .hero-stage { min-height: min(100svh, 660px); max-height: none; height: 100svh; }
   .hero-background { background: #111210; }
   .hero-content { padding: 143px 24px 50px; }
-  .hero-title { font-size: clamp(58px, 14.2vw, 112px); line-height: .9; }
+  .hero-title { font-size: clamp(58px, 14.8vw, 118px); line-height: .94; }
+  .hero-copy { width: 100%; }
+  .hero-line { max-width: 100%; }
   
 
 @media (max-width: 760px) and (max-height: 520px) {

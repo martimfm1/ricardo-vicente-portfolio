@@ -220,21 +220,20 @@ export default function PortfolioExperience() {
     const svg = rootElement.querySelector<SVGSVGElement>(".portal-mask-defs");
     const glyph = rootElement.querySelector<SVGGElement>(".portal-morph-glyph");
     const maskText = rootElement.querySelector<SVGTextElement>(".portal-morph-text");
-    const section = rootElement.querySelector<HTMLElement>(".motion-section");
 
-    if (!hero || !word || !svg || !glyph || !maskText || !section) return;
+    if (!hero || !word || !svg || !glyph || !maskText) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      hero.style.setProperty("-webkit-mask", "none");
-      hero.style.setProperty("mask", "none");
-      section.style.marginTop = "0";
-      section.style.height = "190svh";
-      section.style.minHeight = "190svh";
-      return;
-    }
-
-    let resizeFrame = 0;
+    let cancelled = false;
+    let frame = 0;
+    let timeline: gsap.core.Timeline | undefined;
+    let context: gsap.Context | undefined;
     let coverScale = 1;
+    let originX = 0;
+    let originY = 0;
+    let lastViewportWidth = window.innerWidth;
+    let lastViewportHeight = window.innerHeight;
+    let cleanupListeners = () => undefined;
 
     const measure = () => {
       const width = Math.max(1, hero.clientWidth);
@@ -242,11 +241,8 @@ export default function PortfolioExperience() {
       const heroRect = hero.getBoundingClientRect();
       const wordRect = word.getBoundingClientRect();
       const style = window.getComputedStyle(word);
-      const scaleNow = Math.max(0.0001, Number(gsap.getProperty(glyph, "scale")) || 1);
-      const textWidth = wordRect.width;
-      const textHeight = wordRect.height;
 
-      svg.setAttribute("viewBox", "0 0 " + width + " " + height);
+      svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
       svg.setAttribute("width", String(width));
       svg.setAttribute("height", String(height));
 
@@ -256,78 +252,121 @@ export default function PortfolioExperience() {
       maskText.setAttribute("font-style", style.fontStyle);
       maskText.setAttribute("letter-spacing", style.letterSpacing);
       maskText.setAttribute("text-anchor", "start");
-      maskText.setAttribute("dominant-baseline", "hanging");
-      maskText.setAttribute("textLength", String(Math.max(1, textWidth)));
+      maskText.setAttribute("dominant-baseline", "alphabetic");
+      maskText.setAttribute("textLength", String(Math.max(1, wordRect.width)));
       maskText.setAttribute("lengthAdjust", "spacingAndGlyphs");
       maskText.setAttribute("x", "0");
       maskText.setAttribute("y", "0");
 
-      const bounds = maskText.getBBox();
+      const initialBounds = maskText.getBBox();
       const left = wordRect.left - heroRect.left;
       const top = wordRect.top - heroRect.top;
-      const x = left - bounds.x;
-      const y = top + (textHeight - bounds.height) * 0.5 - bounds.y;
-      maskText.setAttribute("x", String(x));
-      maskText.setAttribute("y", String(y));
-
-      const glyphBounds = glyph.getBBox();
-      const centerX = glyphBounds.x + glyphBounds.width * 0.5;
-      const centerY = glyphBounds.y + glyphBounds.height * 0.5;
-      const reachX = Math.max(centerX, width - centerX);
-      const reachY = Math.max(centerY, height - centerY);
-      coverScale = Math.max(
-        (reachX * 2.2) / Math.max(glyphBounds.width, 1),
-        (reachY * 2.2) / Math.max(glyphBounds.height, 1),
-        1,
+      maskText.setAttribute("x", String(left - initialBounds.x));
+      maskText.setAttribute(
+        "y",
+        String(top + (wordRect.height - initialBounds.height) * 0.5 - initialBounds.y),
       );
-      gsap.set(glyph, { svgOrigin: centerX + " " + centerY, scale: 1, force3D: true });
+
+      // The central E's vertical stem is a stable solid point inside the word.
+      const centralLetter = maskText.getExtentOfChar(3);
+      originX = centralLetter.x + centralLetter.width * 0.08;
+      originY = centralLetter.y + centralLetter.height * 0.5;
+
+      // Expand the inscribed clear area until it contains every viewport corner.
+      const safeRadius = Math.max(0.5, Math.min(centralLetter.width * 0.045, centralLetter.height * 0.2));
+      const farthestCorner = Math.max(
+        Math.hypot(originX, originY),
+        Math.hypot(width - originX, originY),
+        Math.hypot(originX, height - originY),
+        Math.hypot(width - originX, height - originY),
+      );
+      coverScale = Math.max(1, (farthestCorner / safeRadius) * 1.04);
+
+      gsap.set(glyph, { svgOrigin: `${originX} ${originY}` });
     };
 
-    const refresh = () => {
-      if (resizeFrame) window.cancelAnimationFrame(resizeFrame);
-      resizeFrame = window.requestAnimationFrame(() => {
-        resizeFrame = 0;
+    const scheduleRefresh = () => {
+      if (frame) window.cancelAnimationFrame(frame);
+      frame = window.requestAnimationFrame(() => {
+        frame = 0;
+        if (cancelled) return;
+        const viewportChanged =
+          Math.abs(window.innerWidth - lastViewportWidth) > 1 ||
+          Math.abs(window.innerHeight - lastViewportHeight) > 1;
+        lastViewportWidth = window.innerWidth;
+        lastViewportHeight = window.innerHeight;
+        if (viewportChanged) measure();
         ScrollTrigger.refresh();
       });
     };
 
-    measure();
-    const context = gsap.context(() => {
-      gsap.timeline({
-        scrollTrigger: {
-          trigger: hero,
-          start: "top top",
-          end: () => "+=" + Math.max(1, hero.clientHeight),
-          pin: hero,
-          pinSpacing: false,
-          anticipatePin: 1,
-          scrub: window.matchMedia("(min-width: 761px)").matches ? 0.8 : true,
-          invalidateOnRefresh: true,
-          onRefreshInit: measure,
-        },
-      }).to(glyph, {
-        scale: () => coverScale,
-        ease: "none",
-        duration: 1,
-      });
-    }, rootElement);
+    const init = async () => {
+      try {
+        await document.fonts.ready;
+      } catch {
+        // Use the browser's resolved font if the web font cannot be loaded.
+      }
+      if (cancelled) return;
 
-    window.addEventListener("resize", refresh, { passive: true });
-    window.addEventListener("orientationchange", refresh);
-    window.visualViewport?.addEventListener("resize", refresh);
-    const observer = new ResizeObserver(refresh);
-    observer.observe(hero);
-    observer.observe(word);
-    observer.observe(section);
-    document.fonts?.ready.then(refresh).catch(() => undefined);
+      measure();
+      gsap.set(glyph, { scale: 1, svgOrigin: `${originX} ${originY}` });
+
+      context = gsap.context(() => {
+        timeline = gsap.timeline({
+          scrollTrigger: {
+            trigger: hero,
+            start: "top top",
+            end: () => `+=${Math.max(1, hero.clientHeight)}`,
+            pin: hero,
+            pinSpacing: false,
+            anticipatePin: 1,
+            scrub: true,
+            invalidateOnRefresh: true,
+            refreshPriority: 1,
+            onRefreshInit: measure,
+            onRefresh: (self) => {
+              gsap.set(glyph, {
+                scale: 1 + (coverScale - 1) * self.progress,
+                svgOrigin: `${originX} ${originY}`,
+              });
+            },
+          },
+        }).to(glyph, {
+          scale: () => coverScale,
+          ease: "none",
+          duration: 1,
+        });
+      }, rootElement);
+
+      const observer = new ResizeObserver(() => {
+        measure();
+        scheduleRefresh();
+      });
+      observer.observe(hero);
+      observer.observe(word);
+
+      window.addEventListener("resize", scheduleRefresh, { passive: true });
+      window.addEventListener("orientationchange", scheduleRefresh, { passive: true });
+      window.visualViewport?.addEventListener("resize", scheduleRefresh, { passive: true });
+
+      cleanupListeners = () => {
+        observer.disconnect();
+        window.removeEventListener("resize", scheduleRefresh);
+        window.removeEventListener("orientationchange", scheduleRefresh);
+        window.visualViewport?.removeEventListener("resize", scheduleRefresh);
+      };
+      ScrollTrigger.refresh();
+    };
+
+    void init();
 
     return () => {
-      window.removeEventListener("resize", refresh);
-      window.removeEventListener("orientationchange", refresh);
-      window.visualViewport?.removeEventListener("resize", refresh);
-      observer.disconnect();
-      if (resizeFrame) window.cancelAnimationFrame(resizeFrame);
-      context.revert();
+      cancelled = true;
+      cleanupListeners();
+      if (frame) window.cancelAnimationFrame(frame);
+      timeline?.scrollTrigger?.kill();
+      timeline?.kill();
+      context?.revert();
     };
   }, [isPreloading]);
 
@@ -541,6 +580,16 @@ export default function PortfolioExperience() {
       <main ref={root} inert={isPreloading}>
         <section className="hero-journey" id="top" aria-labelledby="hero-title">
           <div className="hero-stage">
+            <svg className="portal-mask-defs" aria-hidden="true" focusable="false" preserveAspectRatio="none">
+              <defs>
+                <mask id="portal-hero-mask" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" mask-type="alpha" x="0" y="0" width="100%" height="100%">
+                  <rect x="0" y="0" width="100%" height="100%" fill="white" />
+                  <g className="portal-morph-glyph">
+                    <text className="portal-morph-text" fill="transparent">VICENTE</text>
+                  </g>
+                </mask>
+              </defs>
+            </svg>
             <header className="site-nav">
               <a className="brand-mark" href="#top" aria-label="Ricardo Vicente — início" onClick={closeMenu}>RV<span>.</span></a>
               <nav id="mobile-menu" className={menuOpen ? "nav-links is-open" : "nav-links"} aria-label="Navegação principal">
@@ -580,17 +629,6 @@ export default function PortfolioExperience() {
             <div className="hero-index" aria-hidden="true"><span>RV — 001</span><span>IMAGEM EM MOVIMENTO</span></div>
           </div>
         </section>
-
-        <svg className="portal-mask-defs" aria-hidden="true" focusable="false">
-          <defs>
-            <mask id="portal-hero-mask" maskUnits="userSpaceOnUse" mask-type="alpha" x="0" y="0" width="100%" height="100%">
-              <rect x="0" y="0" width="100%" height="100%" fill="white" />
-              <g className="portal-morph-glyph">
-                <text className="portal-morph-text" fill="transparent">VICENTE</text>
-              </g>
-            </mask>
-          </defs>
-        </svg>
 
         <section className="motion-section" id="motion">
           <div className="motion-stage">

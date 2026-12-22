@@ -19,6 +19,13 @@ button, a { font: inherit; }
 a { color: inherit; text-decoration: none; }
 button { color: inherit; }
 ::selection { color: var(--ink); background: var(--accent); }
+:focus-visible { outline: 1px solid var(--accent); outline-offset: 5px; }
+@media (max-width: 760px) {
+  .gallery-card figcaption { font-size: 9px; }
+  .motion-copy > p, .motion-caption { font-size: 9px; }
+  .motion-bottomline > span { font-size: 8px; }
+  .section-topline, .gallery-endline { font-size: 8px; }
+}
 html.rv-is-loading, html.rv-is-loading body { overflow: hidden !important; }
 
 /* Cinematic preloader */
@@ -80,6 +87,7 @@ html.rv-is-loading, html.rv-is-loading body { overflow: hidden !important; }
 .hero-content { width: 100%; position: relative; z-index: 4; padding: 159px 10.1vw 55px; }
 .hero-foot, .section-topline, .motion-topline, .motion-bottomline, .contact-topline, .cta-content > p, .cta-bottom, .site-footer, .gallery-endline { font: 9px var(--mono); letter-spacing: .14em; }
 .hero-title { margin: 0; font-size: clamp(100px, 17.4vw, 264px); letter-spacing: -.105em; line-height: .9; font-weight: 600; }
+.hero-tagline { margin: clamp(24px, 4vh, 42px) 0 0 13.2vw; color: var(--accent); font: 10px var(--mono); letter-spacing: .16em; text-transform: uppercase; }
 .hero-line { display: block; overflow: visible; padding: 0 .11em .08em 0; white-space: nowrap; }
 .hero-line + .hero-line { margin-top: .08em; }
 .hero-line-second { margin-left: 13.2vw; }
@@ -114,6 +122,14 @@ html.rv-is-loading, html.rv-is-loading body { overflow: hidden !important; }
 .motion-bottomline > span { text-align: right; font-size: 8px; }
 
 .work-section { padding: 120px 8.5vw 100px; background: var(--ink); overflow: hidden; }
+.about-section { position: relative; min-height: 78svh; padding: 92px 8.5vw 110px; display: flex; flex-direction: column; justify-content: space-between; background: var(--ink-soft); }
+.about-topline { display: flex; justify-content: space-between; gap: 18px; color: var(--muted); font: 9px var(--mono); letter-spacing: .14em; }
+.about-content { width: min(100%, 980px); margin: clamp(70px, 10vh, 130px) auto 0; }
+.about-kicker { color: var(--accent); font: 9px var(--mono); letter-spacing: .18em; }
+.about-content h2 { margin: 28px 0 34px; font-size: clamp(58px, 8.8vw, 124px); line-height: .86; letter-spacing: -.09em; font-weight: 500; }
+.about-content h2 em { color: var(--accent); font-family: var(--serif); font-weight: 500; }
+.about-bio { max-width: 610px; margin: 0 0 34px auto; color: rgba(233,230,223,.78); font-size: 16px; line-height: 1.8; }
+.about-contact { display: inline-flex; gap: 20px; align-items: center; margin-left: calc(100% - min(610px, 100%)); padding: 14px 0; border-bottom: 1px solid var(--accent); color: var(--paper); font: 9px var(--mono); letter-spacing: .12em; }
 .work-intro { max-width: 1100px; margin: 0 auto 82px; }
 .section-topline { display: flex; justify-content: space-between; gap: 18px; color: var(--muted); text-transform: uppercase; }
 .section-heading { margin: 76px 0 24px; font-size: clamp(68px, 9.5vw, 142px); line-height: .82; letter-spacing: -.095em; font-weight: 500; }
@@ -203,7 +219,8 @@ html.rv-is-loading, html.rv-is-loading body { overflow: hidden !important; }
   .hero-portal-word { font-size: 1.14em; letter-spacing: -.115em; }
   .hero-line + .hero-line { margin-top: .1em; }
   .hero-line-second { margin-left: 3vw; }
-  .hero-foot { margin-top: 58px; font-size: 7px; }
+  .hero-tagline { margin: 22px 0 0 3vw; max-width: 260px; font-size: 8px; line-height: 1.7; letter-spacing: .12em; }
+  .hero-foot { margin-top: 42px; font-size: 7px; }
   .hero-index { left: 24px; right: 24px; bottom: 18px; font-size: 6px; }
   .hero-index span:last-child { text-align: right; }
 
@@ -216,6 +233,12 @@ html.rv-is-loading, html.rv-is-loading body { overflow: hidden !important; }
   .motion-bottomline p { font-size: 12px; }
   .motion-bottomline > span { text-align: left; font-size: 6px; }
 
+  .about-section { min-height: auto; padding: 76px 22px 82px; }
+  .about-topline { font-size: 7px; }
+  .about-content { margin-top: 82px; }
+  .about-content h2 { margin: 24px 0 28px; font-size: clamp(52px, 12vw, 82px); }
+  .about-bio { margin: 0; font-size: 15px; line-height: 1.75; }
+  .about-contact { margin: 30px 0 0; font-size: 8px; }
   .work-section { padding: 82px 20px 72px; }
   .work-intro { margin-bottom: 50px; }
   .section-topline { font-size: 7px; gap: 12px; }

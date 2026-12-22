@@ -746,7 +746,7 @@ html.rv-is-loading, html.rv-is-loading body { overflow: hidden !important; }
   display: none;
 }
 
-@media (max-aspect-ratio: 799 / 1000) {
+@media (max-aspect-ratio: 4 / 5) {
   .rv-portal__journey {
     height: calc(100lvh + 160svh);
   }
@@ -858,7 +858,7 @@ html.rv-is-loading, html.rv-is-loading body { overflow: hidden !important; }
   }
 }
 
-@media (max-aspect-ratio: 799 / 1000) and (prefers-reduced-motion: reduce) {
+@media (max-aspect-ratio: 4 / 5) and (prefers-reduced-motion: reduce) {
   .rv-portal__reduced-wordmark--wide {
     display: none;
   }

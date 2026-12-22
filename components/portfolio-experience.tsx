@@ -216,8 +216,6 @@ export default function PortfolioExperience() {
     gsap.registerPlugin(ScrollTrigger);
     const rootElement = root.current;
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const mobile = window.matchMedia("(max-width: 760px)").matches;
-
     const hero = rootElement.querySelector<HTMLElement>(".hero-stage");
     const heroWord = rootElement.querySelector<HTMLElement>(".hero-portal-word");
     const overlay = rootElement.querySelector<HTMLElement>(".portal-morph-overlay");
@@ -236,23 +234,31 @@ export default function PortfolioExperience() {
     const portalPhoto = new window.Image();
     let coverScale = 1;
     let portalPhotoReady = false;
+    let resizeFrame = 0;
+
+    const getPortalViewport = () => {
+      const bounds = overlay.getBoundingClientRect();
+      return {
+        width: Math.max(1, bounds.width || document.documentElement.clientWidth),
+        height: Math.max(1, bounds.height || document.documentElement.clientHeight),
+      };
+    };
 
     const renderPortalImage = () => {
       if (!portalPhotoReady) return;
 
-      const viewportWidth = window.innerWidth;
-      const viewportHeight = window.innerHeight;
-      // A small overscan keeps the viewport covered during subtle pointer parallax.
+      const viewport = getPortalViewport();
+      // Match the section background's cover crop so the hand-off is seamless.
       const imageScale = Math.max(
-        viewportWidth / portalPhoto.naturalWidth,
-        viewportHeight / portalPhoto.naturalHeight,
-      ) * 1.04;
+        viewport.width / portalPhoto.naturalWidth,
+        viewport.height / portalPhoto.naturalHeight,
+      );
       const imageWidth = portalPhoto.naturalWidth * imageScale;
       const imageHeight = portalPhoto.naturalHeight * imageScale;
-      const imageLeft = (viewportWidth - imageWidth) * 0.5;
-      const imageTop = (viewportHeight - imageHeight) * 0.48;
+      const imageLeft = (viewport.width - imageWidth) * 0.5;
+      const imageTop = (viewport.height - imageHeight) * 0.48;
 
-      svg.setAttribute("viewBox", "0 0 " + viewportWidth + " " + viewportHeight);
+      svg.setAttribute("viewBox", "0 0 " + viewport.width + " " + viewport.height);
       portalImage.setAttribute("x", String(imageLeft));
       portalImage.setAttribute("y", String(imageTop));
       portalImage.setAttribute("width", String(imageWidth));
@@ -260,35 +266,45 @@ export default function PortfolioExperience() {
     };
 
     const measurePortal = () => {
-      // Measure the word relative to its hero, not the current viewport scroll.
-      // This keeps the portal anchored when ScrollTrigger refreshes mid-scroll.
+      // Keep measurements in hero-local coordinates. The hero is pinned at
+      // viewport origin throughout the transition, so reverse scroll and
+      // ScrollTrigger refreshes cannot move the word underneath the mask.
+      const viewport = getPortalViewport();
       const heroRect = hero.getBoundingClientRect();
       const rect = heroWord.getBoundingClientRect();
       const wordStyle = window.getComputedStyle(heroWord);
       const localLeft = rect.left - heroRect.left;
       const localTop = rect.top - heroRect.top;
 
-      svg.setAttribute("viewBox", "0 0 " + window.innerWidth + " " + window.innerHeight);
+      svg.setAttribute("viewBox", "0 0 " + viewport.width + " " + viewport.height);
       text.setAttribute("font-family", wordStyle.fontFamily);
       text.setAttribute("font-size", wordStyle.fontSize);
       text.setAttribute("font-weight", wordStyle.fontWeight);
       text.setAttribute("font-style", wordStyle.fontStyle);
       text.setAttribute("letter-spacing", wordStyle.letterSpacing);
-      text.setAttribute("x", String(localLeft));
-      text.setAttribute("y", String(localTop));
       text.setAttribute("text-anchor", "start");
       text.setAttribute("dominant-baseline", "hanging");
-      text.setAttribute("textLength", String(rect.width));
+      text.setAttribute("textLength", String(Math.max(1, rect.width)));
       text.setAttribute("lengthAdjust", "spacingAndGlyphs");
+      text.setAttribute("x", "0");
+      text.setAttribute("y", "0");
 
-      // getBBox() returns the glyph's untransformed geometry, so there is no
-      // need to reset its animated scale during a refresh.
+      // Align the SVG's actual glyph bounds to the HTML word rather than
+      // assuming the browser's font ascent and line box are identical.
+      const textBounds = text.getBBox();
+      const alignedTop = localTop + (rect.height - textBounds.height) * 0.5;
+      text.setAttribute("x", String(localLeft - textBounds.x));
+      text.setAttribute("y", String(alignedTop - textBounds.y));
+
       const bounds = glyph.getBBox();
       const centerX = bounds.x + bounds.width * 0.5;
       const centerY = bounds.y + bounds.height * 0.5;
+      const horizontalReach = Math.max(centerX, viewport.width - centerX);
+      const verticalReach = Math.max(centerY, viewport.height - centerY);
       coverScale = Math.max(
-        (window.innerWidth * 1.18) / Math.max(bounds.width, 1),
-        (window.innerHeight * 1.18) / Math.max(bounds.height, 1),
+        (horizontalReach * 2.08) / Math.max(bounds.width, 1),
+        (verticalReach * 2.08) / Math.max(bounds.height, 1),
+        1,
       );
 
       gsap.set(glyph, {
@@ -308,11 +324,17 @@ export default function PortfolioExperience() {
       rootElement.querySelector<HTMLElement>(".hero-index"),
     ].filter((element): element is HTMLElement => element !== null);
 
-    // Reduced-motion users get the same single image as a normal section
-    // background, without the word-mask expansion.
-    if (reducedMotion) {
+    const showStaticFallback = () => {
       gsap.set(overlay, { autoAlpha: 0 });
       gsap.set(motionBackground, { autoAlpha: 1 });
+      heroWord.style.opacity = "1";
+      heroWord.style.color = "var(--paper)";
+      heroWord.style.webkitTextFillColor = "var(--paper)";
+    };
+
+    // Reduced-motion users still get a visible word and the full section image.
+    if (reducedMotion) {
+      showStaticFallback();
       return;
     }
 
@@ -329,10 +351,24 @@ export default function PortfolioExperience() {
       };
       document.fonts?.ready.then(revealPortal).catch(revealPortal);
     };
+    portalPhoto.onerror = showStaticFallback;
     portalPhoto.src = portfolioMedia.portal.src;
 
     measurePortal();
-    const refreshOnViewportChange = () => ScrollTrigger.refresh();
+    const refreshOnViewportChange = () => {
+      if (resizeFrame) window.cancelAnimationFrame(resizeFrame);
+      resizeFrame = window.requestAnimationFrame(() => {
+        resizeFrame = 0;
+        if (portalPhotoReady) ScrollTrigger.refresh();
+      });
+    };
+    window.addEventListener("resize", refreshOnViewportChange, { passive: true });
+    window.addEventListener("orientationchange", refreshOnViewportChange);
+    window.visualViewport?.addEventListener("resize", refreshOnViewportChange);
+    const portalResizeObserver = new ResizeObserver(refreshOnViewportChange);
+    portalResizeObserver.observe(hero);
+    portalResizeObserver.observe(heroWord);
+    portalResizeObserver.observe(overlay);
 
     const context = gsap.context(() => {
       // The portal starts as photographic lettering. As the letters grow past
@@ -345,7 +381,9 @@ export default function PortfolioExperience() {
       scrollTrigger: {
         trigger: hero,
         start: "top top",
-        end: () => "+=" + Math.round((document.documentElement.clientHeight || window.innerHeight) * (mobile ? 0.98 : 1.08)),
+        // The next section starts immediately after the hero. Pin for exactly
+        // the hero's rendered height so the hand-off lands on section two.
+        end: () => "+=" + Math.max(1, Math.round(hero.getBoundingClientRect().height)),
         pin: hero,
         pinSpacing: false,
         anticipatePin: 1,
@@ -375,13 +413,16 @@ export default function PortfolioExperience() {
       .to(overlay, { autoAlpha: 0, ease: "none", duration: 0.1 }, 0.9);
 
       document.fonts?.ready.then(refreshOnViewportChange).catch(() => undefined);
-      window.visualViewport?.addEventListener("resize", refreshOnViewportChange);
     }, rootElement);
 
     return () => {
       portalPhoto.onload = null;
       portalPhoto.onerror = null;
+      window.removeEventListener("resize", refreshOnViewportChange);
+      window.removeEventListener("orientationchange", refreshOnViewportChange);
       window.visualViewport?.removeEventListener("resize", refreshOnViewportChange);
+      portalResizeObserver.disconnect();
+      if (resizeFrame) window.cancelAnimationFrame(resizeFrame);
       context.revert();
     };
   }, [isPreloading]);

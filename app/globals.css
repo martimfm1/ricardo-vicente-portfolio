@@ -144,8 +144,9 @@ html.rv-is-loading, html.rv-is-loading body { overflow: hidden !important; }
 .cta-content { position: relative; z-index: 1; width: 100%; height: 100%; }
 .cta-content > p { position: absolute; top: 21%; left: 0; color: var(--accent); margin: 0; }
 .tech-heading { position: absolute; top: 31%; left: 0; right: 0; display: flex; flex-direction: column; gap: .035em; margin: 0; color: var(--paper); font: 600 clamp(3.2rem, 10.5vw, 10rem)/.84 var(--sans); letter-spacing: -.095em; text-align: center; }
-.cta-tech-line { display: block; width: 100%; }
-.cta-tech-line-accent { color: #d7c2a3; font-family: var(--serif); font-style: italic; font-weight: 500; }
+.cta-tech-line { display: block; width: 100%; height: 1em; }
+.tech-heading .tech-text { min-height: 0; touch-action: pan-y; }
+.tech-heading .tech-text canvas { display: block; width: 100%; height: 100%; }
 .tech-text { position: relative; display: block; width: 100%; min-height: .84em; --tech-x: -1000px; --tech-y: -1000px; }
 .tech-text-solid { display: block; }
 .tech-text-vector { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; -webkit-mask-image: radial-gradient(circle 145px at var(--tech-x) var(--tech-y), #000 0%, transparent 100%); mask-image: radial-gradient(circle 145px at var(--tech-x) var(--tech-y), #000 0%, transparent 100%); }

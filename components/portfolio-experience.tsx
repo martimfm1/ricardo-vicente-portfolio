@@ -393,7 +393,8 @@ export default function PortfolioExperience() {
       // VICENTE is only the alpha mask. The existing second section and its
       // own background remain untouched underneath; the letters simply scale
       // past the viewport until the complete section is revealed.
-      transition.to(glyph, {
+      gsap.set(heroWord, { transformOrigin: "50% 50%", force3D: true });
+      transition.to([glyph, heroWord], {
         scale: () => coverScale,
         ease: "none",
         duration: 1,

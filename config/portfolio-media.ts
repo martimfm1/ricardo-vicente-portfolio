@@ -25,10 +25,6 @@ export const portfolioMedia = {
     src: "/portal.webp",
     alt: "Imagem de transição do portfólio",
   },
-  about: {
-    src: "/images/portfolio/about.webp",
-    alt: "Retrato de trabalho de Ricardo Vicente",
-  },
   gallery: [
     {
       src: "/images/portfolio/gallery-01.webp",

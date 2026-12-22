@@ -116,6 +116,8 @@ html.rv-is-loading, html.rv-is-loading body { overflow: hidden !important; }
 .motion-image-shade { position: absolute; z-index: 1; inset: 0; opacity: 1; background: linear-gradient(90deg, rgba(5,6,6,.68), rgba(5,6,6,.08) 80%), linear-gradient(0deg, rgba(5,6,6,.36), transparent 45%); }
 .motion-copy { position: absolute; z-index: 2; left: 8.5%; bottom: 17%; color: var(--paper); }
 .motion-copy > p, .motion-caption { color: rgba(233,230,223,.7); font: 8px var(--mono); letter-spacing: .17em; }
+.scroll-morph-glyph { display: inline-block; transform-origin: 50% 85%; backface-visibility: hidden; will-change: transform, opacity, filter; }
+.scroll-morph-space { display: inline; white-space: pre; }
 .motion-copy h2 { margin: 24px 0 28px; font-size: clamp(58px, 9.5vw, 138px); line-height: .82; letter-spacing: -.09em; font-weight: 500; }
 .motion-copy h2 em { color: #d7c2a3; font-family: var(--serif); font-weight: 500; }
 .motion-caption { display: block; }
@@ -386,7 +388,9 @@ html.rv-is-loading, html.rv-is-loading body { overflow: hidden !important; }
   .contact-action:hover { color: var(--paper); gap: 20px; }
 }
 
+.scroll-morph-glyph { will-change: auto; }
 @media (prefers-reduced-motion: reduce) {
+  .scroll-morph-glyph { opacity: 1 !important; filter: none !important; transform: none !important; }
   html { scroll-behavior: auto !important; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
   .portal-photo-primary, .portal-morph-image, .gallery-image, .cta-image { will-change: auto; }

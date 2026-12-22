@@ -309,6 +309,7 @@ export default function PortfolioExperience() {
     // background, without the word-mask expansion.
     if (reducedMotion) {
       gsap.set(overlay, { autoAlpha: 0 });
+      gsap.set(motionBackground, { autoAlpha: 1 });
       return;
     }
 

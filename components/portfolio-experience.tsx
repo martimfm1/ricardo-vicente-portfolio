@@ -171,11 +171,6 @@ export default function PortfolioExperience() {
         const rect = heroWord.getBoundingClientRect();
         const wordStyle = window.getComputedStyle(heroWord);
         const heroRect = hero.getBoundingClientRect();
-        coverScale = Math.max(
-          (window.innerWidth * 1.15) / Math.max(rect.width, 1),
-          (window.innerHeight * 1.15) / Math.max(rect.height, 1),
-        );
-
         gsap.set(morphWord, {
           left: rect.left,
           top: rect.top - heroRect.top,
@@ -188,6 +183,12 @@ export default function PortfolioExperience() {
           scale: 1,
           transformOrigin: "50% 50%",
         });
+
+        const morphRect = morphWord.getBoundingClientRect();
+        coverScale = Math.max(
+          (window.innerWidth * 1.12) / Math.max(morphRect.width, 1),
+          (window.innerHeight * 1.12) / Math.max(morphRect.height, 1),
+        );
       };
 
       measureWord();
@@ -199,21 +200,24 @@ export default function PortfolioExperience() {
         scrollTrigger: {
           trigger: hero,
           start: "top top",
-          end: "bottom top",
-          scrub: 0.85,
+          end: () => "+=" + Math.round(window.innerHeight * 1.5),
+          pin: hero,
+          pinSpacing: true,
+          anticipatePin: 1,
+          scrub: 0.65,
           invalidateOnRefresh: true,
           onRefreshInit: measureWord,
         },
       });
 
       transition
-        .to(heroWord, { opacity: 0, ease: "none", duration: 0.08 }, 0.035)
+        .to(heroWord, { opacity: 0, ease: "none", duration: 0.025 }, 0)
         .to(morphWord, {
           scale: () => coverScale,
           ease: "none",
-          duration: 0.92,
+          duration: 0.94,
         }, 0)
-        .to(morphWord, { opacity: 0, ease: "none", duration: 0.08 }, 0.92);
+        .to(morphWord, { opacity: 0, ease: "none", duration: 0.06 }, 0.94);
     }, root);
 
     const refresh = () => ScrollTrigger.refresh();

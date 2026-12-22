@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type WheelEvent as ReactWheelEvent, type KeyboardEvent as ReactKeyboardEvent } from "react";
-import type { PortfolioGalleryItem } from "../config/portfolio-media";
+import { portfolioMedia, type PortfolioGalleryItem } from "../config/portfolio-media";
 
 type GalleryProps = {
   items: readonly PortfolioGalleryItem[];
@@ -57,17 +57,16 @@ type PointerState = {
   pointerType: string;
 };
 
-const CELL_SIZE = 112;
-const IMAGE_SIZE = 22;
-const DENSITY = 3;
-const VIEW_RANGE_XY = 2;
-const VIEW_RANGE_Z = 2;
-const FOG_NEAR = 90;
-const FOG_FAR = 410;
-const CAMERA_DISTANCE = 138;
-const DRAG_SPEED = 0.17;
-const FRICTION = 0.925;
-const FOCUS_DISTANCE = 100;
+const GALLERY_CONFIG = portfolioMedia.infiniteGallery;
+const CELL_SIZE = GALLERY_CONFIG.cellSize;
+const IMAGE_SIZE = GALLERY_CONFIG.imageSize;
+const DENSITY = GALLERY_CONFIG.density;
+const FOG_NEAR = GALLERY_CONFIG.fogNear;
+const FOG_FAR = GALLERY_CONFIG.fogFar;
+const CAMERA_DISTANCE = GALLERY_CONFIG.cameraDistance;
+const DRAG_SPEED = GALLERY_CONFIG.dragSpeed;
+const FRICTION = GALLERY_CONFIG.friction;
+const FOCUS_DISTANCE = GALLERY_CONFIG.focusDistance;
 
 function clamp(value: number, min: number, max: number) {
   return Math.min(max, Math.max(min, value));
@@ -169,9 +168,9 @@ export default function InfiniteGallery({ items }: GalleryProps) {
 
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const isSmallScreen = window.matchMedia("(max-width: 760px)").matches;
-    const viewRangeXY = isSmallScreen ? 1 : VIEW_RANGE_XY;
-    const viewRangeZ = isSmallScreen ? 1 : VIEW_RANGE_Z;
-    const density = isSmallScreen ? 2 : DENSITY;
+    const viewRangeXY = isSmallScreen ? GALLERY_CONFIG.mobileViewRange : GALLERY_CONFIG.viewRange;
+    const viewRangeZ = isSmallScreen ? GALLERY_CONFIG.mobileViewRange : GALLERY_CONFIG.viewRange;
+    const density = isSmallScreen ? GALLERY_CONFIG.mobileDensity : DENSITY;
     const textures: Texture[] = items.map((item) => {
       const image = new Image();
       let counted = false;
@@ -211,7 +210,7 @@ export default function InfiniteGallery({ items }: GalleryProps) {
       const bounds = canvas.getBoundingClientRect();
       width = Math.max(1, bounds.width);
       height = Math.max(1, bounds.height);
-      pixelRatio = Math.min(window.devicePixelRatio || 1, isSmallScreen ? 1.15 : 1.5);
+      pixelRatio = Math.min(window.devicePixelRatio || 1, isSmallScreen ? GALLERY_CONFIG.mobileDpr : GALLERY_CONFIG.desktopDpr);
       canvas.width = Math.round(width * pixelRatio);
       canvas.height = Math.round(height * pixelRatio);
       context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
@@ -333,8 +332,8 @@ export default function InfiniteGallery({ items }: GalleryProps) {
       const camera = cameraRef.current;
       const pointer = hoverRef.current;
       if (!reducedMotion && !pointerRef.current?.dragging && !focusIdRef.current) {
-        camera.targetX = pointer.x * 2;
-        camera.targetY = pointer.y * 1.4;
+        camera.targetX = pointer.x * GALLERY_CONFIG.driftAmount;
+        camera.targetY = pointer.y * GALLERY_CONFIG.driftAmount * 0.7;
       }
 
       if (focusIdRef.current || returningRef.current) {

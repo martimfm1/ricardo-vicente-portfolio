@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { portfolioMedia, type PortfolioGalleryItem } from "../config/portfolio-media";
+import { portfolioMedia } from "../config/portfolio-media";
+import InfiniteGallery from "./infinite-gallery";
 import PortfolioPreloader from "./portfolio-preloader";
 
 const morphWords = ["TRABALHOS", "PERCURSO", "CONTACTO"];
@@ -69,32 +70,6 @@ function ScrollMorphStrip() {
   );
 }
 
-type GalleryProps = {
-  items: readonly PortfolioGalleryItem[];
-};
-
-function PortfolioGallery({ items }: GalleryProps) {
-  return (
-    <div className="gallery-viewport" aria-label="Galeria de trabalhos">
-      <div className="gallery-track">
-        {items.map((item, index) => (
-          <figure className="gallery-slide" key={item.src + "-" + index}>
-            <div className="gallery-image-wrap">
-              <img src={item.src} alt={item.alt} loading={index < 2 ? "eager" : "lazy"} draggable={false} />
-              <span className="gallery-slide-number">{String(index + 1).padStart(2, "0")}</span>
-            </div>
-            <figcaption className="gallery-slide-caption">
-              <span>{item.category}</span>
-              <h3>{item.title}</h3>
-            </figcaption>
-          </figure>
-        ))}
-      </div>
-      <div className="gallery-progress" aria-hidden="true"><span className="gallery-progress-fill" /></div>
-      <span className="gallery-scroll-hint">CONTINUA A DESCER PARA EXPLORAR</span>
-    </div>
-  );
-}
 
 function PortalWord() {
   const [active, setActive] = useState(false);
@@ -314,72 +289,6 @@ export default function PortfolioExperience() {
         }).catch(() => undefined);
       }
 
-      const galleryViewport = root.current?.querySelector<HTMLElement>(".gallery-viewport");
-      const galleryTrack = root.current?.querySelector<HTMLElement>(".gallery-track");
-      const galleryProgress = root.current?.querySelector<HTMLElement>(".gallery-progress-fill");
-
-      if (galleryViewport && galleryTrack && galleryProgress && !window.matchMedia("(max-width: 760px)").matches) {
-        const getTravel = () => Math.max(0, galleryTrack.scrollWidth - galleryViewport.clientWidth);
-        const galleryTimeline = gsap.timeline({
-          scrollTrigger: {
-            trigger: galleryViewport,
-            start: "top top+=58",
-            end: () => "+=" + getTravel(),
-            scrub: 0.9,
-            pin: true,
-            anticipatePin: 1,
-            invalidateOnRefresh: true,
-          },
-        });
-
-        galleryTimeline
-          .to(galleryTrack, { x: () => -getTravel(), ease: "none", duration: 1 }, 0)
-          .fromTo(
-            galleryProgress,
-            { scaleX: 0 },
-            { scaleX: 1, ease: "none", duration: 1 },
-            0,
-          );
-
-        galleryTrack.querySelectorAll<HTMLElement>(".gallery-slide").forEach((slide, index) => {
-          const image = slide.querySelector<HTMLElement>(".gallery-image-wrap img");
-          const caption = slide.querySelector<HTMLElement>(".gallery-slide-caption");
-          if (!image || !caption || index === 0) return;
-
-          gsap.fromTo(
-            image,
-            { scale: 1.12, clipPath: "inset(5% 5% 5% 5%)" },
-            {
-              scale: 1,
-              clipPath: "inset(0% 0% 0% 0%)",
-              ease: "none",
-              scrollTrigger: {
-                trigger: slide,
-                containerAnimation: galleryTimeline,
-                start: "left 88%",
-                end: "left 35%",
-                scrub: true,
-              },
-            },
-          );
-          gsap.fromTo(
-            caption,
-            { y: 22, autoAlpha: 0 },
-            {
-              y: 0,
-              autoAlpha: 1,
-              ease: "none",
-              scrollTrigger: {
-                trigger: slide,
-                containerAnimation: galleryTimeline,
-                start: "left 78%",
-                end: "left 48%",
-                scrub: true,
-              },
-            },
-          );
-        });
-      }
 
       gsap.fromTo(
         ".about-image-frame",
@@ -496,7 +405,7 @@ export default function PortfolioExperience() {
         <div className="work-heading-wrap">
           <h2 className="section-heading">Imagem.<br /><em>Em movimento.</em></h2>
         </div>
-        <PortfolioGallery items={portfolioMedia.gallery} />
+        <InfiniteGallery items={portfolioMedia.gallery} />
       </section>
 
       <section className="about-section" id="about">

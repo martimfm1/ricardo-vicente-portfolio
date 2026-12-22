@@ -7,9 +7,11 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test:portal": "tsc --target ES2020 --module commonjs --moduleResolution node --outDir .tmp/portal-tests --rootDir . --esModuleInterop --skipLibCheck --types node lib/portal/geometry.ts lib/portal/wordmark.ts tests/portal-geometry.test.ts && node --test .tmp/portal-tests/tests/portal-geometry.test.js && node -e \"require('node:fs').rmSync('.tmp/portal-tests', { recursive: true, force: true })\""
   },
   "dependencies": {
+    "@gsap/react": "^2.1.2",
     "gsap": "^3.15.1",
     "next": "16.5.3",
     "react": "19.2.3",

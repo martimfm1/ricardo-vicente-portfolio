@@ -8,6 +8,9 @@ importers:
 
   .:
     dependencies:
+      '@gsap/react':
+        specifier: ^2.1.2
+        version: 2.1.2(gsap@3.15.1)(react@19.2.3)
       gsap:
         specifier: ^3.15.1
         version: 3.15.1
@@ -1866,7 +1869,19 @@ packages:
   zod@4.6.7:
     resolution: {integrity: sha512-g8W2D2kU6a8untc053fX1uVBKzM7yqAxW/3zwk83+6RyF2+SKOuV+c0wBDhUwzV1PaGapmZH+rmcUzPf+3CGwg==}
 
+  '@gsap/react@2.1.2':
+    resolution: {integrity: sha512-JqliybO1837UcgH2hVOM4VO+38APk3ECNrsuSM4MuXp+rbf+/2IG2K1YJiqfTcXQHH7XlA0m3ykniFYstfq0Iw==}
+    peerDependencies:
+      gsap: ^3.12.5
+      react: '>=17'
+
 snapshots:
+
+  '@gsap/react@2.1.2(gsap@3.15.1)(react@19.2.3)':
+    dependencies:
+      gsap: 3.15.1
+      react: 19.2.3
+
 
   '@babel/code-frame@7.29.20':
     dependencies:

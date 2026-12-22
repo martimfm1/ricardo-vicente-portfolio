@@ -311,8 +311,9 @@ export default function PortfolioExperience() {
     const glyph = rootElement.querySelector<SVGGElement>(".portal-morph-glyph");
     const text = rootElement.querySelector<SVGTextElement>(".portal-morph-text");
     const motionStage = rootElement.querySelector<HTMLElement>(".motion-stage");
+    const motionSection = rootElement.querySelector<HTMLElement>(".motion-section");
 
-    if (!hero || !heroWord || !svg || !glyph || !text || !motionStage) return;
+    if (!hero || !heroWord || !svg || !glyph || !text || !motionStage || !motionSection) return;
 
     let coverScale = 1;
     let resizeFrame = 0;
@@ -395,7 +396,7 @@ export default function PortfolioExperience() {
     portalResizeObserver.observe(hero);
     portalResizeObserver.observe(heroWord);
     portalResizeObserver.observe(motionStage);
-    portalResizeObserver.observe(rootElement.querySelector<HTMLElement>(".motion-section")!);
+    portalResizeObserver.observe(motionSection);
 
     const context = gsap.context(() => {
       const transition = gsap.timeline({
@@ -405,8 +406,7 @@ export default function PortfolioExperience() {
           // Drive the portal across the complete scroll distance of section two.
           // Its real rendered height adapts to desktop/mobile and viewport changes.
           end: () => "+=" + Math.max(1, Math.round(
-            rootElement.querySelector<HTMLElement>(".motion-section")?.getBoundingClientRect().height ??
-              hero.getBoundingClientRect().height,
+            motionSection.getBoundingClientRect().height,
           )),
           pin: hero,
           pinSpacing: false,

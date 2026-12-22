@@ -44,7 +44,7 @@ export default function PortfolioExperience() {
       const baseWord = root.current?.querySelector<HTMLElement>(".portal-word-base");
       const heroCopy = root.current?.querySelector<HTMLElement>(".hero-copy");
 
-      if (hero && portal && baseWord) {
+      if (hero && portal && baseWord && heroCopy) {
         const portalTimeline = gsap.timeline({
           scrollTrigger: {
             trigger: hero,

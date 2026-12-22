@@ -87,7 +87,7 @@ html.rv-is-loading, html.rv-is-loading body { overflow: hidden !important; }
   pointer-events: none;
 }
 .hero-background, .hero-shade { position: absolute; inset: 0; }
-.hero-background { z-index: 0; background-position: center 46%; background-size: cover; filter: saturate(.62) contrast(1.05); transform: scale(1.025); }
+.hero-background { z-index: 0; background: #111210; }
 .portal-mask-defs {
   position: absolute;
   inset: 0;
@@ -261,7 +261,7 @@ html.rv-is-loading, html.rv-is-loading body { overflow: hidden !important; }
   .nav-links a { min-height: 44px; display: flex; align-items: center; font-size: 24px; letter-spacing: -.04em; }
 
   .hero-stage { min-height: min(100svh, 660px); max-height: none; height: 100svh; }
-  .hero-background { background-position: 58% center; }
+  .hero-background { background: #111210; }
   .hero-content { padding: 143px 24px 50px; }
   .hero-title { font-size: clamp(66px, 16.8vw, 128px); line-height: .9; }
   

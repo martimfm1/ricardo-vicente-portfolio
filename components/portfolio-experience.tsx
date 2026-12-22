@@ -371,9 +371,8 @@ export default function PortfolioExperience() {
     portalResizeObserver.observe(overlay);
 
     const context = gsap.context(() => {
-      // The portal starts as photographic lettering. As the letters grow past
-    // the viewport, a white mask plate takes over so section two contains only
-    // the same full-frame photograph — never oversized, readable lettering.
+      // The portal starts as photographic lettering. The glyph grows beyond
+      // the viewport while its counters close gradually into a full-frame image.
     maskFill.setAttribute("fill", "white");
     gsap.set(maskFill, { opacity: 0 });
 
@@ -395,22 +394,26 @@ export default function PortfolioExperience() {
     });
 
     transition
+      // The photographic word expands continuously from its measured hero
+      // position until its letterforms pass beyond every viewport edge.
       .to(glyph, {
         scale: () => coverScale,
         ease: "none",
-        duration: 0.9,
+        duration: 1,
       }, 0)
+      // Letter counters close gradually while the glyph is still expanding.
+      // This avoids a late, perceptible switch from text to a full rectangle.
       .to(maskFill, {
         opacity: 1,
         ease: "none",
-        duration: 0.12,
-      }, 0.82)
-      .to(elementsToFade, { opacity: 0, ease: "none", duration: 0.12 }, 0.88)
-      .to(hero, { backgroundColor: "rgba(23, 23, 22, 0)", ease: "none", duration: 0.12 }, 0.88)
-      // The portal image is handed off to section two's own background.
-      // The fixed SVG disappears as the section background fades in.
-      .to(motionBackground, { autoAlpha: 1, ease: "none", duration: 0.1 }, 0.9)
-      .to(overlay, { autoAlpha: 0, ease: "none", duration: 0.1 }, 0.9);
+        duration: 0.34,
+      }, 0.62)
+      .to(elementsToFade, { opacity: 0, ease: "none", duration: 0.2 }, 0.76)
+      // Both layers use the same source and cover crop. Cross-fade only after
+      // the SVG has become a full-frame image, so the section inherits it
+      // without a visible cut or duplicated image.
+      .to(motionBackground, { autoAlpha: 1, ease: "none", duration: 0.16 }, 0.92)
+      .to(overlay, { autoAlpha: 0, ease: "none", duration: 0.16 }, 0.92);
 
       document.fonts?.ready.then(refreshOnViewportChange).catch(() => undefined);
     }, rootElement);

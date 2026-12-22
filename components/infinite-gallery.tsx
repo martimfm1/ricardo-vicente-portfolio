@@ -1,0 +1,633 @@
+"use client";
+
+import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type WheelEvent as ReactWheelEvent, type KeyboardEvent as ReactKeyboardEvent } from "react";
+import type { PortfolioGalleryItem } from "../config/portfolio-media";
+
+type GalleryProps = {
+  items: readonly PortfolioGalleryItem[];
+};
+
+type Vec2 = { x: number; y: number };
+type Camera = {
+  x: number;
+  y: number;
+  z: number;
+  vx: number;
+  vy: number;
+  vz: number;
+  targetX: number;
+  targetY: number;
+  targetZ: number;
+};
+
+type Texture = {
+  image: HTMLImageElement;
+  width: number;
+  height: number;
+  ready: boolean;
+};
+
+type ProjectedPoint = { x: number; y: number };
+
+type GalleryCard = {
+  id: string;
+  index: number;
+  x: number;
+  y: number;
+  z: number;
+  width: number;
+  height: number;
+  yaw: number;
+  pitch: number;
+  depth: number;
+  opacity: number;
+  corners: [ProjectedPoint, ProjectedPoint, ProjectedPoint, ProjectedPoint];
+  center: ProjectedPoint;
+};
+
+type PointerState = {
+  id: number;
+  startX: number;
+  startY: number;
+  lastX: number;
+  lastY: number;
+  lastTime: number;
+  moved: boolean;
+  dragging: boolean;
+  pointerType: string;
+};
+
+const CELL_SIZE = 112;
+const IMAGE_SIZE = 22;
+const DENSITY = 3;
+const VIEW_RANGE_XY = 2;
+const VIEW_RANGE_Z = 2;
+const FOG_NEAR = 90;
+const FOG_FAR = 410;
+const CAMERA_DISTANCE = 138;
+const DRAG_SPEED = 0.17;
+const FRICTION = 0.925;
+const FOCUS_DISTANCE = 100;
+
+function clamp(value: number, min: number, max: number) {
+  return Math.min(max, Math.max(min, value));
+}
+
+function hash(x: number, y: number, z: number, seed: number) {
+  let value = Math.imul(x ^ seed, 0x45d9f3b);
+  value = Math.imul(value ^ y, 0x45d9f3b);
+  value = Math.imul(value ^ z, 0x45d9f3b);
+  value = (value ^ (value >>> 16)) >>> 0;
+  return value / 4294967295;
+}
+
+function drawTriangle(
+  context: CanvasRenderingContext2D,
+  image: HTMLImageElement,
+  source: [Vec2, Vec2, Vec2],
+  destination: [ProjectedPoint, ProjectedPoint, ProjectedPoint],
+) {
+  const [s0, s1, s2] = source;
+  const [d0, d1, d2] = destination;
+  const denominator = s0.x * (s1.y - s2.y) + s1.x * (s2.y - s0.y) + s2.x * (s0.y - s1.y);
+  if (Math.abs(denominator) < 0.0001) return;
+
+  const a = (d0.x * (s1.y - s2.y) + d1.x * (s2.y - s0.y) + d2.x * (s0.y - s1.y)) / denominator;
+  const c = (d0.x * (s2.x - s1.x) + d1.x * (s0.x - s2.x) + d2.x * (s1.x - s0.x)) / denominator;
+  const e = (d0.x * (s1.x * s2.y - s2.x * s1.y) + d1.x * (s2.x * s0.y - s0.x * s2.y) + d2.x * (s0.x * s1.y - s1.x * s0.y)) / denominator;
+  const b = (d0.y * (s1.y - s2.y) + d1.y * (s2.y - s0.y) + d2.y * (s0.y - s1.y)) / denominator;
+  const d = (d0.y * (s2.x - s1.x) + d1.y * (s0.x - s2.x) + d2.y * (s1.x - s0.x)) / denominator;
+  const f = (d0.y * (s1.x * s2.y - s2.x * s1.y) + d1.y * (s2.x * s0.y - s0.x * s2.y) + d2.y * (s0.x * s1.y - s1.x * s0.y)) / denominator;
+
+  context.save();
+  context.beginPath();
+  context.moveTo(d0.x, d0.y);
+  context.lineTo(d1.x, d1.y);
+  context.lineTo(d2.x, d2.y);
+  context.closePath();
+  context.clip();
+  context.transform(a, b, c, d, e, f);
+  context.drawImage(image, 0, 0);
+  context.restore();
+}
+
+function drawImagePlane(context: CanvasRenderingContext2D, image: HTMLImageElement, card: GalleryCard) {
+  const [topLeft, topRight, bottomRight, bottomLeft] = card.corners;
+  const sourceTopLeft = { x: 0, y: 0 };
+  const sourceTopRight = { x: image.width, y: 0 };
+  const sourceBottomRight = { x: image.width, y: image.height };
+  const sourceBottomLeft = { x: 0, y: image.height };
+
+  drawTriangle(context, image, [sourceTopLeft, sourceTopRight, sourceBottomRight], [topLeft, topRight, bottomRight]);
+  drawTriangle(context, image, [sourceTopLeft, sourceBottomRight, sourceBottomLeft], [topLeft, bottomRight, bottomLeft]);
+
+  context.save();
+  context.strokeStyle = "rgba(235, 226, 211, 0.24)";
+  context.lineWidth = 0.8;
+  context.beginPath();
+  context.moveTo(topLeft.x, topLeft.y);
+  context.lineTo(topRight.x, topRight.y);
+  context.lineTo(bottomRight.x, bottomRight.y);
+  context.lineTo(bottomLeft.x, bottomLeft.y);
+  context.closePath();
+  context.stroke();
+  context.restore();
+}
+
+export default function InfiniteGallery({ items }: GalleryProps) {
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const sceneRef = useRef<GalleryCard[]>([]);
+  const cameraRef = useRef<Camera>({
+    x: 0,
+    y: 0,
+    z: 0,
+    vx: 0,
+    vy: 0,
+    vz: 0,
+    targetX: 0,
+    targetY: 0,
+    targetZ: 0,
+  });
+  const pointerRef = useRef<PointerState | null>(null);
+  const hoverRef = useRef<Vec2>({ x: 0, y: 0 });
+  const focusIdRef = useRef<string | null>(null);
+  const [activeIndex, setActiveIndex] = useState<number | null>(null);
+  const [loadedCount, setLoadedCount] = useState(0);
+  const [canvasAvailable, setCanvasAvailable] = useState(true);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    const context = canvas?.getContext("2d", { alpha: false, desynchronized: true });
+    if (!canvas || !context) {
+      setCanvasAvailable(false);
+      return;
+    }
+
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const textures: Texture[] = items.map((item) => {
+      const image = new Image();
+      image.decoding = "async";
+      image.crossOrigin = "anonymous";
+      const texture: Texture = { image, width: 4, height: 3, ready: false };
+      image.onload = () => {
+        texture.ready = true;
+        texture.width = image.naturalWidth || 4;
+        texture.height = image.naturalHeight || 3;
+        setLoadedCount((current) => current + 1);
+      };
+      image.onerror = () => setLoadedCount((current) => current + 1);
+      image.src = item.src;
+      if (image.complete && image.naturalWidth > 0) {
+        texture.ready = true;
+        texture.width = image.naturalWidth;
+        texture.height = image.naturalHeight;
+      }
+      return texture;
+    });
+
+    let frame = 0;
+    let width = 0;
+    let height = 0;
+    let pixelRatio = 1;
+    let animationFrame = 0;
+    let lastFrameTime = 0;
+    let disposed = false;
+
+    const resize = () => {
+      const bounds = canvas.getBoundingClientRect();
+      width = Math.max(1, bounds.width);
+      height = Math.max(1, bounds.height);
+      pixelRatio = Math.min(window.devicePixelRatio || 1, 1.5);
+      canvas.width = Math.round(width * pixelRatio);
+      canvas.height = Math.round(height * pixelRatio);
+      context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+    };
+
+    const resizeObserver = new ResizeObserver(resize);
+    resizeObserver.observe(canvas);
+    resize();
+
+    const project = (
+      worldX: number,
+      worldY: number,
+      worldZ: number,
+      localX: number,
+      localY: number,
+      yaw: number,
+      pitch: number,
+      focal: number,
+    ): ProjectedPoint | null => {
+      const camera = cameraRef.current;
+      const rotatedX = Math.cos(yaw) * localX;
+      const depthOffset = Math.sin(yaw) * localX + Math.sin(pitch) * localY;
+      const rotatedY = Math.cos(pitch) * localY;
+      const depth = worldZ + depthOffset - camera.z + CAMERA_DISTANCE;
+      if (depth < 28) return null;
+      const scale = focal / depth;
+
+      return {
+        x: width / 2 + (worldX + rotatedX - camera.x) * scale,
+        y: height / 2 + (worldY + rotatedY - camera.y) * scale,
+      };
+    };
+
+    const buildCards = (focal: number) => {
+      const camera = cameraRef.current;
+      const cellX = Math.floor(camera.x / CELL_SIZE);
+      const cellY = Math.floor(camera.y / CELL_SIZE);
+      const cellZ = Math.floor(camera.z / CELL_SIZE);
+      const cards: GalleryCard[] = [];
+
+      for (let zCell = cellZ - VIEW_RANGE_Z; zCell <= cellZ + VIEW_RANGE_Z; zCell += 1) {
+        for (let yCell = cellY - VIEW_RANGE_XY; yCell <= cellY + VIEW_RANGE_XY; yCell += 1) {
+          for (let xCell = cellX - VIEW_RANGE_XY; xCell <= cellX + VIEW_RANGE_XY; xCell += 1) {
+            for (let slot = 0; slot < DENSITY; slot += 1) {
+              const seed = slot + 17;
+              const rx = hash(xCell, yCell, zCell, seed);
+              const ry = hash(yCell, zCell, xCell, seed + 13);
+              const rz = hash(zCell, xCell, yCell, seed + 29);
+              const sizeRandom = hash(xCell + slot, yCell - slot, zCell, seed + 47);
+              const itemRandom = hash(xCell, yCell + slot, zCell - slot, seed + 71);
+              const imageIndex = Math.floor(itemRandom * Math.max(items.length, 1));
+              const item = items[imageIndex];
+              const texture = textures[imageIndex];
+              if (!item || !texture?.ready) continue;
+
+              const worldX = (xCell + 0.12 + rx * 0.76) * CELL_SIZE;
+              const worldY = (yCell + 0.12 + ry * 0.76) * CELL_SIZE;
+              const worldZ = (zCell + 0.12 + rz * 0.76) * CELL_SIZE;
+              const depth = worldZ - camera.z + CAMERA_DISTANCE;
+              if (depth < 30 || depth > FOG_FAR + 70) continue;
+
+              const aspect = clamp(texture.width / Math.max(texture.height, 1), 0.58, 1.78);
+              const size = IMAGE_SIZE * (0.72 + sizeRandom * 0.64);
+              const imageHeight = size;
+              const imageWidth = size * aspect;
+              const yaw = (hash(xCell, slot, zCell, seed + 103) - 0.5) * 0.2;
+              const pitch = (hash(yCell, slot, zCell, seed + 131) - 0.5) * 0.14;
+              const halfWidth = imageWidth / 2;
+              const halfHeight = imageHeight / 2;
+
+              const p0 = project(worldX, worldY, worldZ, -halfWidth, -halfHeight, yaw, pitch, focal);
+              const p1 = project(worldX, worldY, worldZ, halfWidth, -halfHeight, yaw, pitch, focal);
+              const p2 = project(worldX, worldY, worldZ, halfWidth, halfHeight, yaw, pitch, focal);
+              const p3 = project(worldX, worldY, worldZ, -halfWidth, halfHeight, yaw, pitch, focal);
+              if (!p0 || !p1 || !p2 || !p3) continue;
+
+              const center = project(worldX, worldY, worldZ, 0, 0, yaw, pitch, focal);
+              if (!center) continue;
+              const margin = Math.max(width, height) * 0.45;
+              if (
+                center.x < -margin || center.x > width + margin ||
+                center.y < -margin || center.y > height + margin
+              ) continue;
+
+              const fog = 1 - clamp((depth - FOG_NEAR) / (FOG_FAR - FOG_NEAR), 0, 1);
+              const isFocused = focusIdRef.current === xCell + ":" + yCell + ":" + zCell + ":" + slot;
+              const opacity = fog * (focusIdRef.current && !isFocused ? 0.16 : 1);
+
+              cards.push({
+                id: xCell + ":" + yCell + ":" + zCell + ":" + slot,
+                index: imageIndex,
+                x: worldX,
+                y: worldY,
+                z: worldZ,
+                width: imageWidth,
+                height: imageHeight,
+                yaw,
+                pitch,
+                depth,
+                opacity,
+                corners: [p0, p1, p2, p3],
+                center,
+              });
+            }
+          }
+        }
+      }
+
+      cards.sort((left, right) => right.depth - left.depth);
+      sceneRef.current = cards;
+      return cards;
+    };
+
+    const render = (time: number) => {
+      if (disposed || !width || !height) return;
+      const elapsed = lastFrameTime ? Math.min((time - lastFrameTime) / 16.67, 2.5) : 1;
+      lastFrameTime = time;
+
+      const camera = cameraRef.current;
+      const pointer = hoverRef.current;
+      if (!reducedMotion && !pointerRef.current?.dragging && !focusIdRef.current) {
+        camera.targetX = pointer.x * 2;
+        camera.targetY = pointer.y * 1.4;
+      }
+
+      if (focusIdRef.current) {
+        camera.x += (camera.targetX - camera.x) * (reducedMotion ? 1 : 0.075 * elapsed);
+        camera.y += (camera.targetY - camera.y) * (reducedMotion ? 1 : 0.075 * elapsed);
+        camera.z += (camera.targetZ - camera.z) * (reducedMotion ? 1 : 0.075 * elapsed);
+      } else {
+        camera.x += camera.vx * elapsed;
+        camera.y += camera.vy * elapsed;
+        camera.z += camera.vz * elapsed;
+        camera.vx *= Math.pow(FRICTION, elapsed);
+        camera.vy *= Math.pow(FRICTION, elapsed);
+        camera.vz *= Math.pow(FRICTION, elapsed);
+      }
+
+      const focal = Math.max(width, height) * 0.9;
+      const cards = buildCards(focal);
+
+      context.fillStyle = "#090a09";
+      context.fillRect(0, 0, width, height);
+
+      const vignette = context.createRadialGradient(width * 0.5, height * 0.48, height * 0.08, width * 0.5, height * 0.48, Math.max(width, height) * 0.72);
+      vignette.addColorStop(0, "rgba(18,18,16,0)");
+      vignette.addColorStop(1, "rgba(3,4,4,0.78)");
+      context.fillStyle = vignette;
+      context.fillRect(0, 0, width, height);
+
+      for (const card of cards) {
+        const texture = textures[card.index];
+        if (!texture?.ready) continue;
+        context.save();
+        context.globalAlpha = card.opacity;
+        const isFocused = focusIdRef.current === card.id;
+        context.shadowColor = isFocused ? "rgba(198,167,122,.35)" : "rgba(0,0,0,.4)";
+        context.shadowBlur = isFocused ? 28 : 12;
+        context.shadowOffsetY = 8;
+        drawImagePlane(context, texture.image, card);
+        context.restore();
+      }
+
+      animationFrame = window.requestAnimationFrame(render);
+    };
+
+    animationFrame = window.requestAnimationFrame(render);
+
+    return () => {
+      disposed = true;
+      window.cancelAnimationFrame(animationFrame);
+      resizeObserver.disconnect();
+      textures.forEach((texture) => {
+        texture.image.onload = null;
+        texture.image.onerror = null;
+      });
+    };
+  }, [items]);
+
+  const focusCard = (card: GalleryCard) => {
+    const camera = cameraRef.current;
+    if (focusIdRef.current === card.id) {
+      focusIdRef.current = null;
+      setActiveIndex(null);
+      camera.vx = 0;
+      camera.vy = 0;
+      camera.vz = 0;
+      camera.targetX = camera.x;
+      camera.targetY = camera.y;
+      camera.targetZ = camera.z;
+      return;
+    }
+
+    focusIdRef.current = card.id;
+    setActiveIndex(card.index);
+    camera.targetX = card.x;
+    camera.targetY = card.y;
+    camera.targetZ = card.z - FOCUS_DISTANCE;
+    camera.vx = 0;
+    camera.vy = 0;
+    camera.vz = 0;
+  };
+
+  const focusIndex = (index: number) => {
+    const card = sceneRef.current.find((entry) => entry.index === index);
+    if (card) focusCard(card);
+  };
+
+  const handlePointerDown = (event: ReactPointerEvent<HTMLCanvasElement>) => {
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+    const isMouse = event.pointerType === "mouse";
+    pointerRef.current = {
+      id: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      lastX: event.clientX,
+      lastY: event.clientY,
+      lastTime: performance.now(),
+      moved: false,
+      dragging: isMouse,
+      pointerType: event.pointerType,
+    };
+    if (isMouse) event.currentTarget.setPointerCapture(event.pointerId);
+  };
+
+  const handlePointerMove = (event: ReactPointerEvent<HTMLCanvasElement>) => {
+    const bounds = event.currentTarget.getBoundingClientRect();
+    hoverRef.current = {
+      x: (event.clientX - bounds.left) / Math.max(bounds.width, 1) * 2 - 1,
+      y: (event.clientY - bounds.top) / Math.max(bounds.height, 1) * 2 - 1,
+    };
+
+    const pointer = pointerRef.current;
+    if (!pointer || pointer.id !== event.pointerId) return;
+
+    const totalX = event.clientX - pointer.startX;
+    const totalY = event.clientY - pointer.startY;
+    if (!pointer.dragging && Math.abs(totalX) > 7 && Math.abs(totalX) > Math.abs(totalY) * 1.15) {
+      pointer.dragging = true;
+      event.currentTarget.setPointerCapture(event.pointerId);
+    }
+    if (!pointer.dragging) return;
+
+    const deltaX = event.clientX - pointer.lastX;
+    const deltaY = event.clientY - pointer.lastY;
+    const elapsed = Math.max(1, performance.now() - pointer.lastTime);
+    pointer.moved = pointer.moved || Math.abs(totalX) > 4 || Math.abs(totalY) > 4;
+
+    const camera = cameraRef.current;
+    const worldScale = CELL_SIZE / Math.max(100, Math.min(bounds.width, bounds.height));
+    camera.vx = -deltaX * DRAG_SPEED * worldScale * (16.67 / elapsed);
+    camera.vy = -deltaY * DRAG_SPEED * worldScale * (16.67 / elapsed);
+    camera.vz = 0;
+    camera.x += -deltaX * DRAG_SPEED * worldScale;
+    camera.y += -deltaY * DRAG_SPEED * worldScale;
+    camera.targetX = camera.x;
+    camera.targetY = camera.y;
+
+    pointer.lastX = event.clientX;
+    pointer.lastY = event.clientY;
+    pointer.lastTime = performance.now();
+  };
+
+  const handlePointerUp = (event: ReactPointerEvent<HTMLCanvasElement>) => {
+    const pointer = pointerRef.current;
+    if (!pointer || pointer.id !== event.pointerId) return;
+
+    if (!pointer.moved && !pointer.dragging) {
+      const bounds = event.currentTarget.getBoundingClientRect();
+      const x = event.clientX - bounds.left;
+      const y = event.clientY - bounds.top;
+      const nearest = sceneRef.current
+        .map((card) => ({
+          card,
+          distance: Math.hypot(card.center.x - x, card.center.y - y),
+        }))
+        .filter((entry) => entry.distance < Math.max(70, Math.min(bounds.width, bounds.height) * 0.13))
+        .sort((left, right) => left.distance - right.distance)[0];
+      if (nearest) focusCard(nearest.card);
+    }
+
+    if (pointer.dragging && pointer.pointerType !== "mouse") {
+      cameraRef.current.vx *= 0.86;
+      cameraRef.current.vy *= 0.86;
+    }
+    pointerRef.current = null;
+  };
+
+  const handlePointerCancel = () => {
+    pointerRef.current = null;
+  };
+
+  const handleWheel = (event: ReactWheelEvent<HTMLCanvasElement>) => {
+    if (!event.shiftKey && !event.ctrlKey) return;
+    event.preventDefault();
+    cameraRef.current.vz += event.deltaY * 0.035;
+    focusIdRef.current = null;
+    setActiveIndex(null);
+  };
+
+  const handleKeyDown = (event: ReactKeyboardEvent<HTMLCanvasElement>) => {
+    const camera = cameraRef.current;
+    const step = CELL_SIZE * 0.55;
+
+    switch (event.key) {
+      case "ArrowLeft":
+        event.preventDefault();
+        camera.vx -= step * 0.12;
+        break;
+      case "ArrowRight":
+        event.preventDefault();
+        camera.vx += step * 0.12;
+        break;
+      case "ArrowUp":
+        event.preventDefault();
+        camera.vy -= step * 0.12;
+        break;
+      case "ArrowDown":
+        event.preventDefault();
+        camera.vy += step * 0.12;
+        break;
+      case "w":
+      case "W":
+      case "+":
+      case "=":
+        event.preventDefault();
+        camera.vz += step * 0.12;
+        break;
+      case "s":
+      case "S":
+      case "-":
+        event.preventDefault();
+        camera.vz -= step * 0.12;
+        break;
+      case "Enter": {
+        event.preventDefault();
+        const canvas = canvasRef.current;
+        if (!canvas) return;
+        const bounds = canvas.getBoundingClientRect();
+        const center = { x: bounds.width / 2, y: bounds.height / 2 };
+        const nearest = sceneRef.current
+          .map((card) => ({ card, distance: Math.hypot(card.center.x - center.x, card.center.y - center.y) }))
+          .sort((left, right) => left.distance - right.distance)[0];
+        if (nearest) focusCard(nearest.card);
+        break;
+      }
+      case "Escape":
+        if (focusIdRef.current) {
+          event.preventDefault();
+          focusIdRef.current = null;
+          setActiveIndex(null);
+        }
+        break;
+      default:
+        break;
+    }
+  };
+
+  const activeItem = activeIndex === null ? null : items[activeIndex];
+  const loadedPercent = items.length ? Math.round((loadedCount / items.length) * 100) : 100;
+
+  return (
+    <div className="infinite-gallery-shell">
+      <div className="infinite-gallery-stage">
+        {canvasAvailable ? (
+          <canvas
+            ref={canvasRef}
+            className="infinite-gallery-canvas"
+            role="application"
+            aria-label="Galeria fotográfica tridimensional. Arrasta para explorar; usa as setas para navegar, W e S para avançar ou recuar, Enter para focar uma fotografia e Escape para regressar."
+            tabIndex={0}
+            onPointerDown={handlePointerDown}
+            onPointerMove={handlePointerMove}
+            onPointerUp={handlePointerUp}
+            onPointerCancel={handlePointerCancel}
+            onPointerLeave={() => {
+              hoverRef.current = { x: 0, y: 0 };
+              if (pointerRef.current?.pointerType === "mouse") pointerRef.current = null;
+            }}
+            onWheel={handleWheel}
+            onKeyDown={handleKeyDown}
+          />
+        ) : (
+          <div className="infinite-gallery-fallback">
+            {items.map((item, index) => (
+              <figure key={item.src}>
+                <img src={item.src} alt={item.alt} loading="lazy" />
+                <figcaption>{String(index + 1).padStart(2, "0")} · {item.title}</figcaption>
+              </figure>
+            ))}
+          </div>
+        )}
+
+        {loadedPercent < 100 ? (
+          <span className="infinite-gallery-loading" aria-live="polite">A PREPARAR IMAGENS · {loadedPercent}%</span>
+        ) : null}
+
+        <div className="infinite-gallery-topline" aria-hidden="true">
+          <span>CAMPO FOTOGRÁFICO</span>
+          <span>{String(items.length).padStart(2, "0")} IMAGENS</span>
+        </div>
+
+        <div className="infinite-gallery-bottomline">
+          <div className="infinite-gallery-current" aria-live="polite">
+            <span>{activeItem ? activeItem.category : "EXPLORA O ESPAÇO"}</span>
+            <strong>{activeItem ? activeItem.title : "Imagem em todas as direcções."}</strong>
+          </div>
+          <span className="infinite-gallery-controls">ARRASTA · CLIQUE PARA FOCAR · SHIFT + SCROLL PARA AVANÇAR</span>
+          <div className="infinite-gallery-count">
+            {activeIndex === null ? "∞" : String(activeIndex + 1).padStart(2, "0")}
+            <span>/ {String(items.length).padStart(2, "0")}</span>
+          </div>
+        </div>
+
+        {activeIndex !== null ? (
+          <button
+            className="infinite-gallery-reset"
+            type="button"
+            onClick={() => {
+              focusIdRef.current = null;
+              setActiveIndex(null);
+            }}
+          >
+            <span>×</span> REGRESSAR AO ESPAÇO
+          </button>
+        ) : null}
+      </div>
+      <p className="infinite-gallery-accessibility">
+        Usa as setas do teclado para explorar, Enter para focar uma imagem e Escape para voltar.
+      </p>
+    </div>
+  );
+}

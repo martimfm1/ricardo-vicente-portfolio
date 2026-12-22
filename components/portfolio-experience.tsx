@@ -296,8 +296,8 @@ export default function PortfolioExperience() {
     let resizeFrame = 0;
 
     const getViewport = () => ({
-      width: Math.max(1, window.visualViewport?.width ?? document.documentElement.clientWidth),
-      height: Math.max(1, window.visualViewport?.height ?? document.documentElement.clientHeight),
+      width: Math.max(1, hero.clientWidth),
+      height: Math.max(1, hero.clientHeight),
     });
 
     const measurePortal = () => {

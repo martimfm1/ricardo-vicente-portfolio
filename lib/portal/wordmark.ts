@@ -42,7 +42,7 @@ export const TALL_WORDMARK: PortalWordmark = {
 };
 
 export function getPortalWordmark(viewportWidth: number, viewportHeight: number) {
-  return viewportWidth / Math.max(1, viewportHeight) < 0.8
+  return viewportWidth / Math.max(1, viewportHeight) <= 0.8
     ? TALL_WORDMARK
     : WIDE_WORDMARK;
 }

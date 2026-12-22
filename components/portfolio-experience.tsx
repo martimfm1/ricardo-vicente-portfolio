@@ -156,7 +156,6 @@ export default function PortfolioExperience() {
     if (isPreloading || !root.current) return;
 
     gsap.registerPlugin(ScrollTrigger);
-    const mobile = window.matchMedia("(max-width: 760px)").matches;
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reducedMotion) return;
 

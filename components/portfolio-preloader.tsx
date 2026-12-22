@@ -44,10 +44,11 @@ const waitForWindowLoad = () =>
     : new Promise<void>((resolve) => {
         window.addEventListener("load", () => resolve(), { once: true });
       });
+const preloaderImages = [portfolioMedia.hero.src, portfolioMedia.portal.src];
 const createPhotoTiles = (columns: number, rows: number) =>
   Array.from({ length: columns * rows }, (_, index) => ({
     id: index,
-    image: portfolioMedia.gallery[(index * 7 + Math.floor(index / columns) * 3) % portfolioMedia.gallery.length].src,
+    image: preloaderImages[(index + Math.floor(index / columns)) % preloaderImages.length],
     column: index % columns,
     row: Math.floor(index / columns),
   }));
@@ -117,7 +118,6 @@ export default function PortfolioPreloader({ onComplete }: PortfolioPreloaderPro
     const imageSources = [
       portfolioMedia.hero.src,
       portfolioMedia.portal.src,
-      ...portfolioMedia.gallery.map((item) => item.src),
     ];
     const uniqueImageSources = [...new Set(imageSources)];
     const fontsReady = document.fonts?.ready.then(() => undefined).catch(() => undefined) ?? Promise.resolve();
@@ -241,7 +241,7 @@ export default function PortfolioPreloader({ onComplete }: PortfolioPreloaderPro
             <span>RICARDO</span>
             <em>VICENTE.</em>
           </div>
-          <span className="preloader-caption">1.º ASSISTENTE DE CÂMARA · FOQUISTA</span>
+          <span className="preloader-caption">{portfolioMedia.profile.role}</span>
         </div>
 
         <div className="preloader-bottom">

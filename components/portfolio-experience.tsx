@@ -140,6 +140,7 @@ export default function PortfolioExperience() {
       const hero = root.current?.querySelector<HTMLElement>(".hero-stage");
       const heroWord = root.current?.querySelector<HTMLElement>(".hero-portal-word");
       const overlay = root.current?.querySelector<HTMLElement>(".portal-morph-overlay");
+<<<<<<< HEAD
       const svg = root.current?.querySelector<SVGSVGElement>(".portal-morph-svg");
       const glyph = root.current?.querySelector<SVGGElement>(".portal-morph-glyph");
       const text = root.current?.querySelector<SVGTextElement>(".portal-morph-text");
@@ -147,6 +148,15 @@ export default function PortfolioExperience() {
 
 
       if (!hero || !heroWord || !overlay || !svg || !glyph || !text || !portalImage) return;
+=======
+      const morphWord = root.current?.querySelector<HTMLElement>(".portal-morph-word");
+
+      if (!hero || !heroWord || !overlay || !morphWord) return;
+
+      // Keep the duplicate aperture hidden until its viewport position and
+      // typography have been measured against the original hero word.
+      gsap.set(overlay, { autoAlpha: 0 });
+>>>>>>> e5ed17b2c4e259a103669356b69878025feb365a
 
       let coverScale = 1;
       let portalPhotoReady = false;
@@ -220,6 +230,12 @@ export default function PortfolioExperience() {
       };
       portalPhoto.src = portfolioMedia.portal.src;
 
+<<<<<<< HEAD
+=======
+      measureWord();
+      gsap.set(morphWord, { opacity: 1 });
+      gsap.set(overlay, { autoAlpha: 1 });
+>>>>>>> e5ed17b2c4e259a103669356b69878025feb365a
 
 
       measurePortal();

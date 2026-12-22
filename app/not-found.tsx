@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "404 — Página não encontrada",
@@ -15,9 +16,9 @@ export default function NotFound() {
       <div className="not-found-image" aria-hidden="true" />
 
       <header className="not-found-header">
-        <a className="not-found-brand" href="/#top" aria-label="Ricardo Vicente — voltar ao início">
+        <Link className="not-found-brand" href="/#top" aria-label="Ricardo Vicente — voltar ao início">
           RV<span>.</span>
-        </a>
+        </Link>
         <span className="not-found-header-label">PORTFÓLIO / RICARDO VICENTE</span>
       </header>
 
@@ -38,13 +39,13 @@ export default function NotFound() {
           </p>
 
           <div className="not-found-actions">
-            <a className="not-found-primary" href="/#top">
+            <Link className="not-found-primary" href="/#top">
               <span>VOLTAR AO INÍCIO</span>
               <span aria-hidden="true">↗</span>
-            </a>
-            <a className="not-found-secondary" href="/#work">
+            </Link>
+            <Link className="not-found-secondary" href="/#work">
               EXPLORAR TRABALHOS
-            </a>
+            </Link>
           </div>
         </div>
       </section>

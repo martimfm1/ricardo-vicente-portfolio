@@ -8,7 +8,9 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test:portal": "tsc --target ES2020 --module commonjs --moduleResolution node --outDir .tmp/portal-tests --rootDir . --esModuleInterop --skipLibCheck --types node lib/portal/geometry.ts lib/portal/wordmark.ts tests/portal-geometry.test.ts && node --test .tmp/portal-tests/tests/portal-geometry.test.js && node -e \"require('node:fs').rmSync('.tmp/portal-tests', { recursive: true, force: true })\""
+    "test:portal": "tsc --target ES2020 --module commonjs --moduleResolution node --outDir .tmp/portal-tests --rootDir . --esModuleInterop --skipLibCheck --types node lib/portal/geometry.ts lib/portal/wordmark.ts tests/portal-geometry.test.ts && node --test .tmp/portal-tests/tests/portal-geometry.test.js && node -e \"require('node:fs').rmSync('.tmp/portal-tests', { recursive: true, force: true })\"",
+    "test:content": "tsc --target ES2020 --module commonjs --moduleResolution node --outDir .tmp/content-tests --rootDir . --esModuleInterop --skipLibCheck --types node config/portfolio-content.ts lib/content/types.ts lib/content/validate-portfolio.ts tests/portfolio-content.test.ts && node --test .tmp/content-tests/tests/portfolio-content.test.js && node -e \"require('node:fs').rmSync('.tmp/content-tests', { recursive: true, force: true })\"",
+    "test": "pnpm test:portal && pnpm test:content"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",

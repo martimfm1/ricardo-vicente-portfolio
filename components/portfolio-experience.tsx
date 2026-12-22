@@ -8,14 +8,11 @@ import { portfolioMedia } from "../config/portfolio-media";
 import PortfolioPreloader from "./portfolio-preloader";
 
 
-function PortalWord({ children }: { children: string }) {
+function PortalWord() {
   return (
-    <span
-      className="hero-portal-word"
-      style={{ backgroundImage: "url(" + portfolioMedia.portal.src + ")" }}
-      aria-label={children}
-    >
-      {children}
+    <span className="hero-portal-word" aria-label="RICARDO VICENTE">
+      <span className="hero-portal-line">RICARDO</span>
+      <span className="hero-portal-line">VICENTE</span>
     </span>
   );
 }
@@ -244,26 +241,31 @@ export default function PortfolioExperience() {
       const width = Math.max(1, hero.clientWidth);
       const height = Math.max(1, hero.clientHeight);
       const heroRect = hero.getBoundingClientRect();
-      const rect = heroWord.getBoundingClientRect();
+      const lines = Array.from(heroWord.querySelectorAll<HTMLElement>(".hero-portal-line"));
+      const maskLines = Array.from(text.querySelectorAll<SVGTSpanElement>("tspan"));
       const style = window.getComputedStyle(heroWord);
 
       svg.setAttribute("viewBox", "0 0 " + width + " " + height);
       svg.setAttribute("width", String(width));
       svg.setAttribute("height", String(height));
-
-      text.textContent = heroWord.textContent?.trim() ?? "";
       text.setAttribute("font-family", style.fontFamily);
-      text.setAttribute("font-size", style.fontSize);
       text.setAttribute("font-weight", style.fontWeight);
-      text.setAttribute("letter-spacing", style.letterSpacing);
-      text.setAttribute("text-anchor", "start");
-      text.setAttribute("dominant-baseline", "hanging");
-      text.setAttribute("textLength", String(Math.max(1, rect.width)));
-      text.setAttribute("lengthAdjust", "spacingAndGlyphs");
+      text.setAttribute("text-anchor", "middle");
+      text.setAttribute("dominant-baseline", "central");
 
-      const bounds = text.getBBox();
-      text.setAttribute("x", String(rect.left - heroRect.left - bounds.x));
-      text.setAttribute("y", String(rect.top - heroRect.top + (rect.height - bounds.height) * 0.5 - bounds.y));
+      lines.forEach((line, index) => {
+        const maskLine = maskLines[index];
+        if (!maskLine) return;
+        const rect = line.getBoundingClientRect();
+        const lineStyle = window.getComputedStyle(line);
+        maskLine.textContent = line.textContent?.trim() ?? "";
+        maskLine.setAttribute("font-size", lineStyle.fontSize);
+        maskLine.setAttribute("letter-spacing", lineStyle.letterSpacing);
+        maskLine.setAttribute("x", String(rect.left - heroRect.left + rect.width * 0.5));
+        maskLine.setAttribute("y", String(rect.top - heroRect.top + rect.height * 0.5));
+        maskLine.setAttribute("textLength", String(Math.max(1, rect.width)));
+        maskLine.setAttribute("lengthAdjust", "spacingAndGlyphs");
+      });
 
       const glyphBounds = glyph.getBBox();
       const centerX = glyphBounds.x + glyphBounds.width * 0.5;
@@ -568,7 +570,7 @@ export default function PortfolioExperience() {
             <div className="hero-content">
               <div className="hero-copy">
                 <h1 className="hero-title" id="hero-title">
-                  <span className="hero-line"><PortalWord>RICARDO VICENTE</PortalWord></span>
+                  <span className="hero-line"><PortalWord /></span>
                 </h1>
                 <p className="hero-tagline">{portfolioMedia.profile.role}</p>
                 <div className="hero-foot">
@@ -586,7 +588,10 @@ export default function PortfolioExperience() {
             <mask id="portal-hero-mask" maskUnits="userSpaceOnUse" mask-type="luminance" x="0" y="0" width="100%" height="100%">
               <rect x="0" y="0" width="100%" height="100%" fill="white" />
               <g className="portal-morph-glyph">
-                <text className="portal-morph-text" fill="black">RICARDO VICENTE</text>
+                <text className="portal-morph-text" fill="black">
+                  <tspan>RICARDO</tspan>
+                  <tspan>VICENTE</tspan>
+                </text>
               </g>
             </mask>
           </defs>

@@ -258,7 +258,7 @@ export default function PortfolioExperience() {
       const galleryTrack = root.current?.querySelector<HTMLElement>(".gallery-track");
       const galleryProgress = root.current?.querySelector<HTMLElement>(".gallery-progress-fill");
 
-      if (galleryViewport && galleryTrack && !window.matchMedia("(max-width: 760px)").matches) {
+      if (galleryViewport && galleryTrack && galleryProgress && !window.matchMedia("(max-width: 760px)").matches) {
         const getTravel = () => Math.max(0, galleryTrack.scrollWidth - galleryViewport.clientWidth);
         const galleryTimeline = gsap.timeline({
           scrollTrigger: {

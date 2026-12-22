@@ -9,7 +9,7 @@ type TechTextProps = {
 
 export default function TechText({ text, className = "" }: TechTextProps) {
   const handlePointerMove = (event: PointerEvent<HTMLSpanElement>) => {
-    if (event.pointerType === "touch") return;
+    if (event.pointerType !== "mouse" || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
     const bounds = event.currentTarget.getBoundingClientRect();
     const x = ((event.clientX - bounds.left) / Math.max(bounds.width, 1)) * 100;
     const y = ((event.clientY - bounds.top) / Math.max(bounds.height, 1)) * 100;

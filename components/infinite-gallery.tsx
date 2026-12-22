@@ -450,8 +450,13 @@ export default function InfiniteGallery({ items }: GalleryProps) {
 
     const totalX = event.clientX - pointer.startX;
     const totalY = event.clientY - pointer.startY;
+    if (!pointer.dragging && Math.abs(totalY) > 7 && Math.abs(totalY) >= Math.abs(totalX)) {
+      pointer.moved = true;
+      return;
+    }
     if (!pointer.dragging && Math.abs(totalX) > 7 && Math.abs(totalX) > Math.abs(totalY) * 1.15) {
       pointer.dragging = true;
+      pointer.moved = true;
       event.currentTarget.setPointerCapture(event.pointerId);
     }
     if (!pointer.dragging) return;

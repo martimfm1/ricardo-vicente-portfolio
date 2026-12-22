@@ -453,7 +453,10 @@ export default function PortfolioExperience() {
         pin: hero,
         pinSpacing: false,
         anticipatePin: 1,
-        scrub: true,
+        // Desktop gets a little catch-up smoothing so the large photographic
+        // glyph feels physically connected to the scroll instead of tracking
+        // every wheel tick rigidly. Keep touch scrolling immediate.
+        scrub: window.matchMedia("(min-width: 761px)").matches ? 1.05 : true,
         invalidateOnRefresh: true,
         onRefreshInit: measurePortal,
         onRefresh: renderPortalImage,
@@ -473,9 +476,9 @@ export default function PortfolioExperience() {
       .to(maskFill, {
         opacity: 1,
         ease: "none",
-        duration: 0.34,
-      }, 0.62)
-      .to(elementsToFade, { opacity: 0, ease: "none", duration: 0.2 }, 0.76)
+        duration: 0.4,
+      }, 0.56)
+      .to(elementsToFade, { opacity: 0, ease: "none", duration: 0.2 }, 0.78)
       // Both layers use the same source and cover crop. Cross-fade only after
       // the SVG has become a full-frame image, so the section inherits it
       // without a visible cut or duplicated image.

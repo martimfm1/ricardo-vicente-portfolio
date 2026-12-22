@@ -5,7 +5,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { drawPortalCanvas } from "@/lib/portal/render";
-import { PORTAL_WORDMARK_PATH, getPortalWordmark } from "@/lib/portal/wordmark";
+import { PORTAL_WORDMARK_PATH } from "@/lib/portal/wordmark";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 

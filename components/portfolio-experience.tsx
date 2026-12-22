@@ -539,7 +539,10 @@ export default function PortfolioExperience() {
     };
   }, [menuOpen]);
 
-  const closeMenu = () => setMenuOpen(false);
+  const closeMenu = () => {
+    setMenuOpen(false);
+    menuToggleRef.current?.focus();
+  };
 
   return (
     <>

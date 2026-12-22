@@ -39,6 +39,7 @@ export default function PortfolioExperience() {
 
       const motionSection = root.current?.querySelector<HTMLElement>(".motion-section");
       const motionStage = root.current?.querySelector<HTMLElement>(".motion-stage");
+      const motionBackground = motionStage?.querySelector<HTMLElement>(".motion-background");
       const motionShade = motionStage?.querySelector<HTMLElement>(".motion-image-shade");
       const motionTopline = root.current?.querySelector<HTMLElement>(".motion-topline");
       const motionCopy = root.current?.querySelector<HTMLElement>(".motion-copy");
@@ -49,6 +50,27 @@ export default function PortfolioExperience() {
       const motionBottomline = root.current?.querySelector<HTMLElement>(".motion-bottomline");
       const motionBottomCopy = motionBottomline?.querySelector<HTMLElement>("p");
       const motionBottomMeta = motionBottomline?.querySelector<HTMLElement>("span");
+
+      if (motionSection && motionStage && motionBackground) {
+        // Keep the section itself still; only the oversized photo drifts
+        // vertically as the pinned stage travels through the viewport.
+        gsap.fromTo(
+          motionBackground,
+          { yPercent: -7, scale: 1.16 },
+          {
+            yPercent: 7,
+            scale: 1.16,
+            ease: "none",
+            scrollTrigger: {
+              trigger: motionSection,
+              start: "top bottom",
+              end: "bottom top",
+              scrub: mobile ? 0.35 : 0.8,
+              invalidateOnRefresh: true,
+            },
+          },
+        );
+      }
 
       if (
         motionSection &&
@@ -391,11 +413,14 @@ export default function PortfolioExperience() {
 
       // The hero is the foreground layer. Its inverted text mask expands
       // with scroll, revealing the already-rendered second section underneath.
-      transition.to(glyph, {
-        scale: () => coverScale,
-        ease: "none",
-        duration: 1,
-      });
+      transition.to(
+        [glyph, heroWord],
+        {
+          scale: () => coverScale,
+          ease: "none",
+          duration: 1,
+        },
+      );
     }, rootElement);
 
     document.fonts?.ready.then(refreshOnViewportChange).catch(() => undefined);

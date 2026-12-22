@@ -80,7 +80,7 @@ html.rv-is-loading, html.rv-is-loading body { overflow: hidden !important; }
 
 .motion-section { position: relative; padding: 0 0 72px; background: #e8e4dc; color: #171715; overflow: hidden; }
 .motion-topline { position: absolute; z-index: 3; top: 30px; left: 8.5vw; right: 8.5vw; display: flex; justify-content: space-between; gap: 16px; color: rgba(255,255,255,.72); margin: 0; text-shadow: 0 1px 18px rgba(0,0,0,.3); }
-.motion-stage { position: relative; height: 100svh; min-height: 640px; overflow: hidden; background: #1b1b19; isolation: isolate; }
+.motion-stage { position: relative; height: 100svh; min-height: min(640px, 100svh); overflow: hidden; background: #1b1b19; isolation: isolate; }
 .motion-image { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 48%; will-change: transform; }
 .motion-image-shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(5,6,6,.68), rgba(5,6,6,.08) 80%), linear-gradient(0deg, rgba(5,6,6,.36), transparent 45%); }
 .motion-copy { position: absolute; z-index: 2; left: 8.5%; bottom: 11%; color: var(--paper); }
@@ -176,7 +176,7 @@ html.rv-is-loading, html.rv-is-loading body { overflow: hidden !important; }
 
   .motion-section { padding: 0 0 58px; }
   .motion-topline { left: 20px; right: 20px; top: 22px; font-size: 7px; margin: 0; }
-  .motion-stage { height: 100svh; min-height: 620px; max-height: 900px; }
+  .motion-stage { height: 100svh; min-height: min(620px, 100svh); }
   .motion-image { inset: 0; width: 100%; height: 100%; }
   .motion-copy { left: 7%; bottom: 9%; right: 6%; }
   .motion-copy h2 { font-size: clamp(54px, 12vw, 88px); }

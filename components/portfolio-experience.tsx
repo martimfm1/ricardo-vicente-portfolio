@@ -386,9 +386,9 @@ export default function PortfolioExperience() {
   useEffect(() => {
     if (isPreloading || !root.current) return;
 
+    gsap.registerPlugin(ScrollTrigger);
     const rootElement = root.current;
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const mobile = window.matchMedia("(max-width: 760px)").matches;
     const section = rootElement.querySelector<HTMLElement>(".contact-section");
     const image = rootElement.querySelector<HTMLElement>(".cta-image");
     const imageShade = rootElement.querySelector<HTMLElement>(".cta-image-shade");
@@ -399,39 +399,55 @@ export default function PortfolioExperience() {
     const footer = rootElement.querySelector<HTMLElement>(".site-footer");
 
     if (!section || !image || !imageShade || !topline || !kicker || techLines.length !== 3 || !bottom || !footer) return;
+    if (reducedMotion) return;
 
-    const context = gsap.context(() => {
-      if (reducedMotion) return;
+    const targets = [topline, kicker, ...techLines, bottom, footer];
+    const media = gsap.matchMedia(rootElement);
 
-      gsap.set([topline, kicker, ...techLines, bottom, footer], { autoAlpha: 0, y: mobile ? 18 : 28 });
-      gsap.set(image, { scale: mobile ? 1.12 : 1.16, yPercent: mobile ? -1.5 : -3 });
-      gsap.set(imageShade, { autoAlpha: mobile ? 0.82 : 0.72 });
+    const buildReveal = (mobile: boolean) => {
+      gsap.set(targets, { autoAlpha: 0, y: mobile ? 14 : 26 });
+      gsap.set(image, { scale: mobile ? 1.07 : 1.16, yPercent: mobile ? -0.5 : -3 });
+      gsap.set(imageShade, { autoAlpha: mobile ? 0.78 : 0.68 });
 
       const reveal = gsap.timeline({
         scrollTrigger: {
           trigger: section,
-          start: "top top",
-          end: "bottom bottom",
-          scrub: mobile ? 0.65 : 0.85,
+          start: mobile ? "top 82%" : "top top",
+          end: mobile ? "bottom 78%" : "bottom bottom",
+          scrub: mobile ? 0.42 : 0.8,
           invalidateOnRefresh: true,
         },
       });
 
       reveal
-        .to(image, { scale: mobile ? 1.035 : 1.04, yPercent: mobile ? 1.5 : 3, duration: 1, ease: "none" }, 0)
-        .to(imageShade, { autoAlpha: 1, duration: 0.55, ease: "none" }, 0.12)
-        .to(topline, { autoAlpha: 1, y: 0, duration: 0.12, ease: "none" }, 0.04)
-        .to(kicker, { autoAlpha: 1, y: 0, duration: 0.14, ease: "none" }, 0.16)
-        .to(techLines[0], { autoAlpha: 1, y: 0, duration: 0.16, ease: "none" }, 0.29)
-        .to(techLines[1], { autoAlpha: 1, y: 0, duration: 0.16, ease: "none" }, 0.42)
-        .to(techLines[2], { autoAlpha: 1, y: 0, duration: 0.16, ease: "none" }, 0.55)
+        .to(image, { scale: mobile ? 1.025 : 1.04, yPercent: mobile ? 0.5 : 3, duration: 1, ease: "none" }, 0)
+        .to(imageShade, { autoAlpha: 1, duration: 0.5, ease: "none" }, 0.08)
+        .to(topline, { autoAlpha: 1, y: 0, duration: 0.12, ease: "none" }, 0.02)
+        .to(kicker, { autoAlpha: 1, y: 0, duration: 0.14, ease: "none" }, 0.14)
+        .to(techLines[0], { autoAlpha: 1, y: 0, duration: 0.16, ease: "none" }, 0.28)
+        .to(techLines[1], { autoAlpha: 1, y: 0, duration: 0.16, ease: "none" }, 0.41)
+        .to(techLines[2], { autoAlpha: 1, y: 0, duration: 0.16, ease: "none" }, 0.54)
         .to(bottom, { autoAlpha: 1, y: 0, duration: 0.18, ease: "none" }, 0.72)
         .to(footer, { autoAlpha: 1, y: 0, duration: 0.12, ease: "none" }, 0.88);
-    }, rootElement);
+
+      return () => {
+        reveal.scrollTrigger?.kill();
+        reveal.kill();
+      };
+    };
+
+    media.add("(max-width: 760px)", () => buildReveal(true));
+    media.add("(min-width: 761px)", () => buildReveal(false));
 
     const refresh = () => ScrollTrigger.refresh();
     document.fonts?.ready.then(refresh).catch(() => undefined);
-    return () => context.revert();
+    const resizeObserver = new ResizeObserver(refresh);
+    resizeObserver.observe(section);
+
+    return () => {
+      resizeObserver.disconnect();
+      media.revert();
+    };
   }, [isPreloading]);
 
   useEffect(() => {

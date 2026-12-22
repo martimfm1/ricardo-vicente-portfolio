@@ -151,6 +151,7 @@ export default function InfiniteGallery({ items }: GalleryProps) {
   const pointerRef = useRef<PointerState | null>(null);
   const hoverRef = useRef<Vec2>({ x: 0, y: 0 });
   const focusIdRef = useRef<string | null>(null);
+  const returnCameraRef = useRef<{ x: number; y: number; z: number } | null>(null);
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const [loadedCount, setLoadedCount] = useState(0);
   const [canvasAvailable, setCanvasAvailable] = useState(true);
@@ -377,20 +378,36 @@ export default function InfiniteGallery({ items }: GalleryProps) {
     };
   }, [items]);
 
-  const focusCard = (card: GalleryCard) => {
+  const returnFromFocus = () => {
     const camera = cameraRef.current;
-    if (focusIdRef.current === card.id) {
-      focusIdRef.current = null;
-      setActiveIndex(null);
-      camera.vx = 0;
-      camera.vy = 0;
-      camera.vz = 0;
+    focusIdRef.current = null;
+    setActiveIndex(null);
+    const origin = returnCameraRef.current;
+    if (origin) {
+      camera.targetX = origin.x;
+      camera.targetY = origin.y;
+      camera.targetZ = origin.z;
+    } else {
       camera.targetX = camera.x;
       camera.targetY = camera.y;
       camera.targetZ = camera.z;
+    }
+    camera.vx = 0;
+    camera.vy = 0;
+    camera.vz = 0;
+    returnCameraRef.current = null;
+  };
+
+  const focusCard = (card: GalleryCard) => {
+    const camera = cameraRef.current;
+    if (focusIdRef.current === card.id) {
+      returnFromFocus();
       return;
     }
 
+    if (!focusIdRef.current) {
+      returnCameraRef.current = { x: camera.x, y: camera.y, z: camera.z };
+    }
     focusIdRef.current = card.id;
     setActiveIndex(card.index);
     camera.targetX = card.x;
@@ -399,11 +416,6 @@ export default function InfiniteGallery({ items }: GalleryProps) {
     camera.vx = 0;
     camera.vy = 0;
     camera.vz = 0;
-  };
-
-  const focusIndex = (index: number) => {
-    const card = sceneRef.current.find((entry) => entry.index === index);
-    if (card) focusCard(card);
   };
 
   const handlePointerDown = (event: ReactPointerEvent<HTMLCanvasElement>) => {
@@ -465,7 +477,7 @@ export default function InfiniteGallery({ items }: GalleryProps) {
     const pointer = pointerRef.current;
     if (!pointer || pointer.id !== event.pointerId) return;
 
-    if (!pointer.moved && !pointer.dragging) {
+    if (!pointer.moved) {
       const bounds = event.currentTarget.getBoundingClientRect();
       const x = event.clientX - bounds.left;
       const y = event.clientY - bounds.top;
@@ -477,6 +489,7 @@ export default function InfiniteGallery({ items }: GalleryProps) {
         .filter((entry) => entry.distance < Math.max(70, Math.min(bounds.width, bounds.height) * 0.13))
         .sort((left, right) => left.distance - right.distance)[0];
       if (nearest) focusCard(nearest.card);
+      else if (focusIdRef.current) returnFromFocus();
     }
 
     if (pointer.dragging && pointer.pointerType !== "mouse") {
@@ -547,8 +560,7 @@ export default function InfiniteGallery({ items }: GalleryProps) {
       case "Escape":
         if (focusIdRef.current) {
           event.preventDefault();
-          focusIdRef.current = null;
-          setActiveIndex(null);
+          returnFromFocus();
         }
         break;
       default:
@@ -617,8 +629,7 @@ export default function InfiniteGallery({ items }: GalleryProps) {
             className="infinite-gallery-reset"
             type="button"
             onClick={() => {
-              focusIdRef.current = null;
-              setActiveIndex(null);
+              returnFromFocus();
             }}
           >
             <span>×</span> REGRESSAR AO ESPAÇO

@@ -295,7 +295,7 @@ export default function PortfolioExperience() {
     };
 
     // With reduced motion, keep the static cut-out: section two remains
-    // visible through VICENTE, but the mask does not expand on scroll.
+    // visible through both words, but the mask does not expand on scroll.
     if (reducedMotion) return;
 
     measurePortal();
@@ -312,7 +312,7 @@ export default function PortfolioExperience() {
     window.visualViewport?.addEventListener("resize", refreshOnViewportChange);
     const portalResizeObserver = new ResizeObserver(refreshOnViewportChange);
     portalResizeObserver.observe(hero);
-    portalResizeObserver.observe(heroWord);
+    heroWords.forEach((word) => portalResizeObserver.observe(word));
     portalResizeObserver.observe(motionStage);
 
     const context = gsap.context(() => {

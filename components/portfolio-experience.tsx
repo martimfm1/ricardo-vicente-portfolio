@@ -346,6 +346,7 @@ export default function PortfolioExperience() {
     portalPhoto.src = portfolioMedia.portal.src;
 
     measurePortal();
+    const refreshOnViewportChange = () => ScrollTrigger.refresh();
 
     const context = gsap.context(() => {
       // The portal starts as photographic lettering. As the letters grow past
@@ -393,18 +394,14 @@ export default function PortfolioExperience() {
         onEnterBack: () => gsap.set(overlay, { autoAlpha: 1 }),
       });
 
-      const refresh = () => ScrollTrigger.refresh();
-      document.fonts?.ready.then(refresh).catch(() => undefined);
-      window.visualViewport?.addEventListener("resize", refresh);
-      (rootElement as HTMLElement & { __portalRefresh?: () => void }).__portalRefresh = refresh;
+      document.fonts?.ready.then(refreshOnViewportChange).catch(() => undefined);
+      window.visualViewport?.addEventListener("resize", refreshOnViewportChange);
     }, rootElement);
 
     return () => {
       portalPhoto.onload = null;
       portalPhoto.onerror = null;
-      const refresh = (rootElement as HTMLElement & { __portalRefresh?: () => void }).__portalRefresh;
-      if (refresh) window.visualViewport?.removeEventListener("resize", refresh);
-      delete (rootElement as HTMLElement & { __portalRefresh?: () => void }).__portalRefresh;
+      window.visualViewport?.removeEventListener("resize", refreshOnViewportChange);
       context.revert();
     };
   }, [isPreloading]);

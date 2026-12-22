@@ -260,11 +260,13 @@ export default function PortfolioExperience() {
     };
 
     const measurePortal = () => {
-      const currentScale = Math.max(Number(gsap.getProperty(glyph, "scale")) || 1, 0.001);
-      gsap.set(glyph, { scale: 1 });
-
+      // Measure the word relative to its hero, not the current viewport scroll.
+      // This keeps the portal anchored when ScrollTrigger refreshes mid-scroll.
+      const heroRect = hero.getBoundingClientRect();
       const rect = heroWord.getBoundingClientRect();
       const wordStyle = window.getComputedStyle(heroWord);
+      const localLeft = rect.left - heroRect.left;
+      const localTop = rect.top - heroRect.top;
 
       svg.setAttribute("viewBox", "0 0 " + window.innerWidth + " " + window.innerHeight);
       text.setAttribute("font-family", wordStyle.fontFamily);
@@ -272,13 +274,15 @@ export default function PortfolioExperience() {
       text.setAttribute("font-weight", wordStyle.fontWeight);
       text.setAttribute("font-style", wordStyle.fontStyle);
       text.setAttribute("letter-spacing", wordStyle.letterSpacing);
-      text.setAttribute("x", String(rect.left));
-      text.setAttribute("y", String(rect.top));
+      text.setAttribute("x", String(localLeft));
+      text.setAttribute("y", String(localTop));
       text.setAttribute("text-anchor", "start");
       text.setAttribute("dominant-baseline", "hanging");
       text.setAttribute("textLength", String(rect.width));
       text.setAttribute("lengthAdjust", "spacingAndGlyphs");
 
+      // getBBox() returns the glyph's untransformed geometry, so there is no
+      // need to reset its animated scale during a refresh.
       const bounds = glyph.getBBox();
       const centerX = bounds.x + bounds.width * 0.5;
       const centerY = bounds.y + bounds.height * 0.5;
@@ -289,7 +293,6 @@ export default function PortfolioExperience() {
 
       gsap.set(glyph, {
         svgOrigin: centerX + " " + centerY,
-        scale: currentScale,
         force3D: true,
       });
       renderPortalImage();

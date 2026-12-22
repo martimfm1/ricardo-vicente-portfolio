@@ -96,6 +96,72 @@ export default function PortfolioExperience() {
           .to(motionBottomMeta, { autoAlpha: 1, y: 0, duration: 0.1, ease: "none" }, mobile ? 0.84 : 0.94);
       }
 
+
+      // Scroll-linked typographic morph for editorial headings outside the hero.
+      // Keep the original DOM structure (including emphasis and line breaks), but
+      // split text nodes into glyphs so each letter can transform independently.
+      const morphHeadings = gsap.utils.toArray<HTMLElement>(
+        ".motion-copy h2, .section-heading, .about-content h2, .contact-title",
+      );
+      morphHeadings.forEach((heading) => {
+        if (heading.dataset.morphReady === "true") return;
+        const accessibleText = heading.textContent?.replace(/\\s+/g, " ").trim() ?? "";
+        if (!accessibleText) return;
+        heading.setAttribute("aria-label", accessibleText);
+        heading.dataset.morphReady = "true";
+
+        const walker = document.createTreeWalker(heading, NodeFilter.SHOW_TEXT);
+        const textNodes: Text[] = [];
+        while (walker.nextNode()) {
+          const node = walker.currentNode;
+          if (node instanceof Text && node.textContent) textNodes.push(node);
+        }
+
+        textNodes.forEach((node) => {
+          const fragment = document.createDocumentFragment();
+          Array.from(node.textContent ?? "").forEach((character) => {
+            const glyph = document.createElement("span");
+            glyph.className = character.trim() ? "scroll-morph-glyph" : "scroll-morph-space";
+            glyph.setAttribute("aria-hidden", "true");
+            glyph.textContent = character === " " ? "\\u00a0" : character;
+            fragment.appendChild(glyph);
+          });
+          node.parentNode?.replaceChild(fragment, node);
+        });
+
+        const glyphs = heading.querySelectorAll<HTMLElement>(".scroll-morph-glyph");
+        if (!glyphs.length) return;
+        gsap.fromTo(
+          glyphs,
+          {
+            autoAlpha: 0.18,
+            yPercent: 38,
+            scaleX: 0.22,
+            scaleY: 0.78,
+            rotateX: -68,
+            filter: "blur(7px)",
+            transformOrigin: "50% 85%",
+          },
+          {
+            autoAlpha: 1,
+            yPercent: 0,
+            scaleX: 1,
+            scaleY: 1,
+            rotateX: 0,
+            filter: "blur(0px)",
+            ease: "none",
+            stagger: { each: mobile ? 0.018 : 0.026, from: "start" },
+            scrollTrigger: {
+              trigger: heading,
+              start: mobile ? "top 88%" : "top 82%",
+              end: mobile ? "top 48%" : "top 42%",
+              scrub: mobile ? 0.3 : 0.55,
+              invalidateOnRefresh: true,
+            },
+          },
+        );
+      });
+
       gsap.utils.toArray<HTMLElement>(".gallery-card").forEach((card, index) => {
         const image = card.querySelector<HTMLElement>(".gallery-image");
         if (!image) return;

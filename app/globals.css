@@ -3140,3 +3140,9 @@ main:has(> .hero-background) {
   background-size: cover !important;
   background-repeat: no-repeat !important;
 }
+
+
+/* The pre-positioned second chapter overlays the hero only during its final fade. */
+.motion-section {
+  z-index: 30 !important;
+}

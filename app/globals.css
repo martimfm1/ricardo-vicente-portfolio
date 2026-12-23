@@ -2679,6 +2679,16 @@ main:has(> .hero-background) {
 }
 
 
+/* Portal finish: keep the background image at full brightness outside the glyphs. */
+.hero-shade {
+  background:
+    url("/background.png") center center / cover no-repeat,
+    url("/background.webp") center center / cover no-repeat;
+  -webkit-mask: url(#portal-hero-mask) center / 100% 100% no-repeat;
+  mask: url(#portal-hero-mask) center / 100% 100% no-repeat;
+  mask-mode: luminance;
+}
+
 /* Portal rebuild: the wordmark stays centred while its SVG cutout expands
    from the viewport centre, driven only by the user's scroll. */
 .hero-background {

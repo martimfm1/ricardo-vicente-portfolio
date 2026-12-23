@@ -332,11 +332,15 @@ export default function PortfolioExperience() {
           // This keeps the portal expansion tied to that section instead of an
           // arbitrary viewport multiplier.
           endTrigger: motionSection ?? hero,
-          end: motionSection ? "bottom bottom" : () => "+=" + window.innerHeight,
+          // Give the portal a much longer scroll runway so the letters expand
+          // deliberately instead of reaching the full-screen image too quickly.
+          end: motionSection
+            ? () => "bottom+=" + Math.round(window.innerHeight * 1.8) + " bottom"
+            : () => "+=" + window.innerHeight * 2.8,
           pin: hero,
           pinSpacing: true,
           anticipatePin: 1,
-          scrub: window.matchMedia("(max-width: 760px)").matches ? 0.75 : 1.1,
+          scrub: window.matchMedia("(max-width: 760px)").matches ? 1 : 1.35,
           invalidateOnRefresh: true,
           onRefreshInit: measurePortal,
         },

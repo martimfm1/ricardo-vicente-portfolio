@@ -3214,3 +3214,9 @@ main:has(> .hero-background) {
   background-size: cover !important;
   background-repeat: no-repeat !important;
 }
+
+
+/* Keep the inverse mask genuinely black inside the letter apertures. */
+.portal-morph-text-inverse {
+  fill: #000 !important;
+}

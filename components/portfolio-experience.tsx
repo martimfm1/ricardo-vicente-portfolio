@@ -296,7 +296,7 @@ export default function PortfolioExperience() {
         {
           value: () => coverScale,
           ease: "none",
-          duration: 1,
+          duration: 0.5,
           onUpdate: applyPortalScale,
         },
         0,

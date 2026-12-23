@@ -461,12 +461,11 @@ export default function PortfolioExperience() {
     const kicker = rootElement.querySelector<HTMLElement>(".cta-content > p");
     const contactTitle = rootElement.querySelector<HTMLElement>(".contact-title");
     const bottom = rootElement.querySelector<HTMLElement>(".cta-bottom");
-    const footer = rootElement.querySelector<HTMLElement>(".site-footer");
 
-    if (!section || !image || !imageShade || !topline || !kicker || !contactTitle || !bottom || !footer) return;
+    if (!section || !image || !imageShade || !topline || !kicker || !contactTitle || !bottom) return;
     if (reducedMotion) return;
 
-    const targets = [topline, kicker, contactTitle, bottom, footer];
+    const targets = [topline, kicker, contactTitle, bottom];
     const media = gsap.matchMedia(rootElement);
 
     const buildReveal = (mobile: boolean) => {
@@ -490,8 +489,7 @@ export default function PortfolioExperience() {
         .to(topline, { autoAlpha: 1, y: 0, duration: 0.12, ease: "none" }, 0.02)
         .to(kicker, { autoAlpha: 1, y: 0, duration: 0.14, ease: "none" }, 0.14)
         .to(contactTitle, { autoAlpha: 1, y: 0, duration: 0.28, ease: "none" }, 0.3)
-        .to(bottom, { autoAlpha: 1, y: 0, duration: 0.18, ease: "none" }, 0.72)
-        .to(footer, { autoAlpha: 1, y: 0, duration: 0.12, ease: "none" }, 0.88);
+        .to(bottom, { autoAlpha: 1, y: 0, duration: 0.18, ease: "none" }, 0.72);
 
       return () => {
         reveal.scrollTrigger?.kill();
@@ -731,16 +729,30 @@ export default function PortfolioExperience() {
               </div>
             </div>
           </div>
-          <footer className="site-footer">
-            <a className="footer-word" href="#top" aria-label="Ricardo Vicente — voltar ao início">VICENTE<span>.</span></a>
-            <div className="footer-meta">
-              <a href="#top">RICARDO VICENTE</a>
-              <a href={portfolioMedia.contact.instagram} target="_blank" rel="noreferrer">INSTAGRAM ↗</a>
-              <a href={"mailto:" + portfolioMedia.contact.email}>EMAIL ↗</a>
-              <span>© {new Date().getFullYear()}</span>
-            </div>
-          </footer>
         </section>
+        <footer className="site-footer" aria-label="Rodapé do site">
+          <div className="footer-main">
+            <div className="footer-identity">
+              <span className="footer-eyebrow">RICARDO VICENTE · DIREÇÃO DE FOTOGRAFIA</span>
+              <a className="footer-word" href="#top" aria-label="Ricardo Vicente — voltar ao início">VICENTE<span>.</span></a>
+              <p>IMAGEM COM INTENÇÃO.<br />HISTÓRIAS COM IDENTIDADE.</p>
+            </div>
+            <div className="footer-connect">
+              <span className="footer-eyebrow">CONTINUAMOS A CONVERSA?</span>
+              <a className="footer-email" href={"mailto:" + portfolioMedia.contact.email}>DIZ-ME OLÁ <span>↗</span></a>
+              <div className="footer-links">
+                <a href="#work">PROJECTOS</a>
+                <a href="#about">SOBRE</a>
+                <a href={portfolioMedia.contact.instagram} target="_blank" rel="noreferrer">INSTAGRAM ↗</a>
+              </div>
+            </div>
+          </div>
+          <div className="footer-bottom">
+            <span>PORTO / LISBOA · PORTUGAL</span>
+            <span>© {new Date().getFullYear()} RICARDO VICENTE</span>
+            <a href="#top">VOLTAR AO INÍCIO ↑</a>
+          </div>
+        </footer>
       </main>
       {isPreloading ? <PortfolioPreloader onComplete={() => setIsPreloading(false)} /> : null}
     </>

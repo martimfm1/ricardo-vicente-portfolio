@@ -461,12 +461,10 @@ export default function PortfolioExperience() {
     const kicker = rootElement.querySelector<HTMLElement>(".cta-content > p");
     const contactTitle = rootElement.querySelector<HTMLElement>(".contact-title");
     const bottom = rootElement.querySelector<HTMLElement>(".cta-bottom");
-    const footer = rootElement.querySelector<HTMLElement>(".site-footer");
-
-    if (!section || !image || !imageShade || !topline || !kicker || !contactTitle || !bottom || !footer) return;
+    if (!section || !image || !imageShade || !topline || !kicker || !contactTitle || !bottom) return;
     if (reducedMotion) return;
 
-    const targets = [topline, kicker, contactTitle, bottom, footer];
+    const targets = [topline, kicker, contactTitle, bottom];
     const media = gsap.matchMedia(rootElement);
 
     const buildReveal = (mobile: boolean) => {
@@ -490,8 +488,7 @@ export default function PortfolioExperience() {
         .to(topline, { autoAlpha: 1, y: 0, duration: 0.12, ease: "none" }, 0.02)
         .to(kicker, { autoAlpha: 1, y: 0, duration: 0.14, ease: "none" }, 0.14)
         .to(contactTitle, { autoAlpha: 1, y: 0, duration: 0.28, ease: "none" }, 0.3)
-        .to(bottom, { autoAlpha: 1, y: 0, duration: 0.18, ease: "none" }, 0.72)
-        .to(footer, { autoAlpha: 1, y: 0, duration: 0.12, ease: "none" }, 0.88);
+        .to(bottom, { autoAlpha: 1, y: 0, duration: 0.18, ease: "none" }, 0.72);
 
       return () => {
         reveal.scrollTrigger?.kill();
@@ -714,8 +711,8 @@ export default function PortfolioExperience() {
         </section>
 
         <section className="contact-section" id="contact">
-          <div className="cta-image" data-image-source={portfolioMedia.gallery[4].src} />
-          <div className="cta-image-shade" />
+          <div className="cta-image" data-image-source={portfolioMedia.gallery[4].src} aria-hidden="true" />
+          <div className="cta-image-shade" aria-hidden="true" />
           <div className="contact-topline"><span>04 / PRÓXIMO PROJECTO</span><span>PORTO / LISBOA · PORTUGAL</span></div>
           <div className="cta-stage">
             <div className="cta-content">
@@ -731,16 +728,23 @@ export default function PortfolioExperience() {
               </div>
             </div>
           </div>
-          <footer className="site-footer">
+        </section>
+        <footer className="site-footer" aria-label="Rodapé do site">
+          <div className="footer-main">
             <a className="footer-word" href="#top" aria-label="Ricardo Vicente — voltar ao início">VICENTE<span>.</span></a>
-            <div className="footer-meta">
-              <a href="#top">RICARDO VICENTE</a>
+            <p className="footer-note">IMAGEM · MOVIMENTO · NARRATIVA</p>
+          </div>
+          <div className="footer-meta">
+            <a className="footer-home" href="#top">RICARDO VICENTE</a>
+            <nav className="footer-links" aria-label="Ligações do rodapé">
+              <a href="#work">TRABALHOS</a>
+              <a href="#about">SOBRE</a>
               <a href={portfolioMedia.contact.instagram} target="_blank" rel="noreferrer">INSTAGRAM ↗</a>
               <a href={"mailto:" + portfolioMedia.contact.email}>EMAIL ↗</a>
-              <span>© {new Date().getFullYear()}</span>
-            </div>
-          </footer>
-        </section>
+            </nav>
+            <span className="footer-copyright">© {new Date().getFullYear()} RICARDO VICENTE</span>
+          </div>
+        </footer>
       </main>
       {isPreloading ? <PortfolioPreloader onComplete={() => setIsPreloading(false)} /> : null}
     </>

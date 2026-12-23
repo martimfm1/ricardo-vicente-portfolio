@@ -3117,3 +3117,9 @@ main:has(> .hero-background) {
 .motion-image-shade {
   background: transparent !important;
 }
+
+
+/* The hero stays in place for the typographic portal only; section two follows normally. */
+.motion-section {
+  margin-top: 0 !important;
+}

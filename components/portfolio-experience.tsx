@@ -245,7 +245,20 @@ export default function PortfolioExperience() {
     if (!hero || !heroWord || !svg || !glyph || !text || !overlay) return;
 
     let coverScale = 1;
+    let portalCenterX = 0;
+    let portalCenterY = 0;
     let resizeFrame = 0;
+    const scaleState = { value: 1 };
+
+    const applyPortalScale = () => {
+      // Use an explicit SVG matrix: unlike CSS transform-origin/svgOrigin this
+      // cannot drift toward a corner when the SVG viewBox or viewport changes.
+      const scale = scaleState.value;
+      glyph.setAttribute(
+        "transform",
+        "translate(" + portalCenterX + " " + portalCenterY + ") scale(" + scale + ") translate(" + -portalCenterX + " " + -portalCenterY + ")",
+      );
+    };
 
     const measurePortal = () => {
       const width = Math.max(1, hero.clientWidth);
@@ -277,17 +290,15 @@ export default function PortfolioExperience() {
         maskLine.setAttribute("lengthAdjust", "spacingAndGlyphs");
       });
 
-      const glyphBounds = glyph.getBBox();
-      const centerX = glyphBounds.x + glyphBounds.width * 0.5;
-      const centerY = glyphBounds.y + glyphBounds.height * 0.5;
-      const reachX = Math.max(centerX, width - centerX);
-      const reachY = Math.max(centerY, height - centerY);
-      coverScale = Math.max(
-        (reachX * 2.5) / Math.max(glyphBounds.width, 1),
-        (reachY * 2.5) / Math.max(glyphBounds.height, 1),
-        1,
-      );
-      gsap.set(glyph, { svgOrigin: centerX + " " + centerY, force3D: true });
+      const bounds = glyph.getBBox();
+      // The wordmark is laid out at the exact viewport centre. Keep that point
+      // fixed and calculate the scale from the real measured glyph dimensions.
+      portalCenterX = width * 0.5;
+      portalCenterY = height * 0.5;
+      coverScale = Math.max(width / Math.max(bounds.width, 1), height / Math.max(bounds.height, 1), 1) * 1.16;
+      scaleState.value = 1;
+      glyph.removeAttribute("transform");
+      applyPortalScale();
     };
 
     measurePortal();
@@ -326,9 +337,17 @@ export default function PortfolioExperience() {
         },
       });
 
-      reveal
-        .to(glyph, { scale: () => coverScale, ease: "none", duration: 1 }, 0)
-        .to(overlay, { autoAlpha: 0, ease: "none", duration: 0.82 }, 0.08);
+      gsap.set(overlay, { autoAlpha: 1 });
+      reveal.to(
+        scaleState,
+        {
+          value: () => coverScale,
+          ease: "none",
+          duration: 1,
+          onUpdate: applyPortalScale,
+        },
+        0,
+      );
     }, rootElement);
 
     document.fonts?.ready.then(refreshOnViewportChange).catch(() => undefined);

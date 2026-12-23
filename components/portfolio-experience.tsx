@@ -39,71 +39,11 @@ export default function PortfolioExperience() {
 
 
 
-      const motionSection = root.current?.querySelector<HTMLElement>(".motion-section");
-      const motionStage = root.current?.querySelector<HTMLElement>(".motion-stage");
-      const motionShade = motionStage?.querySelector<HTMLElement>(".motion-image-shade");
-      const motionTopline = root.current?.querySelector<HTMLElement>(".motion-topline");
-      const motionCopy = root.current?.querySelector<HTMLElement>(".motion-copy");
-      const motionIntro = motionCopy?.querySelector<HTMLElement>("p");
-      const motionHeadingLineOne = motionCopy?.querySelector<HTMLElement>(".motion-heading-line:first-child");
-      const motionHeadingLineTwo = motionCopy?.querySelector<HTMLElement>(".motion-heading-line:nth-child(2)");
-      const motionCaption = motionCopy?.querySelector<HTMLElement>(".motion-caption");
-      const motionBottomline = root.current?.querySelector<HTMLElement>(".motion-bottomline");
-      const motionBottomCopy = motionBottomline?.querySelector<HTMLElement>("p");
-      const motionBottomMeta = motionBottomline?.querySelector<HTMLElement>("span");
-
-      if (
-        motionSection &&
-        motionStage &&
-        motionShade &&
-        motionTopline &&
-        motionIntro &&
-        motionHeadingLineOne &&
-        motionHeadingLineTwo &&
-        motionCaption &&
-        motionBottomCopy &&
-        motionBottomMeta
-      ) {
-        // The image is visible as soon as section two arrives. All copy starts
-        // hidden and enters in scroll order over the sticky image stage.
-        const revealTargets: HTMLElement[] = [
-          motionTopline,
-          motionIntro,
-          motionHeadingLineOne,
-          motionHeadingLineTwo,
-          motionCaption,
-          motionBottomCopy,
-          motionBottomMeta,
-        ];
-        gsap.set(revealTargets, { autoAlpha: 0, y: mobile ? 8 : 16 });
-        gsap.set(motionShade, { autoAlpha: 0 });
-        const contentReveal = gsap.timeline({
-          scrollTrigger: {
-            trigger: motionSection,
-            start: "top top",
-            end: "bottom bottom",
-            scrub: mobile ? 0.75 : 1.1,
-            invalidateOnRefresh: true,
-          },
-        });
-
-        contentReveal
-          .to(motionTopline, { autoAlpha: 1, y: 0, duration: 0.1, ease: "none" }, mobile ? 0.04 : 0.2)
-          .to(motionIntro, { autoAlpha: 1, y: 0, duration: 0.1, ease: "none" }, mobile ? 0.16 : 0.34)
-          .to(motionHeadingLineOne, { autoAlpha: 1, y: 0, duration: 0.14, ease: "none" }, mobile ? 0.29 : 0.46)
-          .to(motionHeadingLineTwo, { autoAlpha: 1, y: 0, duration: 0.14, ease: "none" }, mobile ? 0.42 : 0.59)
-          .to(motionCaption, { autoAlpha: 1, y: 0, duration: 0.1, ease: "none" }, mobile ? 0.56 : 0.73)
-          .to(motionShade, { autoAlpha: 1, duration: 0.08, ease: "none" }, mobile ? 0.02 : 0.12)
-          .to(motionBottomCopy, { autoAlpha: 1, y: 0, duration: 0.12, ease: "none" }, mobile ? 0.72 : 0.84)
-          .to(motionBottomMeta, { autoAlpha: 1, y: 0, duration: 0.1, ease: "none" }, mobile ? 0.84 : 0.94);
-      }
-
-
       // Scroll-linked typographic morph for editorial headings outside the hero.
       // Keep the original DOM structure (including emphasis and line breaks), but
       // split text nodes into glyphs so each letter can transform independently.
       const morphHeadings = gsap.utils.toArray<HTMLElement>(
-        ".motion-copy h2, .section-heading, .about-content h2, .contact-title",
+        ".section-heading, .about-content h2, .contact-title",
       );
       morphHeadings.forEach((heading) => {
         if (heading.dataset.morphReady === "true") return;

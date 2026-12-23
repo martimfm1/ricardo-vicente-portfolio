@@ -3086,3 +3086,13 @@ main:has(> .hero-background) {
     background-position: 52% center;
   }
 }
+
+
+/* Luminance mask: black canvas, white letterforms = portal image only inside text. */
+.portal-morph-text {
+  fill: #fff !important;
+}
+.hero-shade {
+  mask-mode: luminance;
+  opacity: 1 !important;
+}

@@ -3119,7 +3119,15 @@ main:has(> .hero-background) {
 }
 
 
-/* The hero stays in place for the typographic portal only; section two follows normally. */
+/* At the end of the portal, section two overlays the exact same viewport image. */
 .motion-section {
-  margin-top: 0 !important;
+  z-index: 30 !important;
+  margin-top: -100svh !important;
+}
+
+.motion-stage {
+  background-image: url("/portal.webp") !important;
+  background-position: center center !important;
+  background-size: cover !important;
+  background-repeat: no-repeat !important;
 }

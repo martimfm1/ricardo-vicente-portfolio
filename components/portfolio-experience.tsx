@@ -269,9 +269,6 @@ export default function PortfolioExperience() {
         return;
       }
 
-      const motionStage = rootElement.querySelector<HTMLElement>(".motion-stage");
-      if (motionStage) gsap.set(motionStage, { autoAlpha: 0 });
-
       const reveal = gsap.timeline({
         scrollTrigger: {
           trigger: hero,
@@ -305,15 +302,6 @@ export default function PortfolioExperience() {
         0,
       );
 
-      // Part 2: after the letters have fully left the viewport, fade in
-      // the already-positioned second section as one complete composition.
-      if (motionStage) {
-        reveal.to(motionStage, {
-          autoAlpha: 1,
-          duration: 0.12,
-          ease: "none",
-        });
-      }
 
     }, rootElement);
 

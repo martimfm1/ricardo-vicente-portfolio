@@ -76,7 +76,7 @@ export default function PortfolioExperience() {
           motionBottomCopy,
           motionBottomMeta,
         ];
-        gsap.set(revealTargets, { autoAlpha: 0, y: mobile ? 14 : 26 });
+        gsap.set(revealTargets, { autoAlpha: 0, y: mobile ? 8 : 16 });
         gsap.set(motionShade, { autoAlpha: 0 });
         if (sharedBackground) gsap.set(sharedBackground, { scale: 1.12, transformOrigin: "50% 50%" });
 
@@ -419,8 +419,8 @@ export default function PortfolioExperience() {
     const media = gsap.matchMedia(rootElement);
 
     const buildReveal = (mobile: boolean) => {
-      gsap.set(targets, { autoAlpha: 0, y: mobile ? 14 : 26 });
-      gsap.set(image, { scale: mobile ? 1.07 : 1.16, yPercent: mobile ? -0.5 : -3 });
+      gsap.set(targets, { autoAlpha: 0, y: mobile ? 8 : 16 });
+      gsap.set(image, { scale: mobile ? 1.035 : 1.08, yPercent: mobile ? -0.25 : -1.5 });
       gsap.set(imageShade, { autoAlpha: mobile ? 0.78 : 0.68 });
 
       const reveal = gsap.timeline({
@@ -428,13 +428,13 @@ export default function PortfolioExperience() {
           trigger: section,
           start: mobile ? "top 82%" : "top top",
           end: mobile ? "bottom 78%" : "bottom bottom",
-          scrub: mobile ? 0.42 : 0.8,
+          scrub: mobile ? 0.8 : 1.1,
           invalidateOnRefresh: true,
         },
       });
 
       reveal
-        .to(image, { scale: mobile ? 1.025 : 1.04, yPercent: mobile ? 0.5 : 3, duration: 1, ease: "none" }, 0)
+        .to(image, { scale: mobile ? 1.01 : 1.02, yPercent: mobile ? 0.25 : 1.5, duration: 1, ease: "none" }, 0)
         .to(imageShade, { autoAlpha: 1, duration: 0.5, ease: "none" }, 0.08)
         .to(topline, { autoAlpha: 1, y: 0, duration: 0.12, ease: "none" }, 0.02)
         .to(kicker, { autoAlpha: 1, y: 0, duration: 0.14, ease: "none" }, 0.14)

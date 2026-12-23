@@ -167,11 +167,12 @@ export default function PortfolioExperience() {
     const hero = rootElement.querySelector<HTMLElement>(".hero-stage");
     const heroWord = rootElement.querySelector<HTMLElement>(".hero-portal-word");
     const svg = rootElement.querySelector<SVGSVGElement>(".portal-mask-defs");
-    const glyph = rootElement.querySelector<SVGGElement>(".portal-morph-glyph");
-    const text = rootElement.querySelector<SVGTextElement>(".portal-morph-text");
+    const glyphs = Array.from(rootElement.querySelectorAll<SVGGElement>(".portal-morph-glyph"));
+    const texts = Array.from(rootElement.querySelectorAll<SVGTextElement>(".portal-morph-text"));
+    const text = texts[0];
     const overlay = rootElement.querySelector<HTMLElement>(".hero-shade");
 
-    if (!hero || !heroWord || !svg || !glyph || !text || !overlay) return;
+    if (!hero || !heroWord || !svg || glyphs.length === 0 || texts.length === 0 || !text || !overlay) return;
 
     let coverScale = 1;
     let portalCenterX = 0;
@@ -183,10 +184,8 @@ export default function PortfolioExperience() {
       // Use an explicit SVG matrix: unlike CSS transform-origin/svgOrigin this
       // cannot drift toward a corner when the SVG viewBox or viewport changes.
       const scale = scaleState.value;
-      glyph.setAttribute(
-        "transform",
-        "translate(" + portalCenterX + " " + portalCenterY + ") scale(" + scale + ") translate(" + -portalCenterX + " " + -portalCenterY + ")",
-      );
+      const transform = "translate(" + portalCenterX + " " + portalCenterY + ") scale(" + scale + ") translate(" + -portalCenterX + " " + -portalCenterY + ")";
+      glyphs.forEach((glyphNode) => glyphNode.setAttribute("transform", transform));
     };
 
     const measurePortal = () => {
@@ -194,32 +193,39 @@ export default function PortfolioExperience() {
       const height = Math.max(1, hero.clientHeight);
       const heroRect = hero.getBoundingClientRect();
       const lines = Array.from(heroWord.querySelectorAll<HTMLElement>(".hero-portal-line"));
-      const maskLines = Array.from(text.querySelectorAll<SVGTSpanElement>("tspan"));
+      const maskLinesByText = texts.map((maskText) => Array.from(maskText.querySelectorAll<SVGTSpanElement>("tspan")));
+      const maskLines = maskLinesByText[0] ?? [];
       const style = window.getComputedStyle(heroWord);
 
       svg.setAttribute("viewBox", "0 0 " + width + " " + height);
       svg.setAttribute("width", String(width));
       svg.setAttribute("height", String(height));
-      text.setAttribute("font-family", style.fontFamily);
-      text.setAttribute("font-weight", style.fontWeight);
-      text.setAttribute("text-anchor", "middle");
-      text.setAttribute("dominant-baseline", "central");
+      texts.forEach((maskText) => {
+        maskText.setAttribute("font-family", style.fontFamily);
+        maskText.setAttribute("font-weight", style.fontWeight);
+        maskText.setAttribute("text-anchor", "middle");
+        maskText.setAttribute("dominant-baseline", "central");
+      });
 
       lines.forEach((line, index) => {
         const maskLine = maskLines[index];
         if (!maskLine) return;
         const rect = line.getBoundingClientRect();
         const lineStyle = window.getComputedStyle(line);
-        maskLine.textContent = line.textContent?.trim() ?? "";
-        maskLine.setAttribute("font-size", lineStyle.fontSize);
-        maskLine.setAttribute("letter-spacing", lineStyle.letterSpacing);
-        maskLine.setAttribute("x", String(rect.left - heroRect.left + rect.width * 0.5));
-        maskLine.setAttribute("y", String(rect.top - heroRect.top + rect.height * 0.5));
-        maskLine.setAttribute("textLength", String(Math.max(1, rect.width)));
-        maskLine.setAttribute("lengthAdjust", "spacingAndGlyphs");
+        maskLinesByText.forEach((linesForMask) => {
+          const targetLine = linesForMask[index];
+          if (!targetLine) return;
+          targetLine.textContent = line.textContent?.trim() ?? "";
+          targetLine.setAttribute("font-size", lineStyle.fontSize);
+          targetLine.setAttribute("letter-spacing", lineStyle.letterSpacing);
+          targetLine.setAttribute("x", String(rect.left - heroRect.left + rect.width * 0.5));
+          targetLine.setAttribute("y", String(rect.top - heroRect.top + rect.height * 0.5));
+          targetLine.setAttribute("textLength", String(Math.max(1, rect.width)));
+          targetLine.setAttribute("lengthAdjust", "spacingAndGlyphs");
+        });
       });
 
-      const bounds = glyph.getBBox();
+      const bounds = glyphs[0].getBBox();
       // Anchor the expansion to the centre of the middle letter in VICENTE,
       // rather than the centre of the viewport. The aperture grows out from
       // that exact glyph point and is measured far enough to cover every edge.
@@ -243,7 +249,7 @@ export default function PortfolioExperience() {
         1,
       ) * 1.16;
       scaleState.value = 1;
-      glyph.removeAttribute("transform");
+      glyphs.forEach((glyphNode) => glyphNode.removeAttribute("transform"));
       applyPortalScale();
     };
 

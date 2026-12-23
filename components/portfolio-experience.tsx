@@ -291,11 +291,28 @@ export default function PortfolioExperience() {
       });
 
       const bounds = glyph.getBBox();
-      // The wordmark is laid out at the exact viewport centre. Keep that point
-      // fixed and calculate the scale from the real measured glyph dimensions.
-      portalCenterX = width * 0.5;
-      portalCenterY = height * 0.5;
-      coverScale = Math.max(width / Math.max(bounds.width, 1), height / Math.max(bounds.height, 1), 1) * 1.16;
+      // Anchor the expansion to the centre of the middle letter in VICENTE,
+      // rather than the centre of the viewport. The aperture grows out from
+      // that exact glyph point and is measured far enough to cover every edge.
+      const focusLine = maskLines[1] ?? maskLines[0];
+      const focusText = focusLine?.textContent?.trim() ?? "";
+      const focusIndex = Math.floor(focusText.length / 2);
+      const focusBounds = focusLine && focusText.length
+        ? focusLine.getExtentOfChar(focusIndex)
+        : bounds;
+      portalCenterX = focusBounds.x + focusBounds.width * 0.5;
+      portalCenterY = focusBounds.y + focusBounds.height * 0.5;
+      const leftReach = Math.max(1, portalCenterX - bounds.x);
+      const rightReach = Math.max(1, bounds.x + bounds.width - portalCenterX);
+      const topReach = Math.max(1, portalCenterY - bounds.y);
+      const bottomReach = Math.max(1, bounds.y + bounds.height - portalCenterY);
+      coverScale = Math.max(
+        portalCenterX / leftReach,
+        (width - portalCenterX) / rightReach,
+        portalCenterY / topReach,
+        (height - portalCenterY) / bottomReach,
+        1,
+      ) * 1.16;
       scaleState.value = 1;
       glyph.removeAttribute("transform");
       applyPortalScale();

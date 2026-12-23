@@ -2679,33 +2679,23 @@ main:has(> .hero-background) {
 }
 
 
-/* Keep the same photograph visible on both sides of the glyph mask.
-   A subtle black wash gives the image depth without ever revealing a black void. */
+/* The hero photo stays behind the portal, darkened for clear contrast. */
 .hero-background {
   background-color: #111;
   background-image:
-    linear-gradient(rgba(0, 0, 0, 0.24), rgba(0, 0, 0, 0.24)),
+    linear-gradient(rgba(0, 0, 0, 0.46), rgba(0, 0, 0, 0.46)),
     url("/background.webp");
   background-position: center center;
   background-size: cover;
   background-repeat: no-repeat;
 }
+
+/* The letters themselves reveal portal.webp, independently of the hero photo. */
 .hero-shade {
-  background:
-    linear-gradient(rgba(0, 0, 0, 0.24), rgba(0, 0, 0, 0.24)),
-    url("/background.webp") center center / cover no-repeat;
+  background: url("/portal.webp") center center / cover no-repeat;
   -webkit-mask: url(#portal-hero-mask) center / 100% 100% no-repeat;
   mask: url(#portal-hero-mask) center / 100% 100% no-repeat;
   mask-mode: luminance;
-}
-
-/* The photograph remains continuous while the letter aperture expands
-   and contracts with the user's scroll. */
-.hero-background {
-  background-image:
-    linear-gradient(rgba(0, 0, 0, 0.24), rgba(0, 0, 0, 0.24)),
-    url("/background.webp");
-  background-position: center center;
 }
 .hero-content {
   position: absolute;

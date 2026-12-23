@@ -112,7 +112,18 @@ export default function SiteHeader() {
         href={item.href}
         key={item.href}
         aria-current={current ? "location" : undefined}
-        onClick={() => { setActiveHref(item.href); closeMenu(); }}
+        onClick={(event) => {
+          setActiveHref(item.href);
+          if (dialog) {
+            // Prevent the browser's native anchor jump while the body is locked.
+            // The scroll-lock cleanup restores the page and scrolls to this hash.
+            event.preventDefault();
+            if (window.location.hash !== item.href) {
+              window.history.pushState(null, "", item.href);
+            }
+          }
+          closeMenu();
+        }}
         data-order={index + 1}
       >
         {item.label}

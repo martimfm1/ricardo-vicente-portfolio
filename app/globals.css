@@ -392,13 +392,16 @@ html.rv-is-loading body {
   background: #000;
 }
 .hero-content {
-  width: 100%;
-  position: relative;
+  position: absolute;
   z-index: 4;
-  padding: 159px clamp(24px, 4vw, 72px) 55px;
+  inset: 0;
+  width: 100%;
+  padding: 0 clamp(24px, 4vw, 72px);
 }
 .hero-copy {
+  position: relative;
   width: min(100%, 1680px);
+  height: 100%;
   margin-inline: auto;
 }
 .hero-foot,
@@ -414,9 +417,13 @@ html.rv-is-loading body {
   letter-spacing: 0.14em;
 }
 .hero-title {
+  position: absolute;
+  top: 50%;
+  left: 0;
   display: block;
   width: 100%;
   margin: 0;
+  transform: translateY(-50%);
   font-size: clamp(76px, 13.2vw, 208px);
   letter-spacing: -0.078em;
   line-height: 0.82;
@@ -454,7 +461,10 @@ html.rv-is-loading body {
   white-space: nowrap;
 }
 .hero-tagline {
-  margin: clamp(24px, 4vh, 42px) 0 0 13.2vw;
+  position: absolute;
+  top: calc(50% + clamp(76px, 10.8vw, 170px) + clamp(24px, 4vh, 42px));
+  left: 13.2vw;
+  margin: 0;
   color: var(--accent);
   font: 10px var(--mono);
   letter-spacing: 0.16em;
@@ -464,10 +474,14 @@ html.rv-is-loading body {
   margin-left: 0.015em;
 }
 .hero-foot {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 76px;
   display: flex;
   align-items: end;
   justify-content: space-between;
-  margin-top: 75px;
+  margin: 0;
   color: rgba(233, 230, 223, 0.76);
   line-height: 1.9;
 }
@@ -2662,4 +2676,62 @@ main:has(> .hero-background) {
 .contact-section {
   position: relative;
   z-index: 1;
+}
+
+
+/* Portal rebuild: the wordmark stays centred while its SVG cutout expands
+   from the viewport centre, driven only by the user's scroll. */
+.hero-background {
+  background-image: url("/portal.webp");
+  background-position: center center;
+}
+.hero-content {
+  position: absolute;
+  inset: 0;
+  display: block;
+  padding: 0 clamp(18px, 4vw, 72px);
+}
+.hero-copy {
+  position: relative;
+  width: min(100%, 1680px);
+  height: 100%;
+}
+.hero-title {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 100%;
+  margin: 0;
+  transform: translateY(-50%);
+}
+.hero-tagline {
+  position: absolute;
+  top: calc(50% + clamp(76px, 10.8vw, 170px) + clamp(24px, 4vh, 42px));
+  left: 13.2vw;
+  margin: 0;
+}
+.hero-foot {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 76px;
+  margin: 0;
+}
+.portal-morph-glyph {
+  transform-box: view-box;
+  transform-origin: 0 0;
+}
+@media (max-width: 760px) {
+  .hero-content { padding-inline: 18px; }
+  .hero-title { top: 50%; }
+  .hero-tagline {
+    top: calc(50% + clamp(76px, 9.2vw, 88px) + 22px);
+    left: 2px;
+    max-width: 78vw;
+  }
+  .hero-foot { bottom: max(66px, calc(env(safe-area-inset-bottom) + 58px)); }
+}
+@media (max-height: 520px) {
+  .hero-tagline { top: auto; bottom: 112px; }
+  .hero-foot { bottom: 54px; }
 }

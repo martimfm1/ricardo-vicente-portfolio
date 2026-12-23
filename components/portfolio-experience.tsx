@@ -78,8 +78,6 @@ export default function PortfolioExperience() {
         ];
         gsap.set(revealTargets, { autoAlpha: 0, y: mobile ? 8 : 16 });
         gsap.set(motionShade, { autoAlpha: 0 });
-        if (sharedBackground) gsap.set(sharedBackground, { scale: 1.12, transformOrigin: "50% 50%" });
-
         const contentReveal = gsap.timeline({
           scrollTrigger: {
             trigger: motionSection,
@@ -89,14 +87,6 @@ export default function PortfolioExperience() {
             invalidateOnRefresh: true,
           },
         });
-
-        if (sharedBackground) {
-          contentReveal.to(
-            sharedBackground,
-            { scale: 1, yPercent: -1.5, ease: "none", duration: 0.72 },
-            0,
-          );
-        }
 
         contentReveal
           .to(motionTopline, { autoAlpha: 1, y: 0, duration: 0.1, ease: "none" }, mobile ? 0.04 : 0.2)

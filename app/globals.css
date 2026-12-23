@@ -3046,3 +3046,43 @@ main:has(> .hero-background) {
     transition: none;
   }
 }
+
+
+/* Hero: clean photograph underneath; portal.webp is clipped to the letterforms only. */
+.hero-background {
+  background-color: #111;
+  background-image: url("/background.webp") !important;
+  background-position: center center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  filter: none !important;
+  -webkit-filter: none !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+}
+.hero-shade {
+  z-index: 2;
+  background: url("/portal.webp") center center / cover no-repeat !important;
+  filter: none !important;
+  -webkit-filter: none !important;
+  box-shadow: none !important;
+  -webkit-mask: url(#portal-hero-mask) center / 100% 100% no-repeat;
+  mask: url(#portal-hero-mask) center / 100% 100% no-repeat;
+  mask-mode: luminance;
+  opacity: 1;
+}
+.hero-stage .hero-background,
+.hero-stage .hero-shade,
+.hero-stage .hero-portal-word,
+.hero-stage .hero-portal-line {
+  filter: none !important;
+  -webkit-filter: none !important;
+  text-shadow: none !important;
+  box-shadow: none !important;
+}
+@media (max-width: 760px) {
+  .hero-background {
+    background-image: url("/background.webp") !important;
+    background-position: 52% center;
+  }
+}

@@ -323,15 +323,20 @@ export default function PortfolioExperience() {
         return;
       }
 
+      const motionSection = rootElement.querySelector<HTMLElement>(".motion-section");
       const reveal = gsap.timeline({
         scrollTrigger: {
           trigger: hero,
           start: "top top",
-          end: () => "+=" + Math.max(1, Math.round(window.innerHeight * 1.25)),
+          // Use the exact same scroll window as the second section's entrance.
+          // This keeps the portal expansion tied to that section instead of an
+          // arbitrary viewport multiplier.
+          endTrigger: motionSection ?? hero,
+          end: motionSection ? "bottom bottom" : () => "+=" + window.innerHeight,
           pin: hero,
           pinSpacing: true,
           anticipatePin: 1,
-          scrub: true,
+          scrub: window.matchMedia("(max-width: 760px)").matches ? 0.75 : 1.1,
           invalidateOnRefresh: true,
           onRefreshInit: measurePortal,
         },

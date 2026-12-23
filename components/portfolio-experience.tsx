@@ -152,7 +152,7 @@ export default function PortfolioExperience() {
             scaleX: 0.78,
             scaleY: 0.94,
             rotateX: -18,
-            filter: "blur(2px)",
+            filter: "none",
             transformOrigin: "50% 85%",
           },
           {
@@ -161,7 +161,7 @@ export default function PortfolioExperience() {
             scaleX: 1,
             scaleY: 1,
             rotateX: 0,
-            filter: "blur(0px)",
+            filter: "none",
             ease: "none",
             stagger: { each: mobile ? 0.012 : 0.018, from: "start" },
             scrollTrigger: {

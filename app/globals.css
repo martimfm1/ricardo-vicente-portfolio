@@ -342,7 +342,7 @@ html.rv-is-loading body {
   display: flex;
   align-items: center;
   isolation: isolate;
-  background: #000;
+  background: #111;
 }
 .hero-background,
 .hero-shade {
@@ -2679,20 +2679,32 @@ main:has(> .hero-background) {
 }
 
 
-/* Portal finish: keep the background image at full brightness outside the glyphs. */
+/* Keep the same photograph visible on both sides of the glyph mask.
+   A subtle black wash gives the image depth without ever revealing a black void. */
+.hero-background {
+  background-color: #111;
+  background-image:
+    linear-gradient(rgba(0, 0, 0, 0.24), rgba(0, 0, 0, 0.24)),
+    url("/background.webp");
+  background-position: center center;
+  background-size: cover;
+  background-repeat: no-repeat;
+}
 .hero-shade {
   background:
-    url("/background.png") center center / cover no-repeat,
+    linear-gradient(rgba(0, 0, 0, 0.24), rgba(0, 0, 0, 0.24)),
     url("/background.webp") center center / cover no-repeat;
   -webkit-mask: url(#portal-hero-mask) center / 100% 100% no-repeat;
   mask: url(#portal-hero-mask) center / 100% 100% no-repeat;
   mask-mode: luminance;
 }
 
-/* Portal rebuild: the wordmark stays centred while its SVG cutout expands
-   from the viewport centre, driven only by the user's scroll. */
+/* The photograph remains continuous while the letter aperture expands
+   and contracts with the user's scroll. */
 .hero-background {
-  background-image: url("/portal.webp");
+  background-image:
+    linear-gradient(rgba(0, 0, 0, 0.24), rgba(0, 0, 0, 0.24)),
+    url("/background.webp");
   background-position: center center;
 }
 .hero-content {

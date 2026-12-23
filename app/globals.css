@@ -3096,3 +3096,24 @@ main:has(> .hero-background) {
   mask-mode: luminance;
   opacity: 1 !important;
 }
+
+
+/* Seamless typographic portal: the next chapter continues the exact same image. */
+.hero-shade {
+  background-image: url("/portal.webp") !important;
+  background-position: center center !important;
+  background-size: cover !important;
+  background-repeat: no-repeat !important;
+}
+
+.motion-stage {
+  background-color: #090a09 !important;
+  background-image: url("/portal.webp") !important;
+  background-position: center center !important;
+  background-size: cover !important;
+  background-repeat: no-repeat !important;
+}
+
+.motion-image-shade {
+  background: transparent !important;
+}

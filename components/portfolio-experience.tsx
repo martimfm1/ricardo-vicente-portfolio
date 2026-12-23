@@ -353,6 +353,16 @@ export default function PortfolioExperience() {
         },
         0,
       );
+
+      // The expanding letter-shaped aperture is the transition itself. Once
+      // it has crossed every viewport edge, dissolve the remaining black
+      // negative space so the image becomes one continuous full-screen scene
+      // instead of reading as a rectangular gate.
+      reveal.to(
+        overlay,
+        { autoAlpha: 0, duration: 0.12, ease: "none" },
+        0.88,
+      );
     }, rootElement);
 
     document.fonts?.ready.then(refreshOnViewportChange).catch(() => undefined);

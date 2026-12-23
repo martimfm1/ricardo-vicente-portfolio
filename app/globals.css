@@ -1397,3 +1397,8 @@ main:has(> .hero-background) { position: relative; isolation: isolate; }
 @media (prefers-reduced-motion: reduce) {
   .hero-background { transform: none !important; filter: none !important; }
 }
+
+/* Keep the single shared image behind the transition, never above later sections. */
+.work-section,
+.about-section,
+.contact-section { position: relative; z-index: 1; }

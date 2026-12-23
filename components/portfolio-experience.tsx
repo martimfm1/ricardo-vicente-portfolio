@@ -581,7 +581,7 @@ export default function PortfolioExperience() {
             <mask id="portal-hero-mask-inverse" maskUnits="userSpaceOnUse" mask-type="luminance" x="0" y="0" width="100%" height="100%">
               <rect x="0" y="0" width="100%" height="100%" fill="white" />
               <g className="portal-morph-glyph">
-                <text className="portal-morph-text" fill="black">
+                <text className="portal-morph-text portal-morph-text-inverse" fill="black">
                   <tspan>RICARDO</tspan>
                   <tspan>VICENTE</tspan>
                 </text>

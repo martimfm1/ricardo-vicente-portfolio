@@ -3119,10 +3119,19 @@ main:has(> .hero-background) {
 }
 
 
-/* At the end of the portal, section two overlays the exact same viewport image. */
+/* Section two is fully laid out behind the hero from the first frame.
+   The portal reveals it; the section itself never translates or enters from below. */
 .motion-section {
-  z-index: 30 !important;
+  position: relative !important;
+  z-index: 10 !important;
   margin-top: -100svh !important;
+  transform: none !important;
+  animation: none !important;
+}
+
+.motion-stage {
+  transform: none !important;
+  animation: none !important;
 }
 
 .motion-stage {

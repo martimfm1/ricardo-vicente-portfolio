@@ -90,8 +90,15 @@ export default function PortfolioExperience() {
           },
         });
 
+        if (sharedBackground) {
+          contentReveal.to(
+            sharedBackground,
+            { scale: 1, yPercent: -1.5, filter: "brightness(0.88)", ease: "none", duration: 0.72 },
+            0,
+          );
+        }
+
         contentReveal
-          .to(sharedBackground, { scale: 1, yPercent: -1.5, filter: "brightness(0.88)", ease: "none", duration: 0.72 }, 0)
           .to(motionTopline, { autoAlpha: 1, y: 0, duration: 0.1, ease: "none" }, mobile ? 0.04 : 0.2)
           .to(motionIntro, { autoAlpha: 1, y: 0, duration: 0.1, ease: "none" }, mobile ? 0.16 : 0.34)
           .to(motionHeadingLineOne, { autoAlpha: 1, y: 0, duration: 0.14, ease: "none" }, mobile ? 0.29 : 0.46)

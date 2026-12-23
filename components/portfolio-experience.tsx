@@ -93,7 +93,7 @@ export default function PortfolioExperience() {
         if (sharedBackground) {
           contentReveal.to(
             sharedBackground,
-            { scale: 1, yPercent: -1.5, filter: "brightness(0.88)", ease: "none", duration: 0.72 },
+            { scale: 1, yPercent: -1.5, ease: "none", duration: 0.72 },
             0,
           );
         }
@@ -397,10 +397,6 @@ export default function PortfolioExperience() {
     if (!supportsFinePointer || reducedMotion) return;
 
     const targets: Array<{ scope: HTMLElement; layer: HTMLElement; strength: number }> = [];
-    const heroScope = rootElement.querySelector<HTMLElement>(".hero-stage");
-    const heroImage = rootElement.querySelector<HTMLElement>(".hero-background");
-    if (heroScope && heroImage) targets.push({ scope: heroScope, layer: heroImage, strength: 11 });
-
     rootElement.querySelectorAll<HTMLElement>(".gallery-image-wrap").forEach((scope) => {
       const layer = scope.querySelector<HTMLElement>(".gallery-image");
       if (layer) targets.push({ scope, layer, strength: 14 });
@@ -638,9 +634,9 @@ export default function PortfolioExperience() {
         <svg className="portal-mask-defs" aria-hidden="true" focusable="false">
           <defs>
             <mask id="portal-hero-mask" maskUnits="userSpaceOnUse" mask-type="luminance" x="0" y="0" width="100%" height="100%">
-              <rect x="0" y="0" width="100%" height="100%" fill="white" />
+              <rect x="0" y="0" width="100%" height="100%" fill="black" />
               <g className="portal-morph-glyph">
-                <text className="portal-morph-text" fill="black">
+                <text className="portal-morph-text" fill="white">
                   <tspan>RICARDO</tspan>
                   <tspan>VICENTE</tspan>
                 </text>

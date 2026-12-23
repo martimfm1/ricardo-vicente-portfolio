@@ -316,6 +316,45 @@ export default function PortfolioExperience() {
     };
   }, [isPreloading]);
 
+  // Reveal section two as one finished composition at the very end of the portal.
+  // This is an independent handoff; the portal timeline above remains untouched.
+  useEffect(() => {
+    if (isPreloading || !root.current) return;
+
+    gsap.registerPlugin(ScrollTrigger);
+    const rootElement = root.current;
+    const hero = rootElement.querySelector<HTMLElement>(".hero-stage");
+    const motionStage = rootElement.querySelector<HTMLElement>(".motion-stage");
+    if (!hero || !motionStage) return;
+
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reducedMotion) {
+      gsap.set(motionStage, { autoAlpha: 1 });
+      return;
+    }
+
+    const context = gsap.context(() => {
+      gsap.set(motionStage, { autoAlpha: 0 });
+      const handoff = gsap.timeline({
+        scrollTrigger: {
+          trigger: hero,
+          start: "top top",
+          end: () => "+=" + Math.round(window.innerHeight * 2.4),
+          scrub: true,
+          invalidateOnRefresh: true,
+        },
+      });
+
+      handoff.to(motionStage, {
+        autoAlpha: 1,
+        duration: 0.07,
+        ease: "none",
+      }, 0.93);
+    }, rootElement);
+
+    return () => context.revert();
+  }, [isPreloading]);
+
   useEffect(() => {
     if (isPreloading || !root.current) return;
 

@@ -3146,3 +3146,32 @@ main:has(> .hero-background) {
 .motion-section {
   z-index: 30 !important;
 }
+
+
+/* The motion chapter is a real layer beneath the hero, not a later entrance. */
+.hero-stage {
+  position: relative !important;
+  z-index: 20 !important;
+  background-color: #111210 !important;
+  background-image: url("/background.webp") !important;
+  background-position: center center !important;
+  background-size: cover !important;
+  background-repeat: no-repeat !important;
+}
+
+.motion-section {
+  position: relative !important;
+  z-index: 10 !important;
+  margin-top: -100svh !important;
+  transform: none !important;
+  animation: none !important;
+}
+
+.motion-stage {
+  background-image: url("/portal.webp") !important;
+  background-position: center center !important;
+  background-size: cover !important;
+  background-repeat: no-repeat !important;
+  transform: none !important;
+  animation: none !important;
+}

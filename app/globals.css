@@ -3175,3 +3175,42 @@ main:has(> .hero-background) {
   transform: none !important;
   animation: none !important;
 }
+
+
+/* True cut-out portal: the hero foreground masks away the expanding letters.
+   The already-mounted motion chapter is what becomes visible through the glyphs. */
+.hero-background {
+  position: fixed !important;
+  z-index: 15 !important;
+  background-image: url("/background.webp") !important;
+  background-position: center center !important;
+  background-size: cover !important;
+  background-repeat: no-repeat !important;
+  -webkit-mask: url("#portal-hero-mask-inverse") center / 100% 100% no-repeat !important;
+  mask: url("#portal-hero-mask-inverse") center / 100% 100% no-repeat !important;
+  mask-mode: luminance !important;
+  pointer-events: none !important;
+}
+
+.hero-stage {
+  z-index: 20 !important;
+  background: transparent !important;
+}
+
+.hero-shade {
+  opacity: 0 !important;
+  visibility: hidden !important;
+}
+
+.motion-section {
+  position: relative !important;
+  z-index: 10 !important;
+  margin-top: -100svh !important;
+}
+
+.motion-stage {
+  background-image: url("/portal.webp") !important;
+  background-position: center center !important;
+  background-size: cover !important;
+  background-repeat: no-repeat !important;
+}

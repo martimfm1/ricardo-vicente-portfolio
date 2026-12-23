@@ -2208,7 +2208,11 @@ html.rv-is-loading body {
   max-height: none;
   margin: 0;
   padding: 0;
-  overflow: auto;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  box-sizing: border-box;
   border: 0;
   color: var(--rv-engraving);
   background: var(--rv-barrel);
@@ -2247,6 +2251,7 @@ html.rv-is-loading body {
 .rv-menu-overlay__inner {
   display: flex;
   min-height: 100%;
+  min-height: 100dvh;
   flex-direction: column;
   padding: max(var(--rv-space-8), env(safe-area-inset-top))
     var(--rv-page-margin) max(var(--rv-space-8), env(safe-area-inset-bottom));

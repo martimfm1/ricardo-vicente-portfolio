@@ -331,16 +331,14 @@ export default function PortfolioExperience() {
           // Use the exact same scroll window as the second section's entrance.
           // This keeps the portal expansion tied to that section instead of an
           // arbitrary viewport multiplier.
-          endTrigger: motionSection ?? hero,
-          // Give the portal a much longer scroll runway so the letters expand
-          // deliberately instead of reaching the full-screen image too quickly.
-          end: motionSection
-            ? () => "bottom+=" + Math.round(window.innerHeight * 1.8) + " bottom"
-            : () => "+=" + window.innerHeight * 2.8,
+          // Keep the entire reveal inside one predictable scroll interval.
+          // The image should fill the viewport exactly as the pin releases,
+          // with no long black tail after the letters have expanded.
+          end: () => "+=" + Math.round(window.innerHeight * 2.4),
           pin: hero,
           pinSpacing: true,
           anticipatePin: 1,
-          scrub: window.matchMedia("(max-width: 760px)").matches ? 1 : 1.35,
+          scrub: window.matchMedia("(max-width: 760px)").matches ? 0.9 : 1.1,
           invalidateOnRefresh: true,
           onRefreshInit: measurePortal,
         },
@@ -358,15 +356,6 @@ export default function PortfolioExperience() {
         0,
       );
 
-      // The expanding letter-shaped aperture is the transition itself. Once
-      // it has crossed every viewport edge, dissolve the remaining black
-      // negative space so the image becomes one continuous full-screen scene
-      // instead of reading as a rectangular gate.
-      reveal.to(
-        overlay,
-        { autoAlpha: 0, duration: 0.12, ease: "none" },
-        0.88,
-      );
     }, rootElement);
 
     document.fonts?.ready.then(refreshOnViewportChange).catch(() => undefined);

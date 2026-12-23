@@ -1390,7 +1390,13 @@ main:has(> .hero-background) { position: relative; isolation: isolate; }
 .motion-stage { background: transparent; }
 .motion-image-shade { background: linear-gradient(90deg, rgba(5,6,6,.58), rgba(5,6,6,.04) 82%), linear-gradient(0deg, rgba(5,6,6,.28), transparent 48%); }
 .hero-portal-word,
-.hero-portal-line { -webkit-text-stroke: 0 !important; text-shadow: none !important; }
+.hero-portal-line {
+  color: #eceee8 !important;
+  -webkit-text-fill-color: #eceee8 !important;
+  -webkit-text-stroke: 0 !important;
+  text-shadow: none !important;
+  background: none !important;
+}
 @media (max-width: 760px) {
   .hero-background { background-position: 52% center; transform: scale(1.08); }
 }

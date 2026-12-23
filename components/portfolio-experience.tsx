@@ -42,7 +42,6 @@ export default function PortfolioExperience() {
       const motionSection = root.current?.querySelector<HTMLElement>(".motion-section");
       const motionStage = root.current?.querySelector<HTMLElement>(".motion-stage");
       const motionShade = motionStage?.querySelector<HTMLElement>(".motion-image-shade");
-      const sharedBackground = root.current?.querySelector<HTMLElement>(".hero-background");
       const motionTopline = root.current?.querySelector<HTMLElement>(".motion-topline");
       const motionCopy = root.current?.querySelector<HTMLElement>(".motion-copy");
       const motionIntro = motionCopy?.querySelector<HTMLElement>("p");

@@ -222,7 +222,7 @@ html.rv-is-loading, html.rv-is-loading body { overflow: hidden !important; }
   .nav-links a { min-height: 44px; display: flex; align-items: center; font-size: 24px; letter-spacing: -.04em; }
 
   .hero-stage { min-height: min(100svh, 660px); max-height: none; height: 100svh; }
-  .hero-background { background: #111210; }
+  .hero-background { background-color: #111210; background-image: url("/portal.webp"); }
   .hero-content { padding: 143px 24px 50px; }
   .hero-title { font-size: clamp(42px, 11vw, 82px); line-height: .84; letter-spacing: -.07em; }
   .hero-portal-word { gap: .035em; -webkit-text-stroke-width: 1px; }

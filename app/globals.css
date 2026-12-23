@@ -2750,3 +2750,263 @@ main:has(> .hero-background) {
   .hero-tagline { top: auto; bottom: 112px; }
   .hero-foot { bottom: 54px; }
 }
+
+
+/* Final contact experience — CTA and footer are independent sections. */
+.contact-section {
+  height: auto;
+  min-height: 100svh;
+  padding: clamp(30px, 4vw, 64px) clamp(22px, 8.5vw, 148px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow: hidden;
+  isolation: isolate;
+}
+.contact-topline {
+  position: absolute;
+  top: clamp(26px, 3.2vw, 46px);
+  left: clamp(22px, 8.5vw, 148px);
+  right: clamp(22px, 8.5vw, 148px);
+}
+.cta-stage {
+  position: relative;
+  top: auto;
+  width: 100%;
+  height: auto;
+  min-height: min(760px, 82svh);
+  display: flex;
+  align-items: center;
+  padding-block: clamp(112px, 16svh, 176px) clamp(72px, 10svh, 112px);
+}
+.cta-content {
+  height: auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.cta-content > p {
+  position: static;
+  margin: 0 0 clamp(28px, 4vw, 52px);
+  color: var(--accent);
+  font-size: 10px;
+  line-height: 1.5;
+  letter-spacing: 0.16em;
+}
+.contact-title {
+  position: static;
+  max-width: 1200px;
+  margin: 0;
+  font-size: clamp(3rem, 8.4vw, 8.5rem);
+  line-height: 0.94;
+  overflow-wrap: normal;
+  text-wrap: balance;
+}
+.cta-bottom {
+  position: static;
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 32px;
+  margin-top: clamp(48px, 8vw, 104px);
+  line-height: 1.65;
+}
+.contact-action {
+  flex: 0 0 auto;
+  min-height: 54px;
+  align-self: end;
+}
+.site-footer {
+  position: relative;
+  z-index: 2;
+  inset: auto;
+  display: block;
+  width: 100%;
+  padding: clamp(34px, 5vw, 72px) clamp(22px, 8.5vw, 148px)
+    max(24px, env(safe-area-inset-bottom));
+  background: #080909;
+  color: var(--paper);
+  border-top: 1px solid rgba(233, 230, 223, 0.18);
+}
+.footer-main {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 24px;
+  padding-bottom: clamp(28px, 4vw, 52px);
+}
+.footer-word {
+  width: auto;
+  max-width: 100%;
+  font-size: clamp(5rem, 19vw, 19rem);
+  line-height: 0.78;
+  text-align: left;
+  letter-spacing: -0.105em;
+}
+.footer-note {
+  margin: 0 0 8px;
+  color: rgba(233, 230, 223, 0.48);
+  font: 9px var(--mono);
+  letter-spacing: 0.14em;
+  white-space: nowrap;
+}
+.footer-meta {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 22px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(233, 230, 223, 0.2);
+  font: 9px var(--mono);
+  letter-spacing: 0.12em;
+}
+.footer-home {
+  justify-self: start;
+  color: var(--paper);
+}
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: clamp(14px, 2.2vw, 32px);
+}
+.footer-links a,
+.footer-copyright {
+  color: rgba(233, 230, 223, 0.58);
+  transition: color 180ms ease;
+}
+.footer-links a:hover,
+.footer-home:hover {
+  color: var(--accent);
+}
+.footer-copyright {
+  justify-self: end;
+  text-align: right;
+}
+
+@media (max-width: 760px) {
+  .contact-section {
+    min-height: auto;
+    padding: max(94px, calc(env(safe-area-inset-top) + 82px)) 22px 64px;
+  }
+  .contact-topline {
+    top: max(24px, env(safe-area-inset-top));
+    left: 22px;
+    right: 22px;
+    gap: 16px;
+    font-size: 8px;
+    line-height: 1.5;
+  }
+  .contact-topline span:first-child {
+    max-width: 45%;
+  }
+  .contact-topline span:last-child {
+    max-width: 48%;
+    text-align: right;
+  }
+  .cta-stage {
+    min-height: 0;
+    padding: clamp(72px, 12svh, 112px) 0 24px;
+  }
+  .cta-content > p {
+    max-width: 260px;
+    margin-bottom: 28px;
+    font-size: 8px;
+    line-height: 1.7;
+  }
+  .contact-title {
+    max-width: 100%;
+    font-size: clamp(2.65rem, 10.8vw, 5.2rem);
+    line-height: 0.98;
+    letter-spacing: -0.075em;
+    text-wrap: pretty;
+  }
+  .contact-title br {
+    display: block;
+  }
+  .cta-bottom {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 28px;
+    margin-top: 48px;
+    font-size: 10px;
+  }
+  .contact-action {
+    align-self: flex-start;
+    min-height: 50px;
+    padding-block: 12px;
+    gap: 22px;
+    font-size: 11px;
+  }
+  .site-footer {
+    padding: 38px 22px max(24px, env(safe-area-inset-bottom));
+  }
+  .footer-main {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 22px;
+    padding-bottom: 30px;
+  }
+  .footer-word {
+    font-size: clamp(5.2rem, 22vw, 10rem);
+    line-height: 0.82;
+  }
+  .footer-note {
+    margin: 0;
+    font-size: 8px;
+  }
+  .footer-meta {
+    grid-template-columns: 1fr auto;
+    align-items: start;
+    gap: 22px 16px;
+    padding-top: 20px;
+    font-size: 8px;
+    line-height: 1.6;
+  }
+  .footer-home {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .footer-links {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-content: flex-start;
+    gap: 12px 20px;
+  }
+  .footer-copyright {
+    grid-column: 2;
+    grid-row: 1;
+    max-width: 120px;
+    font-size: 7px;
+  }
+}
+@media (max-width: 380px) {
+  .contact-section {
+    padding-inline: 18px;
+  }
+  .contact-topline {
+    left: 18px;
+    right: 18px;
+  }
+  .contact-title {
+    font-size: clamp(2.45rem, 10.5vw, 3.1rem);
+  }
+  .site-footer {
+    padding-inline: 18px;
+  }
+  .footer-word {
+    font-size: 21vw;
+  }
+  .footer-links {
+    column-gap: 14px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .contact-section,
+  .cta-stage,
+  .cta-content,
+  .site-footer {
+    transform: none !important;
+  }
+}

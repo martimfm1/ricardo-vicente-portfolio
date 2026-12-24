@@ -3220,3 +3220,21 @@ main:has(> .hero-background) {
 .portal-morph-text-inverse {
   fill: #000 !important;
 }
+
+/* Full-viewport mobile navigation surface. */
+.rv-menu-overlay {
+  position: fixed;
+  inset: 0;
+  box-sizing: border-box;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  background: var(--rv-barrel, #0c0c0b);
+  opacity: 1;
+  transform: none;
+}
+.rv-menu-overlay[open] { transform: none; }
+.rv-menu-overlay__inner { min-height: 100%; box-sizing: border-box; }
